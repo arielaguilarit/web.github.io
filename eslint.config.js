@@ -5,7 +5,7 @@ import hooks from "eslint-plugin-react-hooks";
 import refresh from "eslint-plugin-react-refresh";
 
 export default [
-  { ignores: ["dist/**", "e2e/**", ".eslintrc.cjs", "eslint.config.js"] },
+  { ignores: ["dist/**", "e2e/**", ".vite/**", "eslint.config.js"] },
   {
     files: ["**/*.{js,jsx}"],
     languageOptions: {
