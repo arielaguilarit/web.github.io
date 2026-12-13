@@ -1,0 +1,77 @@
+const { test, expect } = require('@playwright/test');
+
+const root = '/web.github.io/';
+const career = 'Mi evolución profesional';
+const study = 'De múltiples hosts a una experiencia integrada';
+
+test('home renders with intact local assets and no horizontal overflow or JS errors', async ({ page }) => {
+  const pageErrors = [];
+  const localFailures = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('response', response => {
+    if (response.url().startsWith('http://127.0.0.1:4173/') && response.status() >= 400) {
+      localFailures.push(response.status() + ' ' + new URL(response.url()).pathname);
+    }
+  });
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1, name: 'Ariel Aguilar' })).toBeVisible();
+  await expect(page.getByRole('main', { name: 'Contenido principal' })).toBeVisible();
+  const hero = page.getByRole('img', { name: /Evolución desde el desarrollo de software/ });
+  await expect(hero).toBeVisible();
+  await expect.poll(() => hero.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  const comparison = page.getByRole('img', { name: /Comparación entre múltiples hosts/ });
+  await comparison.scrollIntoViewIfNeeded();
+  await expect.poll(() => comparison.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  expect(pageErrors).toEqual([]);
+  expect(localFailures).toEqual([]);
+});
+
+test('navigate to career and case, then return home', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: /Conocer mi evolución profesional/ }).first().click();
+  await expect(page).toHaveURL(/\/web\.github\.io\/evolucion-profesional$/);
+  await expect(page.getByRole('heading', { level: 1, name: career })).toBeVisible();
+  await expect(page).toHaveTitle(/Mi evolución profesional/);
+  await page.getByRole('link', { name: /Volver al inicio/ }).click();
+  await expect(page).toHaveURL(new RegExp(root + '$'));
+  await page.getByRole('link', { name: /Ver caso de evolución de plataforma/ }).first().click();
+  await expect(page).toHaveURL(/\/web\.github\.io\/casos\/evolucion-spa$/);
+  await expect(page.getByRole('heading', { level: 1, name: study })).toBeVisible();
+  await page.getByRole('link', { name: /Volver al inicio/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ariel Aguilar' })).toBeVisible();
+});
+
+test('menu opens, closes with Escape and navigates to capabilities', async ({ page }) => {
+  await page.goto('./');
+  const open = page.getByRole('button', { name: 'Abrir navegación' });
+  const nav = page.getByRole('navigation', { name: 'Navegación principal' });
+  await expect(open).toHaveAttribute('aria-expanded', 'false');
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(nav).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cerrar navegación' })).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(nav).toHaveCount(0);
+  await open.click();
+  await nav.getByRole('link', { name: 'Capacidades técnicas' }).click();
+  await expect(page).toHaveURL(/#skills$/);
+  await expect(nav).toHaveCount(0);
+  await expect(page.locator('#skills')).toBeVisible();
+});
+
+for (const [route, heading] of [['evolucion-profesional', career], ['casos/evolucion-spa', study]]) {
+  test('direct link and reload recover Pages route: ' + route, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(route + '?e2e=1');
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(root + route);
+    expect(new URL(page.url()).search).toBe('?e2e=1');
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(root + route);
+    expect(new URL(page.url()).search).toBe('?e2e=1');
+    expect(errors).toEqual([]);
+  });
+}
