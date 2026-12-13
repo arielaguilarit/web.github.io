@@ -75,3 +75,18 @@ for (const [route, heading] of [['evolucion-profesional', career], ['casos/evolu
     expect(errors).toEqual([]);
   });
 }
+
+
+test('third-party license notices are published and accessible from home', async ({ page, request }) => {
+  await page.goto('./');
+  const link = page.getByRole('link', { name: 'Licencias y atribuciones de terceros' });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', root + 'third-party-notices.txt');
+  const response = await request.get(root + 'third-party-notices.txt');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('text/plain');
+  const notices = await response.text();
+  for (const name of ['react@18.2.0', 'react-icons@5.1.0', 'Font Awesome', 'Material Design', 'css.gg', 'Apache License', 'CC BY 4.0']) {
+    expect(notices).toContain(name);
+  }
+});

@@ -11,7 +11,7 @@ const mime = {
   '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
-  '.woff': 'font/woff', '.woff2': 'font/woff2', '.json': 'application/json',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8',
 };
 if (!fs.existsSync(path.join(root, 'index.html')) || !fs.existsSync(path.join(root, '404.html'))) {
   throw new Error('Run npm run build before E2E; index.html and 404.html must exist.');
