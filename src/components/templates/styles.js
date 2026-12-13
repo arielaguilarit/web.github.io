@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-export const Container = styled.main`
+export const Container = styled.div`
   min-height: 100vh;
   color: #0f172a;
 
@@ -26,7 +26,7 @@ export const Aside = styled.aside`
   }
 `;
 
-export const Main = styled.div`
+export const Main = styled.main`
   margin-left: 320px;
   display: flex;
   flex-direction: column;
