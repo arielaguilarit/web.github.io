@@ -15,7 +15,8 @@
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postbuild": "node scripts/generate-third-party-notices.mjs"
   },
   "dependencies": {
     "prop-types": "^15.8.1",

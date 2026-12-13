@@ -42,6 +42,11 @@ const ContainerApp = () => (
           {" "}y <a href="https://github.com/arielaguilarit/" target="_blank" rel="noreferrer">GitHub</a>,
           o escribir a <a href="mailto:ariel.aguilarit@gmail.com">ariel.aguilarit@gmail.com</a>.
         </p>
+        <p>
+          <a href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>
+            Licencias y atribuciones de terceros
+          </a>
+        </p>
       </section>
     </Main>
     <MenuButtonFloat />
