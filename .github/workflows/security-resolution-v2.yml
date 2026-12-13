@@ -1,0 +1,59 @@
+name: Resolve remaining security findings (temporary)
+on:
+  push:
+    branches: [feature/WEB-02-security-resolution-v2]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - name: Resolve maintained router major with React 18
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund 'react-router@7' 'react-router-dom@7'
+      - name: Migrate lint toolchain to compatible flat config
+        run: |
+          npm pkg set 'scripts.lint=eslint . --report-unused-disable-directives --max-warnings 0'
+          npm install --save-dev --package-lock-only --ignore-scripts --no-audit --no-fund 'eslint@9' '@eslint/js@9' 'globals@16' 'eslint-plugin-react@7' 'eslint-plugin-react-hooks@5' 'eslint-plugin-react-refresh@0.4'
+      - name: Apply compatible security fixes
+        run: |
+          set +e
+          npm audit fix --package-lock-only --ignore-scripts --no-fund
+          result=$?
+          echo "Compatible audit fix exit: $result"
+          test -f package-lock.json
+      - name: Export public manifests
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          for (const file of ['package.json', 'package-lock.json']) {
+            const content = fs.readFileSync(file, 'utf8');
+            const data = Buffer.from(content).toString('base64');
+            console.log('MANIFEST_START ' + file + ' ' + crypto.createHash('sha256').update(content).digest('hex'));
+            for (let i = 0; i < data.length; i += 3000) console.log('MANIFEST_CHUNK ' + file + ' ' + data.slice(i, i + 3000));
+            console.log('MANIFEST_END ' + file);
+          }
+          NODE
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        if: always()
+        run: npm test
+      - name: Build
+        if: always()
+        run: npm run build
+      - name: Audit all
+        if: always()
+        run: npm audit --audit-level=low
+      - name: Audit production
+        if: always()
+        run: npm audit --omit=dev --audit-level=low
