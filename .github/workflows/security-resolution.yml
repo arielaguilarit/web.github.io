@@ -1,0 +1,57 @@
+name: Resolve security candidate (temporary)
+on:
+  push:
+    branches: [feature/WEB-02-security-resolution]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - name: Resolve compatible routing and build toolchain
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund 'react-router@^6.30.3' 'react-router-dom@^6.30.3'
+          npm install --save-dev --package-lock-only --ignore-scripts --no-audit --no-fund 'vite@^7.0.0' '@vitejs/plugin-react@^5.0.0' 'vite-plugin-svgr@^4.5.0' 'vitest@^5.0.4' 'styled-components@^6.4.4'
+      - name: Apply compatible security fixes
+        run: |
+          set +e
+          npm audit fix --package-lock-only --ignore-scripts --no-fund
+          result=$?
+          echo "Compatible audit fix exit: $result"
+          test -f package-lock.json
+      - name: Export public dependency manifests for review
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          for (const file of ['package.json', 'package-lock.json']) {
+            const content = fs.readFileSync(file, 'utf8');
+            const data = Buffer.from(content).toString('base64');
+            console.log('MANIFEST_START ' + file + ' ' + crypto.createHash('sha256').update(content).digest('hex'));
+            for (let i = 0; i < data.length; i += 3000) console.log('MANIFEST_CHUNK ' + file + ' ' + data.slice(i, i + 3000));
+            console.log('MANIFEST_END ' + file);
+          }
+          NODE
+      - name: Install resolved candidate
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        if: always()
+        run: npm test
+      - name: Build
+        if: always()
+        run: npm run build
+      - name: Audit all
+        if: always()
+        run: npm audit --audit-level=high
+      - name: Audit production
+        if: always()
+        run: npm audit --omit=dev --audit-level=moderate
