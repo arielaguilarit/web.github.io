@@ -47,3 +47,6 @@ Ver [ADR-001](adr/001-frontend-architecture.md). Typecheck bloqueante en prebuil
 ## Formato de código · WEB-04
 Prettier y eslint-config-prettier como devDependencies con versiones exactas; .prettierrc.json, .prettierignore y .editorconfig documentan el estándar. npm run format:check se ejecuta antes del lint en el check obligatorio existente; no se modifica el ruleset. ESLint mantiene calidad y TypeScript verifica tipos.
 - Formato inicial aplicado por Prettier 3.10.2 con eslint-config-prettier 10.2.0. Lockfile 445→447, dos entradas nuevas dev, sin cambios en las conservadas. Validación de formato, lint, typecheck, unit, build y auditorías aprobada en https://github.com/arielaguilarit/web.github.io/actions/runs/49185871941. Pendientes checks finales del PR.
+
+## Regresión visual · WEB-03C
+Ver e2e/README.md y .agents/skills/visual-regression/SKILL.md. Ocho referencias iniciales tomadas de la versión desplegada 256ce7a, comparación en el check Playwright obligatorio, capturas y diferencias en artefactos por siete días. CI no actualiza referencias. Cambios visuales intencionales requieren aprobación del propietario y evidencia antes/después. No equivale a cobertura de todos los navegadores ni inspección visual sin abrir imágenes.

@@ -8,3 +8,4 @@ Decisión autorizada por el propietario del portafolio el 13 de diciembre de 202
 - La procedencia y autorización de publicación de recursos visuales existentes se registran como pendientes hasta su confirmación; este documento no crea derechos sobre materiales de terceros ni revoca permisos previamente otorgados.
 
 Own software is MIT-licensed within the scope of LICENSE. Professional/editorial content, personal imagery and visual identity are excluded from that grant; rights are reserved to the extent owned by their respective holders. Third-party materials retain their own terms.
+Las capturas de regresión en e2e/visual-baselines/ reproducen contenido del sitio y conservan estas mismas exclusiones de MIT y derechos de terceros.
