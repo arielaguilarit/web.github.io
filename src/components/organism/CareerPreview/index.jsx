@@ -7,9 +7,8 @@ const CareerPreview = () => (
     <p className="section-eyebrow">Una responsabilidad cada vez más amplia</p>
     <h2>Mi evolución profesional</h2>
     <p>
-      Mi carrera avanzó desde construir software y coordinar un primer proyecto
-      hasta comprender plataformas, operación y decisiones que atraviesan a
-      equipos completos.
+      Mi carrera avanzó desde construir software y coordinar un primer proyecto hasta comprender
+      plataformas, operación y decisiones que atraviesan a equipos completos.
     </p>
     <PreviewGrid>
       {careerStages.map((stage) => (

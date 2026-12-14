@@ -16,7 +16,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "postbuild": "node scripts/generate-third-party-notices.mjs"
+    "postbuild": "node scripts/generate-third-party-notices.mjs",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "npm run typecheck",
+    "format": "prettier \"src/**/*.{js,jsx,ts,tsx,css,json}\" \"scripts/**/*.{js,mjs,cjs}\" \"e2e/*.{js,cjs,mjs,json}\" \"*.{js,mjs,cjs,json}\" \".github/workflows/*.{yml,yaml}\" \".prettierrc.json\" --write",
+    "format:check": "prettier \"src/**/*.{js,jsx,ts,tsx,css,json}\" \"scripts/**/*.{js,mjs,cjs}\" \"e2e/*.{js,cjs,mjs,json}\" \"*.{js,mjs,cjs,json}\" \".github/workflows/*.{yml,yaml}\" \".prettierrc.json\" --check"
   },
   "dependencies": {
     "prop-types": "^15.8.1",
@@ -40,6 +44,10 @@
     "globals": "^16.5.0",
     "jsdom": "^24.1.1",
     "vite": "^7.3.8",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "prettier": "3.10.2",
+    "eslint-config-prettier": "10.2.0"
   }
 }

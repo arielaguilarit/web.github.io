@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [master]
     paths:
-      - '.github/workflows/deploy.yml'
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 # Jobs explicitly request only the permissions they need.

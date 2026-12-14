@@ -1,13 +1,13 @@
 # Estándares iniciales · WEB-01
 
-Estado: propuesta de gobernanza para revisión mediante PR.
+Estado: estándares vigentes y evolución incremental.
 
 ## Arquitectura actual
-React 18 + Vite, JavaScript/JSX, React Router, styled-components. Entrada src/main.jsx; rutas src/App.jsx; contenido src/content/landing.js. Base /web.github.io/. LANDING_CHANGELOG.md documenta 404.html y pruebas históricas. El workflow .github/workflows/deploy.yml publica en push a master o ejecución manual y ejecuta npm ci, test, lint y build. WEB-03 incorpora .github/workflows/pr-ci.yml con lint, unit tests, build, auditoría npm y Gitleaks. WEB-03A incorpora .github/workflows/e2e.yml con Playwright Chromium headless (escritorio y móvil emulado), build real, rutas Pages y lockfile independiente. WEB-02 saneó dependencias manteniendo React 18, con React Router 7.18.7, Vite 7.3.8, Vitest 5.1.2 y ESLint 9.39.5. Al 13/12/2026 la auditoría general y de producción reportó 0 vulnerabilidades y la suite integrada 10/10 escenarios aprobados; no equivale a ausencia absoluta de riesgos.
+React 18 + Vite, TypeScript/TSX estricto con JavaScript/JSX legado, React Router, styled-components. Entrada src/main.tsx; rutas src/App.tsx; contenido src/content/landing.ts. Base /web.github.io/. LANDING_CHANGELOG.md documenta 404.html y pruebas históricas. El workflow .github/workflows/deploy.yml publica en push a master o ejecución manual y ejecuta npm ci, test, lint y build. WEB-03 incorpora .github/workflows/pr-ci.yml con lint, unit tests, build, auditoría npm y Gitleaks. WEB-03A incorpora .github/workflows/e2e.yml con Playwright Chromium headless (escritorio y móvil emulado), build real, rutas Pages y lockfile independiente. WEB-02 saneó dependencias manteniendo React 18, con React Router 7.18.7, Vite 7.3.8, Vitest 5.1.2 y ESLint 9.39.5. Al 13/12/2026 la auditoría general y de producción reportó 0 vulnerabilidades y la suite integrada 10/10 escenarios aprobados; no equivale a ausencia absoluta de riesgos.
 
 ## Decisiones
 - Mantener SPA y despliegue estático gratuito; proyecto independiente del laboratorio AWS. No backend ni servicios pagos sin aprobación.
-- Evolución incremental, componentes reutilizables, separación de contenido y presentación. Migración TS estricta bajo WEB-04, no obligatoria aún.
+- Evolución incremental, componentes reutilizables, separación de contenido y presentación. Migración TS estricta bajo WEB-04: obligatoria en código nuevo o migrado; JS legado se mantiene hasta su ticket.
 - PR con validaciones independientes del despliegue (WEB-03 y WEB-03A), incluida auditoría del paquete E2E. Revisar permisos por job y pinning de acciones. No modificar CI para saltar controles; confirmar checks exitosos sobre el HEAD vigente.
 - Auditar dependencias, licencias, secretos, accesibilidad, rutas directas y rendimiento bajo WEB-02/12. No presentar puntajes ni pruebas sin evidencia.
 - Fuente editorial: README, CAREER_STORY.md, BRAND_CONTEXT.md y LANDING_CHANGELOG.md cuando existan; BRAND_CONTEXT.md devolvió 404. Confirmar fechas, alcance y resultados con el autor.
@@ -39,3 +39,11 @@ Criterios satisfechos, diff revisado, tests/lint/build, seguridad y Playwright E
 | Build mediana (ms) | 1997 | 1946 |
 
 Tiempos individuales: antes 2063/1907/1997 ms; después 1979/1946/1917 ms. Diferencia pequeña, no demuestra aceleración estable. CSS se conserva generado por styled-components; no hay archivo CSS separado. Optimización reduce complejidad de instalación, no tamaño JS distribuido. Lockfile E2E independiente sin cambios.
+
+## Arquitectura · WEB-04
+Ver [ADR-001](adr/001-frontend-architecture.md). Typecheck bloqueante en prebuild, ESLint para JS y TS, rutas y contenido tipados, componentes de página migrados sin cambio editorial. React 18 y Vite se conservan.
+- Lockfile regenerado con npm: 425 → 445 entradas (20 nuevas de desarrollo, 0 eliminadas); 26 entradas runtime idénticas. Dos actualizaciones transitivas de desarrollo justificadas: debug 4.3.4 → 4.4.3 (requerido por typescript-eslint) y ms 2.1.2 → 2.1.3 (requerido por debug). Resto de versiones conservadas. TypeScript 5.9.3 y typescript-eslint 8.74.0. Validación previa con typecheck/lint/unit/build y auditorías sin hallazgos: https://github.com/arielaguilarit/web.github.io/actions/runs/49183680230. E2E y CI obligatorios sobre HEAD final antes del merge.
+
+## Formato de código · WEB-04
+Prettier y eslint-config-prettier como devDependencies con versiones exactas; .prettierrc.json, .prettierignore y .editorconfig documentan el estándar. npm run format:check se ejecuta antes del lint en el check obligatorio existente; no se modifica el ruleset. ESLint mantiene calidad y TypeScript verifica tipos.
+- Formato inicial aplicado por Prettier 3.10.2 con eslint-config-prettier 10.2.0. Lockfile 445→447, dos entradas nuevas dev, sin cambios en las conservadas. Validación de formato, lint, typecheck, unit, build y auditorías aprobada en https://github.com/arielaguilarit/web.github.io/actions/runs/49185871941. Pendientes checks finales del PR.
