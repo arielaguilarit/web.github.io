@@ -1,20 +1,20 @@
 # Inventario de licencias y atribuciones · WEB-02F
 
-Revisión del 13/12/2026 sobre master 73991d2. El inventario refleja las entradas de los lockfiles, no paquetes únicos ni contenido exacto del bundle.
+Inventario original WEB-02F, actualizado por WEB-02G sobre master d18cb45 y lockfile regenerado con npm. El inventario refleja las entradas de los lockfiles, no paquetes únicos ni contenido exacto del bundle.
 
 | Licencia declarada | Lockfile principal | Lockfile E2E |
 |---|---:|---:|
-| MIT | 418 | 0 |
+| MIT | 380 | 0 |
 | ISC | 13 | 0 |
 | MIT-0 | 1 | 0 |
 | Apache-2.0 | 17 | 3 |
 | Python-2.0 | 1 | 0 |
 | CC-BY-4.0 | 1 | 0 |
-| BSD-2-Clause | 9 | 0 |
+| BSD-2-Clause | 8 | 0 |
 | BSD-3-Clause | 3 | 0 |
-| 0BSD | 1 | 0 |
+| 0BSD | 0 | 0 |
 | Sin metadata (react-icons) | 1 | 0 |
-| Total | 465 | 3 |
+| Total | 425 | 3 |
 
 26 entradas del lockfile principal no están marcadas como dev. El paquete react-icons 5.1.0 declara licencia MIT del wrapper en su [LICENSE](https://github.com/react-icons/react-icons/blob/v5.1.0/LICENSE), pero los iconos mantienen las licencias de sus proyectos originales. El [README de esa versión](https://github.com/react-icons/react-icons/blob/v5.1.0/README.md) identifica las colecciones y versiones. caniuse-lite declara CC-BY-4.0 y pertenece a la cadena de desarrollo.
 

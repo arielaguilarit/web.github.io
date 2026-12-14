@@ -23,3 +23,19 @@ Criterios satisfechos, diff revisado, tests/lint/build, seguridad y Playwright E
 - El build tiene solo contents:read y pages:read; únicamente deploy obtiene pages:write e id-token:write. La publicación está condicionada a master; un PR que modifica deploy.yml valida build y artefacto, pero nunca publica. La concurrencia por ref evita cancelar producción desde un PR.
 - Verificar en Settings > Rules o Branches que master exija PR y los checks Lint, test and build; Dependency security; Secret scanning; Playwright headless regression. No afirmar que son obligatorios hasta comprobar la configuración. La protección de ramas requiere permisos administrativos y aprobación del propietario; no se modifica desde este workflow.
 - Rollback por revert aprobado; no force push a master.
+
+## Optimización de dependencias · WEB-02G
+- Retiradas tres declaraciones directas: react-router (sigue transitiva a través de react-router-dom), @testing-library/user-event (sin uso actual) y vite-plugin-svgr (sin importaciones SVG como componentes). Se mantienen tipos React para futura migración TS. Sin cambios de versión de las entradas conservadas.
+- Benchmark en el mismo runner ubuntu-latest, Node v22.23.5, tres ejecuciones de npm run build por versión incluyendo postbuild; medición de tiempo de pared y suma de archivos JS/CSS, gzip nivel 9 por archivo. No incluye tiempo de instalación, imágenes, HTML ni avisos. Evidencia: https://github.com/arielaguilarit/web.github.io/actions/runs/49182631402.
+
+| Indicador | Antes | Después |
+|---|---:|---:|
+| Dependencias directas | 23 | 20 |
+| Entradas lockfile raíz (sin raíz) | 465 | 425 |
+| Entradas no dev | 26 | 26 |
+| JS raw (bytes) | 248885 | 248885 |
+| JS gzip (bytes) | 83590 | 83590 |
+| CSS separado (bytes) | 0 | 0 |
+| Build mediana (ms) | 1997 | 1946 |
+
+Tiempos individuales: antes 2063/1907/1997 ms; después 1979/1946/1917 ms. Diferencia pequeña, no demuestra aceleración estable. CSS se conserva generado por styled-components; no hay archivo CSS separado. Optimización reduce complejidad de instalación, no tamaño JS distribuido. Lockfile E2E independiente sin cambios.
