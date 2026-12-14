@@ -3,13 +3,13 @@
 ## Propósito y fuentes de verdad
 - Portafolio profesional y laboratorio de ingeniería estático en GitHub Pages, independiente del laboratorio AWS. Trello gobierna alcance y estado; Git es fuente técnica. Un ticket autorizado a la vez; backlog no autoriza ejecución.
 - Leer README.md, LANDING_CHANGELOG.md y docs/ENGINEERING.md; consultar fuentes editoriales existentes. Si falta una fuente, registrar la ausencia. Elegir skills de `.agents/skills/` según tarea.
-- Preservar lo existente: React 18, Vite, React Router, styled-components y rutas bajo `/web.github.io/`. No reescribir ni migrar a TypeScript sin ticket específico. Preferir módulos por feature y componentes compartidos; respetar convenciones actuales.
+- Preservar lo existente: React 18, Vite, React Router, styled-components y rutas bajo `/web.github.io/`. No reescribir ni migrar módulos legados fuera de un ticket específico. Usar TypeScript estricto para código nuevo o migrado y consultar docs/adr/001-frontend-architecture.md. Preferir módulos por feature y componentes compartidos; respetar convenciones actuales.
 
 ## Flujo
 1. Leer ticket, dependencias, criterios y código afectado; declarar alcance, riesgos y plan. Registrar En curso en Trello si hay acceso.
 2. Crear rama `feature/WEB-NN-descripcion` desde master. Mantener cambios acotados; no escribir directamente a master.
 3. Implementar y probar; actualizar documentación, ADR y changelog cuando corresponda.
-4. Ejecutar `npm ci`, `npm run lint`, `npm test`, `npm run build`; ejecutar `npm audit --audit-level=high` y `npm audit --omit=dev --audit-level=moderate`, revisar diff y secretos. Ejecutar `npm ci --prefix e2e --ignore-scripts --no-fund`, `npm audit --prefix e2e --audit-level=low`, `npm --prefix e2e run install:browsers` y `npm --prefix e2e test` cuando corresponda. Los checks CI y E2E del PR deben aprobarse antes de la integración. Ampliar regresiones para rutas directas, móvil y teclado según alcance. Reportar comandos y resultados reales; si no se pueden ejecutar, declarar bloqueo.
+4. Ejecutar `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`; ejecutar `npm audit --audit-level=high` y `npm audit --omit=dev --audit-level=moderate`, revisar diff y secretos. Ejecutar `npm ci --prefix e2e --ignore-scripts --no-fund`, `npm audit --prefix e2e --audit-level=low`, `npm --prefix e2e run install:browsers` y `npm --prefix e2e test` cuando corresponda. Los checks CI y E2E del PR deben aprobarse antes de la integración. Ampliar regresiones para rutas directas, móvil y teclado según alcance. Reportar comandos y resultados reales; si no se pueden ejecutar, declarar bloqueo.
 5. Conventional Commits, un commit final por feature, historial lineal (rebase de rama local cuando proceda). PR con ID, criterios, cambios, riesgos, evidencias y rollback. Nunca autoaprobar ni fusionar PR propio. Usuario aprueba. Despliegue a Pages solo desde master mediante CI.
 6. Sincronizar estado y evidencia en Trello. Completado solo tras aceptación y verificación del despliegue si aplica; si falta acceso, reportar sin inventar sincronización.
 
@@ -18,3 +18,4 @@
 - Todo código y configuración frontend es público, incluidas variables VITE_*. No implementar autenticación real ni almacenar secretos en navegador. No incluir enlaces privados de Trello en artefactos públicos; usar IDs de tickets.
 - No agregar servicios pagos ni aprovisionar infraestructura; verificar límites y licencias antes de incorporar herramientas o dependencias. No eludir controles ni desactivar tests. Permisos mínimos en CI.
 - No afirmar experiencias, métricas o resultados no comprobados. Distinguir propuesta, prototipo e implementación. Revisar privacidad, derechos de contenido y accesibilidad.
+- Aplicar Prettier según .prettierrc.json y .editorconfig; ejecutar npm run format antes de entregar cambios, sin modificar textos, avisos de licencia ni archivos generados por npm. No desactivar el check de formato para integrar un PR.

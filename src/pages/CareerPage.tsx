@@ -26,7 +26,9 @@ const CareerPage = () => (
               </div>
               <div>
                 <dt>Aprendizaje y transición</dt>
-                <dd>{stage.learning} {stage.transition}</dd>
+                <dd>
+                  {stage.learning} {stage.transition}
+                </dd>
               </div>
             </dl>
           </li>

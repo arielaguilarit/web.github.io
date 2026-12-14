@@ -15,12 +15,9 @@ const Avatar = () => {
         fetchPriority="high"
       />
       <p>
-        Más de diez años ayudando a evolucionar software, plataformas y
-        prácticas de ingeniería.
+        Más de diez años ayudando a evolucionar software, plataformas y prácticas de ingeniería.
       </p>
-      <p className="availability">
-        Plataformas · Arquitectura · Equipos
-      </p>
+      <p className="availability">Plataformas · Arquitectura · Equipos</p>
       <Icons>
         <a
           href="https://github.com/arielaguilarit/"

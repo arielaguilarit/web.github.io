@@ -1,4 +1,4 @@
-Scope: This MIT license applies only to original software code in this repository for which the copyright holder can grant these rights, including application logic, components, scripts, tests, and automation configuration. It does not apply to professional/editorial content (including the narrative in src/content/landing.js and page copy), photographs, illustrations, branding, logos, trademarks, personal identity, or third-party material. See CONTENT_RIGHTS.md and docs/LICENSES.md. Third-party material remains subject to its own terms.
+Scope: This MIT license applies only to original software code in this repository for which the copyright holder can grant these rights, including application logic, components, scripts, tests, and automation configuration. It does not apply to professional/editorial content (including the narrative in src/content/landing.ts and page copy), photographs, illustrations, branding, logos, trademarks, personal identity, or third-party material. See CONTENT_RIGHTS.md and docs/LICENSES.md. Third-party material remains subject to its own terms.
 
 MIT License
 

@@ -41,20 +41,31 @@ const MenuButtonFloat = () => {
       </MenuButton>
 
       {isVisible && (
-        <Menu
-          as="nav"
-          id="main-navigation"
-          ref={menuRef}
-          aria-label="Navegación principal"
-        >
-          <MenuItem href="#about" onClick={closeMenu}>Presentación</MenuItem>
-          <MenuItem href="#leadership" onClick={closeMenu}>Mi enfoque</MenuItem>
-          <MenuItem href="#contribution" onClick={closeMenu}>En qué puedo aportar</MenuItem>
-          <MenuItem href="#principles" onClick={closeMenu}>Principios</MenuItem>
-          <MenuItem href="#career" onClick={closeMenu}>Evolución profesional</MenuItem>
-          <MenuItem href="#case-study" onClick={closeMenu}>Caso destacado</MenuItem>
-          <MenuItem href="#skills" onClick={closeMenu}>Capacidades técnicas</MenuItem>
-          <MenuItem href="#conversation" onClick={closeMenu}>Conversemos</MenuItem>
+        <Menu as="nav" id="main-navigation" ref={menuRef} aria-label="Navegación principal">
+          <MenuItem href="#about" onClick={closeMenu}>
+            Presentación
+          </MenuItem>
+          <MenuItem href="#leadership" onClick={closeMenu}>
+            Mi enfoque
+          </MenuItem>
+          <MenuItem href="#contribution" onClick={closeMenu}>
+            En qué puedo aportar
+          </MenuItem>
+          <MenuItem href="#principles" onClick={closeMenu}>
+            Principios
+          </MenuItem>
+          <MenuItem href="#career" onClick={closeMenu}>
+            Evolución profesional
+          </MenuItem>
+          <MenuItem href="#case-study" onClick={closeMenu}>
+            Caso destacado
+          </MenuItem>
+          <MenuItem href="#skills" onClick={closeMenu}>
+            Capacidades técnicas
+          </MenuItem>
+          <MenuItem href="#conversation" onClick={closeMenu}>
+            Conversemos
+          </MenuItem>
         </Menu>
       )}
     </>

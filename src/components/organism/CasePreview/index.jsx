@@ -14,9 +14,8 @@ const CasePreview = () => (
       <p className="section-eyebrow">Caso destacado</p>
       <h2>De múltiples hosts a una experiencia integrada</h2>
       <p>
-        Cómo detecté deuda Frontend y propuse una SPA con Shell persistente,
-        conectando arquitectura, rendimiento, experiencia de usuario y
-        operación.
+        Cómo detecté deuda Frontend y propuse una SPA con Shell persistente, conectando
+        arquitectura, rendimiento, experiencia de usuario y operación.
       </p>
       <Link className="section-cta" to="/casos/evolucion-spa">
         Ver caso de evolución de plataforma <span aria-hidden="true">→</span>
