@@ -15,7 +15,7 @@ concurrency:
 jobs:
   e2e:
     name: Playwright headless regression
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -31,7 +31,21 @@ jobs:
       - name: Audit isolated browser test dependencies
         run: npm audit --prefix e2e --audit-level=low
       - run: npm --prefix e2e run install:browsers
-      - run: npm --prefix e2e test
+      - run: npm --prefix e2e test -- --update-snapshots=none
+      - name: Verify visual regression detector rejects a deliberate change
+        shell: bash
+        run: |
+          before=$(git ls-files -s e2e/visual-baselines | sha256sum)
+          set +e
+          (cd e2e && VISUAL_NEGATIVE_CONTROL=1 npx --no-install playwright test visual.e2e.cjs --project=chromium-desktop --grep='visual: home$' --update-snapshots=none --output=test-results-negative --reporter=list) > "$RUNNER_TEMP/visual-negative.log" 2>&1
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/visual-negative.log"
+          test "$status" -ne 0
+          test -n "$(find e2e/test-results-negative -name '*-diff.png' -print -quit)"
+          test "$before" = "$(git ls-files -s e2e/visual-baselines | sha256sum)"
+          git diff --exit-code -- e2e/visual-baselines
+          echo "Negative control passed: deliberate visual change rejected."
       - name: Upload browser test evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -40,5 +54,7 @@ jobs:
           path: |
             e2e/playwright-report/
             e2e/test-results/
+            e2e/test-results-negative/
+            e2e/visual-baselines/
           retention-days: 7
           if-no-files-found: ignore

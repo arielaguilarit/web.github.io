@@ -28,3 +28,8 @@ IMAGE_PROMPTS.md
 
 # Vite generated cache
 .vite/
+
+# Playwright generated evidence (approved baselines are tracked)
+e2e/test-results/
+e2e/playwright-report/
+e2e/test-results-negative/
