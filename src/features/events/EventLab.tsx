@@ -14,8 +14,8 @@ export function EventLab() {
     <Lab aria-labelledby="lab-title">
       <h2 id="lab-title">El recorrido de un evento</h2>
       <p>
-        Elige un escenario y avanza paso a paso para reservar inventario. Los datos y los tiempos
-        son simulados.
+        Elige un escenario y sigue un pedido ficticio paso a paso. Compara cuándo se reserva el
+        inventario y cuándo el mensaje termina en la cola de errores. Las esperas son simuladas.
       </p>
       <fieldset>
         <legend>Escenario</legend>

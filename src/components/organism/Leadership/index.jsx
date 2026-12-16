@@ -3,44 +3,40 @@ import { Principles } from "./styles";
 const focusAreas = [
   {
     title: "Leer el sistema y sus restricciones",
-    description:
-      "Parto de cómo la plataforma llegó a su estado actual: negocio, usuarios, integraciones, equipos, operación y decisiones previas.",
+    description: "Identifico qué módulos intervienen y qué servicios consulta cada uno.",
   },
   {
     title: "Evolucionar de forma incremental",
-    description:
-      "Busco cambios que reduzcan riesgo y permitan aprender, equilibrando continuidad, experiencia de usuario, deuda y calidad.",
+    description: "Elijo una ruta para probar el cambio antes de extenderlo al resto del sitio.",
   },
   {
     title: "Respaldar decisiones con evidencia",
-    description:
-      "Métricas, observabilidad y señales de uso ayudan a priorizar problemas reales y a no adoptar soluciones por moda.",
+    description: "Comparo las solicitudes de red con lo que el usuario ve durante la carga.",
   },
   {
     title: "Diseñar más allá de la entrega",
     description:
-      "Una decisión también debe considerar quién la mantendrá, cómo se desplegará, cómo se observará y cómo podrá cambiar.",
+      "Acuerdo con el equipo qué señales vigilar tras el despliegue y cuándo revertirlo.",
   },
   {
-    title: "Elevar el contexto del equipo",
+    title: "Compartir la decisión",
     description:
-      "Hago explícitos criterios y alternativas para que arquitectura y calidad sean conversaciones compartidas, no decisiones aisladas.",
+      "Documento qué alternativas descartamos y qué tendría que cambiar para reconsiderarlas.",
   },
   {
     title: "Aplicar IA con responsabilidad",
     description:
-      "Uso IA para acelerar análisis, documentación y revisión, manteniendo el criterio y la responsabilidad en las personas.",
+      "Pido a la IA que identifique dependencias y contraste hipótesis. Verifico sus conclusiones en el código.",
   },
 ];
 
 const Leadership = () => (
   <>
-    <p className="section-eyebrow">Cómo entiendo la ingeniería</p>
+    <p className="section-eyebrow">Del diagnóstico a la entrega</p>
     <h2>Mi enfoque</h2>
     <p>
-      Mi rol no es imponer una arquitectura ideal. Es ayudar a comprender el contexto, hacer
-      visibles los trade-offs y crear condiciones para que la plataforma y el equipo puedan
-      evolucionar.
+      Cuando una pantalla tarda en cargar, empiezo por reconstruir el recorrido del usuario. Ese
+      recorrido guía la conversación con el equipo.
     </p>
     <Principles>
       {focusAreas.map((area) => (

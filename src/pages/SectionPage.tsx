@@ -18,15 +18,22 @@ export const SectionPage = ({ section }: { section: SectionKey }) => {
         ) : section === "architecture" ? (
           <section>
             <h2>Casos de arquitectura</h2>
-            <p>Propuesta de evolución de una plataforma hacia una SPA con Shell persistente.</p>
+            <p>
+              En una plataforma con varios hosts, propuse mantener la navegación y la sesión en una
+              capa común.
+            </p>
             <p>
               <Link to={ROUTES.spaCase}>Ver caso de evolución de plataforma</Link>
             </p>
           </section>
         ) : (
           <section>
-            <h2>En preparación</h2>
-            <p>El contenido de esta sección se incorporará en próximas iteraciones.</p>
+            <h2>{section === "ai" ? "Cómo reviso los cambios" : "En preparación"}</h2>
+            <p>
+              {section === "ai"
+                ? "Antes de integrar una propuesta, reviso el diff y los resultados de las pruebas unitarias y de navegación."
+                : "Mientras tanto, en Arquitectura puedes leer el caso de navegación entre módulos."}
+            </p>
           </section>
         )}
       </DetailContent>

@@ -3,9 +3,12 @@ import { SkillGroups } from "../Skills/styles";
 
 const Contribution = () => (
   <>
-    <p className="section-eyebrow">Problemas, no herramientas</p>
+    <p className="section-eyebrow">Trabajo con equipos</p>
     <h2>En qué puedo aportar</h2>
-    <p>Áreas donde puedo ayudar a un equipo o una organización a avanzar con mayor claridad.</p>
+    <p>
+      El punto de partida puede ser una integración frágil, una entrega difícil de repetir o una
+      decisión de arquitectura pendiente.
+    </p>
     <SkillGroups>
       {contributions.map(([title, description]) => (
         <article key={title}>

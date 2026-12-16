@@ -14,9 +14,7 @@ const Avatar = () => {
         height="152"
         fetchPriority="high"
       />
-      <p>
-        Más de diez años ayudando a evolucionar software, plataformas y prácticas de ingeniería.
-      </p>
+      <p>Más de diez años en desarrollo full stack, integración de sistemas y liderazgo técnico.</p>
       <p className="availability">Plataformas · Arquitectura · Equipos</p>
       <Icons>
         <a

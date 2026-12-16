@@ -3,11 +3,11 @@ import { SkillGroups } from "./styles";
 
 const Skills = () => (
   <>
-    <p className="section-eyebrow">Tecnología al servicio del contexto</p>
+    <p className="section-eyebrow">Herramientas y prácticas</p>
     <h2>Capacidades técnicas</h2>
     <p>
-      Capacidades que utilizo para acompañar arquitectura, entrega, operación y evolución; no una
-      lista exhaustiva de herramientas.
+      En este portafolio combino React y TypeScript con pruebas de navegación en Playwright. GitHub
+      Actions ejecuta los controles en cada propuesta de cambio.
     </p>
     <SkillGroups>
       {skillGroups.map(([title, skills]) => (

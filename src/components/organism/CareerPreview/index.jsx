@@ -4,11 +4,11 @@ import { PreviewGrid } from "./styles";
 
 const CareerPreview = () => (
   <>
-    <p className="section-eyebrow">Una responsabilidad cada vez más amplia</p>
+    <p className="section-eyebrow">Del desarrollo al liderazgo</p>
     <h2>Mi evolución profesional</h2>
     <p>
-      Mi carrera avanzó desde construir software y coordinar un primer proyecto hasta comprender
-      plataformas, operación y decisiones que atraviesan a equipos completos.
+      Mi primer proyecto fue un sistema de seguimiento por GPS. Años después, me tocó liderar un
+      equipo que mantenía código en el que yo mismo había trabajado.
     </p>
     <PreviewGrid>
       {careerStages.map((stage) => (

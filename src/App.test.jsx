@@ -40,9 +40,12 @@ describe("rutas editoriales", () => {
         level: 1,
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("TODO: incorporar mediciones reales antes y después."),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/No tengo confirmación de su implementación/)).toBeInTheDocument();
+  });
+
+  it("explica cómo se utiliza la IA en el portafolio", () => {
+    renderRoute("/ai-engineering");
+    expect(screen.getByText(/uso IA para analizar código/)).toBeInTheDocument();
   });
 
   it("filtra los proyectos y conserva el acceso al caso de arquitectura", () => {
