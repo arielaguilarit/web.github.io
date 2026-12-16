@@ -2,7 +2,22 @@
 export const ROUTES = {
   home: "/",
   career: "/evolucion-profesional",
+  architecture: "/arquitectura",
   spaCase: "/casos/evolucion-spa",
+  projects: "/proyectos",
+  lab: "/engineering-lab",
+  ai: "/ai-engineering",
+  articles: "/articulos",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
+
+export const NAVIGATION = [
+  { to: ROUTES.home, label: "Inicio" },
+  { to: ROUTES.career, label: "Trayectoria profesional" },
+  { to: ROUTES.architecture, label: "Arquitectura" },
+  { to: ROUTES.projects, label: "Proyectos" },
+  { to: ROUTES.lab, label: "Engineering Lab" },
+  { to: ROUTES.ai, label: "AI Engineering" },
+  { to: ROUTES.articles, label: "Artículos" },
+] as const;

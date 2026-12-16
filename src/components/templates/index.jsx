@@ -1,5 +1,4 @@
 import { Aside, Container, Main } from "./styles";
-import MenuButtonFloat from "../atoms/MenuButtonFloat";
 import About from "../organism/About";
 import Avatar from "../organism/Avatar";
 import CareerPreview from "../organism/CareerPreview";
@@ -67,7 +66,6 @@ const ContainerApp = () => (
         </p>
       </section>
     </Main>
-    <MenuButtonFloat />
   </Container>
 );
 

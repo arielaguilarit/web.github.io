@@ -118,3 +118,57 @@ test("third-party license notices are published and accessible from home", async
     expect(notices).toContain(name);
   }
 });
+
+test("shared navigation supports keyboard, active route and focus", async ({ page }) => {
+  await page.goto("evolucion-profesional");
+  const trigger = page.getByRole("button", { name: "Abrir navegación" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const nav = page.getByRole("navigation", { name: "Navegación principal" });
+  await expect(nav.getByRole("link", { name: "Trayectoria profesional" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "Inicio" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await nav.getByRole("link", { name: "AI Engineering" }).click();
+  await expect(page).toHaveURL(/\/web\.github\.io\/ai-engineering$/);
+  const heading = page.getByRole("heading", { name: "AI Engineering", level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(nav).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: career, level: 1 })).toBeVisible();
+});
+
+for (const [route, heading] of [
+  ["arquitectura", "Arquitectura"],
+  ["proyectos", "Proyectos"],
+  ["engineering-lab", "Engineering Lab"],
+  ["ai-engineering", "AI Engineering"],
+  ["articulos", "Artículos"],
+  ["ruta-inexistente", "Página no encontrada"],
+]) {
+  test("direct navigation and reload: " + route, async ({ page }) => {
+    await page.goto(route + "?e2e=1");
+    const title = page.getByRole("heading", { level: 1, name: heading });
+    await expect(title).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(root + route);
+    expect(new URL(page.url()).search).toBe("?e2e=1");
+    await page.reload();
+    await expect(title).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+    await page.getByRole("link", { name: /Volver al inicio/ }).click();
+    await expect(page).toHaveURL(new RegExp(root + "$"));
+  });
+}
+
+test("architecture index links to the existing SPA case", async ({ page }) => {
+  await page.goto("arquitectura");
+  await page.getByRole("link", { name: "Ver caso de evolución de plataforma" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: study })).toBeVisible();
+});
