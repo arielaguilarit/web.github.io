@@ -1,3 +1,4 @@
+import { BreakerLab } from "./BreakerLab";
 import { NavigationLab } from "./NavigationLab";
 import { Link, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
@@ -6,6 +7,12 @@ import { EventLab } from "../events/EventLab";
 const experiments = [
   { id: "eventos", area: "Sistemas distribuidos", title: "Entrega de eventos", View: EventLab },
   { id: "microfrontends", area: "Arquitectura", title: "Microfrontends", View: NavigationLab },
+  {
+    id: "circuit-breaker",
+    area: "Sistemas distribuidos",
+    title: "Circuit Breaker",
+    View: BreakerLab,
+  },
 ] as const;
 
 const Menu = styled.nav`
