@@ -30,7 +30,7 @@ export const MenuButton = styled.button`
   }
 `;
 
-export const Menu = styled.div`
+export const Menu = styled.nav`
   position: fixed;
   display: flex;
   flex-direction: column;
@@ -42,8 +42,20 @@ export const Menu = styled.div`
   border: 1px solid #e2e8f0;
   box-shadow: 0 16px 32px rgba(15, 23, 42, 0.18);
   border-radius: 14px;
-  overflow: hidden;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 116px);
+  max-height: calc(100dvh - 116px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 3;
+
+  .menu-section {
+    padding: 10px 14px 4px;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
 `;
 
 export const MenuItem = styled.a`
@@ -54,6 +66,17 @@ export const MenuItem = styled.a`
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
+
+  &[aria-current="page"] {
+    background-color: #f0fdfa;
+    color: #0f766e;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
 
   &:hover {
     background-color: #f0fdfa;

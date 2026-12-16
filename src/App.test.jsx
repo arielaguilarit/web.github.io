@@ -34,4 +34,17 @@ describe("rutas editoriales", () => {
       screen.getByText("TODO: incorporar mediciones reales antes y después."),
     ).toBeInTheDocument();
   });
+
+  it.each([
+    ["/arquitectura", "Arquitectura"],
+    ["/proyectos", "Proyectos"],
+    ["/engineering-lab", "Engineering Lab"],
+    ["/ai-engineering", "AI Engineering"],
+    ["/articulos", "Artículos"],
+    ["/ruta-inexistente", "Página no encontrada"],
+  ])("muestra la ruta %s", (route, heading) => {
+    renderRoute(route);
+    expect(screen.getByRole("heading", { name: heading, level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Abrir navegación" })).toBeInTheDocument();
+  });
 });

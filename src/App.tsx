@@ -1,15 +1,44 @@
-import { Route, Routes } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { ROUTES } from "./app/routes";
+import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
 import ContainerApp from "./components/templates";
 import CareerPage from "./pages/CareerPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
+import { NotFoundPage, SectionPage } from "./pages/SectionPage";
 
-const App = () => (
-  <Routes>
-    <Route path={ROUTES.home} element={<ContainerApp />} />
-    <Route path={ROUTES.career} element={<CareerPage />} />
-    <Route path={ROUTES.spaCase} element={<CaseStudyPage />} />
-  </Routes>
-);
+const App = () => {
+  const { pathname, hash } = useLocation();
+  const previousPath = useRef(pathname);
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    if (hash) return;
+    window.scrollTo(0, 0);
+    const heading = document.querySelector("h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }, [pathname, hash]);
+
+  return (
+    <>
+      <Routes>
+        <Route path={ROUTES.home} element={<ContainerApp />} />
+        <Route path={ROUTES.career} element={<CareerPage />} />
+        <Route path={ROUTES.spaCase} element={<CaseStudyPage />} />
+        <Route path={ROUTES.architecture} element={<SectionPage section="architecture" />} />
+        <Route path={ROUTES.projects} element={<SectionPage section="projects" />} />
+        <Route path={ROUTES.lab} element={<SectionPage section="lab" />} />
+        <Route path={ROUTES.ai} element={<SectionPage section="ai" />} />
+        <Route path={ROUTES.articles} element={<SectionPage section="articles" />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+      <MenuButtonFloat />
+    </>
+  );
+};
 
 export default App;

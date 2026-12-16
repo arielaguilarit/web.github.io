@@ -57,3 +57,10 @@
 - GitHub Pages requiere publicar `404.html` para recuperar accesos directos.
 - Algunas redes sociales solo leerán los metadatos de `index.html`, no los actualizados en cliente.
 - No se declaran puntajes Lighthouse hasta medir la versión desplegada.
+
+## WEB-05 · Navegación (candidato)
+
+- Navegación compartida entre Home y páginas internas; conserva anchors de Home y rutas previas. Menú desplazable, indicador de ruta activa, retorno de foco al cerrar con Escape y foco en encabezado al navegar.
+- Nuevos índices: /arquitectura (enlaza el caso existente), /proyectos, /engineering-lab, /ai-engineering y /articulos. Secciones sin contenido validado muestran "En preparación"; no se incorporan afirmaciones profesionales nuevas.
+- Fallback de ruta desconocida en el cliente con vuelta a Inicio; GitHub Pages conserva su recuperación de rutas directas. No implica status HTTP 404 de la vista cliente.
+- Pruebas unitarias/E2E agregadas; resultados pendientes de CI. Cambios visuales intencionales en menú y páginas internas; referencias previas sin modificar hasta aprobación y evidencia. No se publica desde PR.
