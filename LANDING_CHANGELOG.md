@@ -78,3 +78,8 @@
 - Proyectos anonimizados; estado explícito de propuesta frente a experiencia realizada. Sin nombres de organizaciones, enlaces privados ni resultados cuantitativos sin validar. El portafolio publicado es evidencia propia.
 - Datos tipados separados de presentación en src/content/projects.ts; feature de catálogo y página dedicada. Sin dependencias nuevas ni cambios de workflows.
 - Pruebas de filtros, conteo, navegación y teclado. Fast CI en PR; regresión visual diferida al checkpoint.
+
+## WEB-08 · Engineering Lab
+
+- La ruta /engineering-lab permite seguir un pedido sintético desde su publicación hasta la confirmación o el envío a una cola de errores. Cambiar el escenario limpia el registro.
+- La simulación local en TypeScript separa las reglas de entrega de la vista React. Pruebas unitarias y funcionales para escritorio y móvil. Regresión visual diferida según WEB-03D.

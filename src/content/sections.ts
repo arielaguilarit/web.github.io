@@ -5,7 +5,7 @@ export const sections = {
   },
   lab: {
     title: "Engineering Lab",
-    description: "Un espacio para experimentos, prototipos y aprendizajes técnicos.",
+    description: "Simula la entrega de un evento y descubre qué ocurre cuando el consumidor falla.",
   },
   ai: {
     title: "AI Engineering",

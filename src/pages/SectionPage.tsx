@@ -1,3 +1,4 @@
+import { EventLab } from "../features/events/EventLab";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../app/routes";
 import PageHeader from "../components/shared/PageHeader";
@@ -12,7 +13,9 @@ export const SectionPage = ({ section }: { section: SectionKey }) => {
     <DetailPage>
       <PageHeader eyebrow="Portafolio" title={title} description={description} />
       <DetailContent>
-        {section === "architecture" ? (
+        {section === "lab" ? (
+          <EventLab />
+        ) : section === "architecture" ? (
           <section>
             <h2>Casos de arquitectura</h2>
             <p>Propuesta de evolución de una plataforma hacia una SPA con Shell persistente.</p>
