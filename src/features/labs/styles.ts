@@ -27,6 +27,8 @@ export const Lab = styled.section`
  .actions button[aria-pressed="false"] {background:transparent;color:white;}
  .actions button[aria-pressed="true"] {background:#99f6e4;color:#10243a;}
  .panel h3 {color:white;}
+ button:disabled {opacity:.65; cursor:not-allowed;}
+ @media(min-width:821px){.flow:has(li:nth-child(3):last-child){grid-template-columns:repeat(3,1fr);}}
  button:hover {text-decoration:underline;}
  button:focus-visible {outline:3px solid white; outline-offset:4px;}
  h3 {margin:28px 0 12px;}

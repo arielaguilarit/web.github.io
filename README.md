@@ -60,3 +60,7 @@ En `/web.github.io/engineering-lab`, selecciona un experimento. El parámetro `?
 ### Microfrontends · ?demo=microfrontends
 
 Compara el mismo recorrido entre módulos en hosts independientes y en una SPA con shell persistente. Cada entrada solicita datos del módulo. Cada arranque consulta sesión y configuración. El modelo ignora cachés, latencia y costes de descargar código.
+
+### Circuit Breaker · ?demo=circuit-breaker
+
+Provoca una caída y compara solicitudes con y sin protección. Dos fallos consecutivos abren el circuito. Avanza cinco segundos simulados y envía una solicitud de prueba para cerrarlo o abrirlo de nuevo.
