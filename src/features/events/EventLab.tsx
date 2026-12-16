@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { scenarios, simulate, stations } from "./simulation";
 import type { Scenario } from "./simulation";
-import { Lab } from "./styles";
+import { Lab } from "../labs/styles";
+import { Diagram } from "../labs/Diagram";
 
+const label = (name: string) =>
+  name === "Cola de errores" ? "DLQ · Solo si se agotan los intentos" : name;
 export function EventLab() {
   const [scenario, setScenario] = useState<Scenario>("Entrega normal");
   const [count, setCount] = useState(0);
@@ -36,13 +39,14 @@ export function EventLab() {
       </fieldset>
       <div className="panel">
         <div className="caption">PedidoCreado · P-042</div>
-        <ol className="flow" aria-label="Flujo del mensaje">
-          {stations.map((station) => (
-            <li key={station} aria-current={current?.station === station ? "step" : undefined}>
-              {station === "Cola de errores" ? "DLQ · Solo si se agotan los intentos" : station}
-            </li>
-          ))}
-        </ol>
+        <Diagram
+          nodes={stations.map(label)}
+          active={current && label(current.station)}
+          metrics={{
+            Intentos: history.filter((step) => step.station === "Consumidor").length,
+            Pasos: count,
+          }}
+        />
         <div role="status" aria-atomic="true">
           <strong>
             {finished ? "Fin del recorrido" : (current?.station ?? "Listo para publicar")}

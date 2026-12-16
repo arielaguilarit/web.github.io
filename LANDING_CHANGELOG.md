@@ -88,3 +88,7 @@
 
 - La portada conecta la evolución del sitio con su desarrollo asistido por IA. La trayectoria recoge aprendizajes y el catálogo resume aportes concretos.
 - El caso SPA distingue propuesta e implementación sin notas internas. Se revisaron las introducciones de las secciones y los metadatos, sin cambios de navegación ni de referencias visuales.
+
+## WEB-08B · Catálogo de Engineering Lab
+
+Selector con enlaces directos, diagrama compartido y contadores locales. Se conserva el flujo de pedidos.

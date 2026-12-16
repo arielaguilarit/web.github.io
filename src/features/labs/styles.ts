@@ -12,7 +12,13 @@ export const Lab = styled.section`
  .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:32px; list-style:none; margin:24px 0; padding:0; }
  .flow li { position:relative; display:grid; place-items:center; padding:12px 4px; text-align:center; color:white; border:1px solid #7892ae; border-radius:10px; }
  .flow li + li::before { content:"→"; position:absolute; left:-26px; color:white; }
- .flow li:last-child { border-style:dashed; }
+ .metrics {display:flex; flex-wrap:wrap; gap:16px 32px; padding:16px 0; margin:0 0 20px; border-block:1px solid #415670;}
+ .metrics dt {font-size:.9rem;color:#cbd5e1;}
+ .metrics dd {margin:0;font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;color:#99f6e4;}
+ @media(prefers-reduced-motion:no-preference){
+ @keyframes lab-pulse {from {box-shadow:0 0 0 0 #5eead4;} to {box-shadow:0 0 0 12px transparent;}}
+ .flow li[aria-current] {animation:lab-pulse .55s ease-out;}
+ }
  .flow li[aria-current] { color:#10243a; background:#99f6e4; font-weight:700; }
  .panel p { color:#e2e8f0; margin:6px 0 20px; }
  .actions {display:flex; flex-wrap:wrap; gap:12px;}

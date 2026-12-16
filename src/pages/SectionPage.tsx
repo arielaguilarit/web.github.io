@@ -1,4 +1,4 @@
-import { EventLab } from "../features/events/EventLab";
+import { Catalog } from "../features/labs/Catalog";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../app/routes";
 import PageHeader from "../components/shared/PageHeader";
@@ -14,7 +14,7 @@ export const SectionPage = ({ section }: { section: SectionKey }) => {
       <PageHeader eyebrow="Portafolio" title={title} description={description} />
       <DetailContent>
         {section === "lab" ? (
-          <EventLab />
+          <Catalog />
         ) : section === "architecture" ? (
           <section>
             <h2>Casos de arquitectura</h2>
