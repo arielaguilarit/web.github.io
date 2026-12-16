@@ -220,3 +220,24 @@ test("project catalog filters with keyboard and links to the architecture case",
   await page.getByRole("link", { name: "Ver caso de evolución de plataforma" }).click();
   await expect(page.getByRole("heading", { level: 1, name: study })).toBeVisible();
 });
+
+test("event lab supports keyboard, failure isolation and reset", async ({ page }) => {
+  await page.goto("engineering-lab");
+  const status = page.getByRole("status");
+  const publish = page.getByRole("button", { name: "Publicar evento" });
+  await publish.press("Enter");
+  await expect(status).toContainText("PedidoCreado");
+  await page.getByRole("radio", { name: "Fallo persistente" }).check();
+  await expect(status).toContainText("Listo para publicar");
+  await publish.press("Enter");
+  for (let i = 0; i < 7; i++) await page.keyboard.press("Enter");
+  await expect(status).toContainText("Se agotaron los intentos");
+  await expect(page.locator('[aria-current="step"]')).toContainText("DLQ");
+  await page.getByRole("button", { name: "Reiniciar" }).click();
+  await expect(page.getByText("Sin actividad.")).toBeVisible();
+  await page.getByRole("radio", { name: "Entrega normal" }).check();
+  await publish.click();
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Siguiente paso" }).click();
+  await expect(status).toContainText("confirma la entrega");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

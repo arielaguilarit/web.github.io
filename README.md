@@ -40,3 +40,15 @@ La migración incremental usa TypeScript estricto para archivos nuevos y migrado
 ## Formato de código
 
 `npm run format` aplica Prettier; `npm run format:check` verifica sin modificar archivos. Estándar: 2 espacios, 100 columnas orientativas, comillas dobles, punto y coma, trailing commas, LF. `.prettierrc.json` y `.editorconfig` son fuentes de verdad. ESLint conserva reglas de calidad y usa eslint-config-prettier al final para evitar conflictos. CI exige formato en el check existente Lint, test and build. Se formatean fuentes, scripts, pruebas y configuraciones; se excluyen lockfiles, licencias, Markdown, HTML/recursos públicos y artefactos generados para preservar contenidos y avisos. El formato de CSS embebido se desactiva para preservar los estilos actuales.
+
+## Engineering Lab
+
+Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pulsa **Publicar evento** y avanza con **Siguiente paso**. Compara el registro con el recorrido del mensaje.
+
+| Escenario | Resultado simulado |
+| --- | --- |
+| Entrega normal | El consumidor confirma la reserva al primer intento. |
+| Fallo temporal | El segundo intento tiene éxito tras una espera simulada de 2 segundos. |
+| Fallo persistente | Tras dos esperas de 2 y 4 segundos y tres intentos fallidos, el mensaje pasa a la cola de errores (DLQ). |
+
+`src/features/events/simulation.ts` genera una secuencia determinista para un único evento sintético. La interfaz revela un paso por interacción, lo que permite examinar las esperas sin temporizadores. Reiniciar conserva el escenario y borra el registro. Todo el estado vive en memoria. La demo no realiza reservas reales ni implementa un intermediario de mensajes, persistencia o deduplicación.
