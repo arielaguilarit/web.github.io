@@ -31,8 +31,14 @@ jobs:
       - name: Audit isolated browser test dependencies
         run: npm audit --prefix e2e --audit-level=low
       - run: npm --prefix e2e run install:browsers
-      - run: npm --prefix e2e test -- --update-snapshots=none
+      - name: Fast CI — functional browser tests
+        if: github.event_name != 'workflow_dispatch'
+        run: npm --prefix e2e run test:functional
+      - name: Full CI — functional and visual browser tests
+        if: github.event_name == 'workflow_dispatch'
+        run: npm --prefix e2e test -- --update-snapshots=none
       - name: Verify visual regression detector rejects a deliberate change
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           before=$(git ls-files -s e2e/visual-baselines | sha256sum)
@@ -46,8 +52,18 @@ jobs:
           test "$before" = "$(git ls-files -s e2e/visual-baselines | sha256sum)"
           git diff --exit-code -- e2e/visual-baselines
           echo "Negative control passed: deliberate visual change rejected."
-      - name: Upload browser test evidence
-        if: always()
+      - name: Upload Fast CI browser test evidence
+        if: always() && github.event_name != 'workflow_dispatch'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: portfolio-playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Upload Full CI browser test evidence
+        if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: portfolio-playwright-report

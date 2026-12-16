@@ -5,7 +5,8 @@
   "scripts": {
     "test": "playwright test",
     "install:browsers": "playwright install --with-deps chromium",
-    "test:visual": "playwright test visual.e2e.cjs --update-snapshots=none"
+    "test:visual": "playwright test visual.e2e.cjs --update-snapshots=none",
+    "test:functional": "playwright test portfolio.e2e.cjs --update-snapshots=none"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

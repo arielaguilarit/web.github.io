@@ -8,7 +8,7 @@ React 18 + Vite, TypeScript/TSX estricto con JavaScript/JSX legado, React Router
 ## Decisiones
 - Mantener SPA y despliegue estático gratuito; proyecto independiente del laboratorio AWS. No backend ni servicios pagos sin aprobación.
 - Evolución incremental, componentes reutilizables, separación de contenido y presentación. Migración TS estricta bajo WEB-04: obligatoria en código nuevo o migrado; JS legado se mantiene hasta su ticket.
-- PR con validaciones independientes del despliegue (WEB-03 y WEB-03A), incluida auditoría del paquete E2E. Revisar permisos por job y pinning de acciones. No modificar CI para saltar controles; confirmar checks exitosos sobre el HEAD vigente.
+- PR con validaciones independientes del despliegue (WEB-03 y WEB-03A), incluida auditoría del paquete E2E. Revisar permisos por job y pinning de acciones. No modificar CI para saltar controles; aplicar únicamente la frecuencia visual temporal autorizada en WEB-03D; confirmar checks exitosos sobre el HEAD vigente.
 - Auditar dependencias, licencias, secretos, accesibilidad, rutas directas y rendimiento bajo WEB-02/12. No presentar puntajes ni pruebas sin evidencia.
 - Fuente editorial: README, CAREER_STORY.md, BRAND_CONTEXT.md y LANDING_CHANGELOG.md cuando existan; BRAND_CONTEXT.md devolvió 404. Confirmar fechas, alcance y resultados con el autor.
 
@@ -49,4 +49,10 @@ Prettier y eslint-config-prettier como devDependencies con versiones exactas; .p
 - Formato inicial aplicado por Prettier 3.10.2 con eslint-config-prettier 10.2.0. Lockfile 445→447, dos entradas nuevas dev, sin cambios en las conservadas. Validación de formato, lint, typecheck, unit, build y auditorías aprobada en https://github.com/arielaguilarit/web.github.io/actions/runs/49185871941. Pendientes checks finales del PR.
 
 ## Regresión visual · WEB-03C
-Ver e2e/README.md y .agents/skills/visual-regression/SKILL.md. Ocho referencias iniciales tomadas de la versión desplegada 256ce7a, comparación en el check Playwright obligatorio, capturas y diferencias en artefactos por siete días. CI no actualiza referencias. Cambios visuales intencionales requieren aprobación del propietario y evidencia antes/después. No equivale a cobertura de todos los navegadores ni inspección visual sin abrir imágenes.
+Ver e2e/README.md y .agents/skills/visual-regression/SKILL.md. Ocho referencias iniciales tomadas de la versión desplegada 256ce7a, comparación originalmente en el check Playwright obligatorio, capturas y diferencias en artefactos por siete días. CI no actualiza referencias. Cambios visuales intencionales requieren aprobación del propietario y evidencia antes/después. No equivale a cobertura de todos los navegadores ni inspección visual sin abrir imágenes.
+
+## Fast CI temporal · WEB-03D
+
+Decisión autorizada: PRs conservan calidad, seguridad, compilación y Playwright funcional en escritorio y móvil. El mismo check Playwright headless regression ejecuta solo portfolio.e2e.cjs en PRs; Full CI por workflow_dispatch conserva la suite completa y el control negativo. No se alteran pruebas, referencias, umbrales ni reglas de protección. Consultar e2e/README.md.
+
+DoD en desarrollo: checks Fast aprobados y revisión de diff; declarar regresión visual diferida, no aprobada. Antes de un release importante, ejecutar Full CI manual sobre el SHA candidato, inspeccionar evidencia y resolver diferencias con aprobación de referencias. Este requisito es procedimental; no bloquea automáticamente el workflow de publicación. Restaurar regresión automática en PR cuando se estabilice el diseño con autorización del propietario. Comparar tiempos medidos en CI antes de afirmar ahorro.
