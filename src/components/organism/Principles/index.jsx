@@ -5,7 +5,10 @@ const EngineeringPrinciples = () => (
   <>
     <p className="section-eyebrow">Criterios para decidir</p>
     <h2>Principios de ingeniería</h2>
-    <p>Ideas breves que orientan cómo analizo, propongo y acompaño cambios técnicos.</p>
+    <p>
+      Antes de aprobar un cambio, reviso qué ganamos, qué riesgo asumimos y cómo sabremos si
+      funcionó.
+    </p>
     <PrincipleGrid>
       {principles.map(([title, description]) => (
         <article key={title}>

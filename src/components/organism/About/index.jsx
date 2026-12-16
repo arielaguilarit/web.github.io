@@ -3,20 +3,21 @@ import { Hero, HeroActions } from "./styles";
 
 const About = () => (
   <Hero>
-    <p className="section-eyebrow">Technical Lead · Evolución de plataformas</p>
+    <p className="section-eyebrow">Ingeniería de software</p>
     <h2>
-      Comprender lo complejo
+      Cómo modernizar
       <br />
-      para hacerlo evolucionar
+      una plataforma en uso
     </h2>
     <div>
       <p className="hero-lead">
-        Ayudo a equipos a conectar arquitectura, experiencia de usuario, operación y contexto de
-        negocio para evolucionar plataformas sin perder continuidad.
+        Trabajo con equipos que necesitan cambiar un sistema mientras sigue en producción. Mi
+        primera pregunta es qué parte del cambio podemos probar y revertir por separado.
       </p>
       <p>
-        Más de diez años ampliando mi responsabilidad desde el desarrollo Full Stack hacia el
-        liderazgo técnico, con IA aplicada como acelerador del criterio, no como reemplazo.
+        En este sitio aplico ese enfoque a mi propio trabajo. Empecé con una página personal en
+        React y fui incorporando TypeScript, pruebas automáticas y un laboratorio de arquitectura.
+        Hoy uso IA para preparar cambios que reviso antes de integrarlos.
       </p>
       <HeroActions>
         <Link to="/evolucion-profesional">Conocer mi evolución profesional</Link>

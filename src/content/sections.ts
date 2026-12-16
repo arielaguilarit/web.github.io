@@ -1,19 +1,22 @@
 export const sections = {
   architecture: {
     title: "Arquitectura",
-    description: "Decisiones y propuestas de evolución de plataformas, con su contexto y límites.",
+    description:
+      "¿Qué conviene compartir entre módulos y qué debería resolver cada uno por separado?",
   },
   lab: {
     title: "Engineering Lab",
-    description: "Simula la entrega de un evento y descubre qué ocurre cuando el consumidor falla.",
+    description:
+      "En este laboratorio convierto problemas de arquitectura en experimentos interactivos. El primero explora qué ocurre si un consumidor recibe un mensaje y falla antes de confirmarlo.",
   },
   ai: {
     title: "AI Engineering",
-    description: "Un espacio para explorar el uso de IA en el ciclo de desarrollo de software.",
+    description:
+      "En este portafolio uso IA para analizar código, proponer cambios y escribir pruebas. Las instrucciones del repositorio definen el alcance de cada tarea.",
   },
   articles: {
     title: "Artículos",
-    description: "Un espacio para documentar decisiones, prácticas y aprendizajes de ingeniería.",
+    description: "Notas sobre liderazgo técnico, arquitectura y experiencia de desarrollo.",
   },
 } as const;
 

@@ -7,7 +7,7 @@ const CareerPage = () => (
     <PageHeader
       eyebrow="Trayectoria"
       title="Mi evolución profesional"
-      description="Una historia de responsabilidad creciente a través de proyectos, decisiones técnicas y aprendizajes, desde el desarrollo hasta el liderazgo."
+      description="Cada proyecto cambió mi forma de tomar decisiones. Primero tuve que definir el alcance de una aplicación. Después, coordinar cambios entre sistemas y equipos."
     />
     <DetailContent>
       <StoryGrid>

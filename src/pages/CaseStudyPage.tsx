@@ -6,7 +6,7 @@ const CaseStudyPage = () => (
     <PageHeader
       eyebrow="Caso de evolución de plataforma"
       title="De múltiples hosts a una experiencia integrada"
-      description="Una propuesta arquitectónica nacida al conectar deuda técnica Frontend, experiencia de usuario, consumo de servicios y mantenibilidad."
+      description="Propuse mantener la navegación activa al cambiar de módulo para evitar recargas y solicitudes duplicadas."
     />
     <DetailContent>
       <CaseFigure>
@@ -17,64 +17,62 @@ const CaseStudyPage = () => (
           height="1024"
         />
         <figcaption>
-          Comparación conceptual de la situación observada y la evolución propuesta.
+          La propuesta concentra en una capa común las tareas que cada host repetía.
         </figcaption>
       </CaseFigure>
       <CaseSections>
         <section>
           <h2>Contexto observado</h2>
           <p>
-            La plataforma estaba distribuida en varios hosts independientes, aunque conceptualmente
-            se presentaba como microfrontends. Cada host volvía a cargar elementos y capacidades
-            compartidas.
+            Aunque los módulos se presentaban como microfrontends, cada uno se ejecutaba en su
+            propio host. Cambiar de módulo implicaba inicializar otra aplicación.
           </p>
         </section>
         <section>
           <h2>La fricción</h2>
           <ul>
-            <li>Header y Sidebar renderizados repetidamente.</li>
-            <li>Autenticación, permisos y configuración redundantes.</li>
-            <li>Llamadas repetidas a microservicios y demoras.</li>
-            <li>Navegación y experiencia de usuario fragmentadas.</li>
+            <li>La cabecera y el menú lateral volvían a renderizarse.</li>
+            <li>Cada host repetía la carga de permisos, autenticación y configuración.</li>
+            <li>Las consultas duplicadas a microservicios retrasaban la carga.</li>
+            <li>El usuario perdía continuidad al pasar de una pantalla a otra.</li>
           </ul>
         </section>
         <section>
           <h2>La propuesta</h2>
           <p>
-            Propuse evolucionar hacia una SPA con una Shell persistente para capacidades
-            transversales y módulos remotos enfocados en sus dominios. El objetivo era reducir
-            recargas y duplicación, mejorar la navegación y facilitar la evolución.
+            En una aplicación de página única (SPA), una capa persistente o shell mantendría la
+            navegación y la sesión. Cada módulo remoto cargaría la funcionalidad de su dominio.
           </p>
         </section>
         <section>
           <h2>Evidencia y criterio</h2>
           <p>
-            Utilicé Google Lighthouse para respaldar el análisis con evidencia de rendimiento,
-            accesibilidad, buenas prácticas y usabilidad. La propuesta conectó la arquitectura con
-            sus efectos sobre personas y operación.
+            Usé Lighthouse para analizar rendimiento, accesibilidad y buenas prácticas. Para evaluar
+            la propuesta, compararía el tiempo de navegación y las solicitudes de red en el mismo
+            recorrido.
           </p>
         </section>
         <section>
           <h2>Impacto profesional</h2>
           <p>
-            La iniciativa ayudó a posicionarme como referente técnico y fue uno de los hitos que
-            abrió la oportunidad de asumir como Technical Lead. No se afirma aquí que la propuesta
-            se haya desplegado completamente.
+            Presentar el análisis me ayudó a asumir un papel de referente técnico y abrió el camino
+            hacia el rol de Technical Lead.
           </p>
         </section>
         <section>
           <h2>Aprendizaje</h2>
           <p>
-            Una propuesta arquitectónica gana valor cuando conecta el problema técnico con
-            evidencia, experiencia de usuario y efectos operacionales.
+            Compartir la sesión reduce trabajo repetido, pero también crea una dependencia común. Un
+            cambio en el shell exige probar la navegación entre módulos.
           </p>
         </section>
         <section className="todo">
-          <h2>Pendiente de validación</h2>
-          <p>TODO: incorporar mediciones reales antes y después.</p>
+          <h2>Alcance del caso</h2>
           <p>
-            TODO: confirmar si la SPA se implementó completa, parcialmente o quedó como propuesta.
+            El caso documenta una propuesta arquitectónica. No tengo confirmación de su
+            implementación.
           </p>
+          <p>Sin mediciones comparables, el efecto sobre el rendimiento sigue abierto.</p>
         </section>
       </CaseSections>
     </DetailContent>

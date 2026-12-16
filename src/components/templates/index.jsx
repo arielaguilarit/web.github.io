@@ -37,10 +37,10 @@ const ContainerApp = () => (
       </section>
       <section id="conversation">
         <p className="section-eyebrow">El siguiente desafío</p>
-        <h2>¿Hay una plataforma que necesita evolucionar?</h2>
+        <h2>¿Qué cambio estás evaluando?</h2>
         <p>
-          Puedo ayudarte a comprender el problema, ordenar alternativas y conectar arquitectura,
-          experiencia y operación con el contexto real de tu organización.
+          Cuéntame qué necesita tu equipo y qué les impide avanzar. Podemos revisar juntos las
+          alternativas.
         </p>
         <a className="section-cta" href="mailto:ariel.aguilarit@gmail.com">
           Iniciar una conversación

@@ -83,3 +83,8 @@
 
 - La ruta /engineering-lab permite seguir un pedido sintético desde su publicación hasta la confirmación o el envío a una cola de errores. Cambiar el escenario limpia el registro.
 - La simulación local en TypeScript separa las reglas de entrega de la vista React. Pruebas unitarias y funcionales para escritorio y móvil. Regresión visual diferida según WEB-03D.
+
+## WEB-08A · Coherencia editorial
+
+- La portada conecta la evolución del sitio con su desarrollo asistido por IA. La trayectoria recoge aprendizajes y el catálogo resume aportes concretos.
+- El caso SPA distingue propuesta e implementación sin notas internas. Se revisaron las introducciones de las secciones y los metadatos, sin cambios de navegación ni de referencias visuales.

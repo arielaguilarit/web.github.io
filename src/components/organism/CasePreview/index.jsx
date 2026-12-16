@@ -14,8 +14,8 @@ const CasePreview = () => (
       <p className="section-eyebrow">Caso destacado</p>
       <h2>De múltiples hosts a una experiencia integrada</h2>
       <p>
-        Cómo detecté deuda Frontend y propuse una SPA con Shell persistente, conectando
-        arquitectura, rendimiento, experiencia de usuario y operación.
+        Al cambiar de módulo, los usuarios volvían a esperar por datos que la plataforma ya había
+        solicitado. ¿Qué podía permanecer cargado entre pantallas?
       </p>
       <Link className="section-cta" to="/casos/evolucion-spa">
         Ver caso de evolución de plataforma <span aria-hidden="true">→</span>
