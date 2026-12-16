@@ -241,3 +241,13 @@ test("event lab supports keyboard, failure isolation and reset", async ({ page }
   await expect(status).toContainText("confirma la entrega");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("lab catalog keeps the selected experiment on reload", async ({ page }) => {
+  await page.goto("engineering-lab?demo=unknown");
+  const link = page.getByRole("link", { name: /Entrega de eventos/ });
+  await expect(link).toHaveAttribute("aria-current", "page");
+  await link.press("Enter");
+  await expect(page).toHaveURL(/demo=eventos/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
+});

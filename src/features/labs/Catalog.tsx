@@ -1,0 +1,38 @@
+import { Link, useSearchParams } from "react-router-dom";
+import styled from "styled-components";
+import { EventLab } from "../events/EventLab";
+
+const experiments = [
+  { id: "eventos", area: "Sistemas distribuidos", title: "Entrega de eventos", View: EventLab },
+] as const;
+
+const Menu = styled.nav`
+ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
+ gap:12px; margin-bottom:36px;
+ a {padding:16px; border:1px solid #94a3b8; border-radius:12px; text-decoration:none; background:white; color:#123149;}
+ a:hover {border-color:#0f766e; text-decoration:underline;}
+ a:focus-visible {outline:3px solid #0f766e;outline-offset:3px;}
+ a[aria-current] {background:#ccfbf1;box-shadow:inset 0 -4px #0f766e;border-color:#0f766e;}
+ small {display:block; font-weight:500; margin-bottom:6px;}
+`;
+
+export function Catalog() {
+  const [params] = useSearchParams();
+  const active = experiments.find((item) => item.id === params.get("demo")) ?? experiments[0];
+  const { View } = active;
+  return (
+    <>
+      <Menu aria-label="Experimentos">
+        {experiments.map(({ id, area, title }, index) => (
+          <Link key={id} to={"?demo=" + id} aria-current={id === active.id ? "page" : undefined}>
+            <small>
+              0{index + 1} · {area}
+            </small>
+            {title}
+          </Link>
+        ))}
+      </Menu>
+      <View />
+    </>
+  );
+}

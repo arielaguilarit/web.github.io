@@ -7,7 +7,7 @@ export const sections = {
   lab: {
     title: "Engineering Lab",
     description:
-      "En este laboratorio convierto problemas de arquitectura en experimentos interactivos. El primero explora qué ocurre si un consumidor recibe un mensaje y falla antes de confirmarlo.",
+      "Elige un experimento y sigue cada operación en el diagrama. Los contadores reflejan la simulación local, sin tráfico real.",
   },
   ai: {
     title: "AI Engineering",

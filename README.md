@@ -52,3 +52,7 @@ Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pu
 | Fallo persistente | Tras dos esperas de 2 y 4 segundos y tres intentos fallidos, el mensaje pasa a la cola de errores (DLQ). |
 
 `src/features/events/simulation.ts` genera una secuencia determinista para un único evento sintético. La interfaz revela un paso por interacción, lo que permite examinar las esperas sin temporizadores. Reiniciar conserva el escenario y borra el registro. Todo el estado vive en memoria. La demo no realiza reservas reales ni implementa un intermediario de mensajes, persistencia o deduplicación.
+
+## Catálogo de Engineering Lab
+
+En `/web.github.io/engineering-lab`, selecciona un experimento. El parámetro `?demo=eventos` identifica la demo inicial. Recargar o cambiar de experimento descarta el estado local. Los diagramas marcan la etapa actual y respetan la preferencia de movimiento reducido.
