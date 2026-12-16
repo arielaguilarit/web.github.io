@@ -56,3 +56,11 @@ Ver e2e/README.md y .agents/skills/visual-regression/SKILL.md. Ocho referencias 
 Decisión autorizada: PRs conservan calidad, seguridad, compilación y Playwright funcional en escritorio y móvil. El mismo check Playwright headless regression ejecuta solo portfolio.e2e.cjs en PRs; Full CI por workflow_dispatch conserva la suite completa y el control negativo. No se alteran pruebas, referencias, umbrales ni reglas de protección. Consultar e2e/README.md.
 
 DoD en desarrollo: checks Fast aprobados y revisión de diff; declarar regresión visual diferida, no aprobada. Antes de un release importante, ejecutar Full CI manual sobre el SHA candidato, inspeccionar evidencia y resolver diferencias con aprobación de referencias. Este requisito es procedimental; no bloquea automáticamente el workflow de publicación. Restaurar regresión automática en PR cuando se estabilice el diseño con autorización del propietario. Comparar tiempos medidos en CI antes de afirmar ahorro.
+
+## WEB-08F · Actualización en GitHub Pages
+
+Cada build publica el mismo identificador aleatorio en el HTML y en `version.json`. El script de comprobación se integra en el HTML antes de cargar React para poder recuperar una referencia obsoleta al bundle. El navegador solicita el identificador sin caché y con una URL nueva al entrar, al volver a una pestaña visible, al restaurar el historial desde memoria y cada cinco minutos en primer plano.
+
+Si la versión difiere durante los primeros tres segundos y no hubo interacción, se solicita una vez la raíz con `?__release=<id>`. La recuperación existente de Pages restaura la ruta, la consulta y el fragmento desde `spa-path`. El marcador interno evita recargas automáticas sucesivas si distintos nodos todavía sirven versiones diferentes. Tras una interacción o una comprobación tardía, la persona decide cuándo recargar con el botón de actualización. «Más tarde» oculta el aviso para esa versión mientras dure la página. El estado en memoria se pierde al recargar. Un fallo de red deja la aplicación en funcionamiento.
+
+La comprobación no purga la CDN ni otras cachés del navegador. El primer despliegue requiere que el usuario reciba el HTML con el comprobador. Los bundles de Vite mantienen sus nombres con hash. Al revertir, volver a compilar y desplegar desde master. No publicar versiones a mano.
