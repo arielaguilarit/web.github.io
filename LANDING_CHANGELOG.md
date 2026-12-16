@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-08F · Detección de despliegues
+
+- El HTML de producción comprueba la versión publicada y recupera la ruta original si necesita renovarse. Una pestaña en uso ofrece actualizar sin descartar automáticamente el estado del laboratorio.
+- Pruebas funcionales de actualización automática, sesión activa, divergencia persistente entre versiones y fallo de red. Sin cambios de referencias visuales.
+
 ## Diagnóstico
 
 - React 18 con Vite 4, React Router 6 y styled-components.

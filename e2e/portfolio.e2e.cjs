@@ -4,6 +4,73 @@ const root = "/web.github.io/";
 const career = "Mi evolución profesional";
 const study = "De múltiples hosts a una experiencia integrada";
 
+test("stale HTML recovers the requested lab once and removes the release marker", async ({
+  page,
+  request,
+}) => {
+  const version = await (await request.get(root + "version.json")).json();
+  expect(version).toMatch(/^[a-f0-9]{32}$/);
+  let reloads = 0;
+  await page.route("**/web.github.io/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname !== root) return route.continue();
+    if (url.searchParams.has("__release")) {
+      reloads++;
+      return route.continue();
+    }
+    const response = await route.fetch();
+    const body = (await response.text()).replace(version, "0".repeat(32));
+    await route.fulfill({ response, body });
+  });
+  await page.goto("engineering-lab?demo=circuit-breaker#demo");
+  await expect.poll(() => reloads).toBe(1);
+  await expect(
+    page.getByRole("heading", { name: "Cuando un servicio deja de responder" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/engineering-lab\?demo=circuit-breaker#demo$/);
+  await expect(page.locator("script[data-release]")).toHaveAttribute("data-release", version);
+  await expect(page.locator("#refresh-site")).toBeHidden();
+});
+
+test("deployment during a simulation waits for approval and cannot loop", async ({ page }) => {
+  let changed = false;
+  let reloads = 0;
+  page.on("request", (req) => {
+    if (req.isNavigationRequest() && req.url().includes("__release=")) reloads++;
+  });
+  await page.route("**/version.json?*", (route) =>
+    changed ? route.fulfill({ json: "1".repeat(32) }) : route.continue(),
+  );
+  const ready = page.waitForResponse((response) => response.url().includes("/version.json?"));
+  await page.goto("engineering-lab?demo=eventos");
+  await ready;
+  await page.getByRole("button", { name: "Publicar evento" }).click();
+  changed = true;
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  const update = page.getByRole("button", { name: "Actualizar" });
+  await expect(update).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("PedidoCreado");
+  expect(reloads).toBe(0);
+  await update.click();
+  await expect.poll(() => reloads).toBe(1);
+  await expect(page.getByRole("button", { name: "Publicar evento" })).toBeVisible();
+  await expect(update).toBeVisible();
+  await expect(page).toHaveURL(/engineering-lab\?demo=eventos$/);
+  expect(reloads).toBe(1);
+  await page.getByRole("button", { name: "Publicar evento" }).click();
+  await page.getByRole("button", { name: "Más tarde" }).click();
+  await expect(update).toBeHidden();
+  await expect(page.getByRole("status")).toContainText("PedidoCreado");
+});
+
+test("an unavailable manifest leaves the page usable", async ({ page }) => {
+  await page.route("**/version.json?*", (route) => route.abort());
+  await page.goto("engineering-lab");
+  await page.getByRole("button", { name: "Publicar evento" }).click();
+  await expect(page.getByRole("status")).toContainText("PedidoCreado");
+  await expect(page.locator("#refresh-site")).toBeHidden();
+});
+
 test("home renders with intact local assets and no horizontal overflow or JS errors", async ({
   page,
 }) => {

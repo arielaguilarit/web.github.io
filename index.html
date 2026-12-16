@@ -38,9 +38,44 @@
       }
     </script>
     <title>Ariel Aguilar | Technical Lead y evolución de plataformas</title>
+    <style>
+      #release-notice {
+        position: fixed;
+        bottom: 1rem;
+        left: 1rem;
+        z-index: 2;
+        max-width: calc(100% - 7rem);
+        padding: 12px;
+        border: 2px solid white;
+        border-radius: 12px;
+        background: #10243a;
+        color: white;
+        font: 1rem/1.4 system-ui, sans-serif;
+      }
+      #release-notice button {
+        margin-top: 8px;
+        min-height: 44px;
+        padding: 4px 8px;
+        border: 1px solid #99f6e4;
+        border-radius: 6px;
+        background: transparent;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      #release-notice #refresh-site { background: #99f6e4; color: #10243a; }
+      #release-notice button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <aside id="release-notice" aria-label="Nueva versión disponible" hidden>
+      <strong>Nueva versión disponible</strong>
+      <div>
+        <button id="refresh-site" type="button">Actualizar</button>
+        <button id="defer-update" type="button">Más tarde</button>
+      </div>
+    </aside>
     <script>
       (function () {
         var path = sessionStorage.getItem("spa-path");
