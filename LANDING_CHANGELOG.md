@@ -44,9 +44,9 @@
 
 ## Pendientes
 
-- Confirmar fechas exactas y nombre del proyecto de ICA.
-- Precisar alcance del proyecto con Mercado Público.
-- Confirmar qué propuestas de WSCargo se implementaron.
+- Confirmar fechas exactas y nombre del primer proyecto profesional.
+- Precisar alcance del proyecto de integración institucional.
+- Confirmar qué propuestas de modernización logística se implementaron.
 - Confirmar si la SPA se implementó completa, parcialmente o quedó como propuesta.
 - Incorporar mediciones Lighthouse reales antes y después.
 - Confirmar fechas de ascenso a Senior y Technical Lead.
@@ -64,3 +64,10 @@
 - Nuevos índices: /arquitectura (enlaza el caso existente), /proyectos, /engineering-lab, /ai-engineering y /articulos. Secciones sin contenido validado muestran "En preparación"; no se incorporan afirmaciones profesionales nuevas.
 - Fallback de ruta desconocida en el cliente con vuelta a Inicio; GitHub Pages conserva su recuperación de rutas directas. No implica status HTTP 404 de la vista cliente.
 - Pruebas unitarias/E2E agregadas; resultados pendientes de CI. Cambios visuales intencionales en menú y páginas internas; referencias previas sin modificar hasta aprobación y evidencia. No se publica desde PR.
+
+## WEB-06 · Trayectoria anonimizada
+
+- Por decisión del autor, la narrativa pública presenta proyectos, problemas, aportes y aprendizajes sin identificar dónde se desarrollaron o implementaron, ni empleadores, clientes o instituciones.
+- Las siete etapas mantienen su orden, desafíos y aprendizajes. El caso SPA sigue identificado como propuesta, con resultado de implementación pendiente de confirmación. No se agregan métricas ni experiencias nuevas.
+- Las marcas de herramientas y atribuciones técnicas se conservan cuando corresponda. Fuentes editoriales privadas fuera del repositorio.
+- Pruebas de etiquetas y navegación actualizadas. Fast CI funcional en PR; referencias visuales históricas sin actualizar automáticamente, revisión visual pendiente en checkpoint de cierre.

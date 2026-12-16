@@ -172,3 +172,30 @@ test("architecture index links to the existing SPA case", async ({ page }) => {
   await page.getByRole("link", { name: "Ver caso de evolución de plataforma" }).click();
   await expect(page.getByRole("heading", { level: 1, name: study })).toBeVisible();
 });
+
+test("career presents projects and responsibilities on home and detail", async ({ page }) => {
+  const labels = [
+    "Monitoreo y control de flotas",
+    "Evolución de sistemas de software",
+    "Integración de plataformas",
+    "Seguimiento y automatización logística",
+    "Autorizaciones transversales",
+    "Evolución de arquitectura Frontend",
+    "Liderazgo técnico y calidad",
+  ];
+  await page.goto("./");
+  const preview = page.locator("#career").getByRole("listitem");
+  await expect(preview).toHaveCount(labels.length);
+  for (const [index, label] of labels.entries()) {
+    await expect(preview.nth(index).locator("span")).toHaveText(label);
+  }
+  await page
+    .getByRole("link", { name: /Conocer mi evolución profesional/ })
+    .first()
+    .click();
+  const stages = page.getByRole("main").getByRole("listitem");
+  await expect(stages).toHaveCount(labels.length);
+  for (const [index, label] of labels.entries()) {
+    await expect(stages.nth(index).locator(".stage-label")).toHaveText(label);
+  }
+});

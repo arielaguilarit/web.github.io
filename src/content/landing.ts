@@ -1,5 +1,5 @@
 export type CareerStage = Readonly<{
-  company: string;
+  stage: string;
   title: string;
   context: string;
   challenge: string;
@@ -11,7 +11,7 @@ export type SkillGroup = readonly [category: string, skills: readonly string[]];
 
 export const careerStages: readonly CareerStage[] = [
   {
-    company: "ICA Chile",
+    stage: "Monitoreo y control de flotas",
     title: "Aprender a construir un proyecto, no solo software",
     context:
       "Un sistema web de monitoreo y control de flotas mediante GPS fue mi primer proyecto profesional completo.",
@@ -23,10 +23,10 @@ export const careerStages: readonly CareerStage[] = [
       "Esa experiencia instaló una forma de trabajar: involucrarme en el problema completo, no solo en la implementación.",
   },
   {
-    company: "Allware",
-    title: "Comprender cómo se construye software en grandes organizaciones",
+    stage: "Evolución de sistemas de software",
+    title: "Comprender el ciclo completo de desarrollo",
     context:
-      "Me integré a una software factory que prestaba servicios tecnológicos a una compañía de gran escala.",
+      "Participé en el desarrollo y evolución de sistemas con procesos de entrega coordinados.",
     challenge:
       "Participar de forma estructurada en análisis, desarrollo, pruebas, correcciones y evolución de sistemas.",
     learning:
@@ -35,10 +35,10 @@ export const careerStages: readonly CareerStage[] = [
       "Pasé de sacar adelante un proyecto a comprender cómo muchos equipos sostienen una entrega conjunta.",
   },
   {
-    company: "Cenabast",
+    stage: "Integración de plataformas",
     title: "De aplicaciones aisladas a plataformas críticas",
     context:
-      "Trabajé en plataformas internas y en una iniciativa que conectaba sistemas institucionales, servicios gubernamentales, gestores documentales, SAP, APIs y middleware.",
+      "Participé en iniciativas de integración entre sistemas, gestores documentales, ERP, APIs y middleware.",
     challenge:
       "Comprender dependencias e impactos entre procesos, integraciones, proveedores y usuarios distintos.",
     learning:
@@ -47,10 +47,10 @@ export const careerStages: readonly CareerStage[] = [
       "Comencé a mirar el software como un ecosistema que debía evolucionar sin perder continuidad operacional.",
   },
   {
-    company: "WSCargo",
+    stage: "Seguimiento y automatización logística",
     title: "Cloud, automatización y modernización con contexto",
     context:
-      "Llegué como Full Stack Developer y trabajé con JavaScript moderno, AWS, un CRM e integraciones para seguimiento logístico.",
+      "Trabajé como Full Stack Developer en integraciones para seguimiento logístico, usando JavaScript, cloud y un CRM.",
     challenge:
       "Estabilizar flujos —incluido el envío concurrente de correos mediante colas— y proponer mejoras en despliegue y operación.",
     learning:
@@ -59,22 +59,21 @@ export const careerStages: readonly CareerStage[] = [
       "Dejé de preguntar solo cómo implementar y comencé a pensar cómo hacer una plataforma más simple de operar y mantener.",
   },
   {
-    company: "Kibernum",
-    title: "Incorporar la disciplina de la industria financiera",
+    stage: "Autorizaciones transversales",
+    title: "Construir capacidades transversales con controles",
     context:
-      "Presté servicios en un entorno bancario con controles, trazabilidad, auditorías y pasos a producción rigurosos.",
+      "Participé en el desarrollo de capacidades de autorización con requisitos de trazabilidad, auditoría y control.",
     challenge:
       "Desarrollar un módulo transversal de autorizaciones y colaborar con Backend, DevOps, CloudOps, DBA y otras especialidades.",
-    learning:
-      "En sistemas financieros, la calidad también debe ser trazable, controlable, auditable y segura.",
+    learning: "La calidad también debe ser trazable, controlable, auditable y segura.",
     transition:
       "Amplié mi mirada más allá de Frontend y consolidé una forma de trabajo multidisciplinaria.",
   },
   {
-    company: "Itaú · Senior Full Stack Developer",
+    stage: "Evolución de arquitectura Frontend",
     title: "De construir funcionalidades a cuidar una plataforma",
     context:
-      "Mi participación creció hacia code reviews, despliegues, monitoreo, análisis, diagramas y acompañamiento a otros desarrolladores.",
+      "Mi participación creció hacia code reviews, despliegues, monitoreo y propuestas de evolución arquitectónica.",
     challenge:
       "Cuidar el estado general de la plataforma y conectar deuda técnica, experiencia de usuario, servicios y mantenibilidad.",
     learning:
@@ -83,7 +82,7 @@ export const careerStages: readonly CareerStage[] = [
       "Detectar y explicar la deuda Frontend abrió espacio para aportar como referente técnico.",
   },
   {
-    company: "Technical Lead",
+    stage: "Liderazgo técnico y calidad",
     title: "Multiplicar el impacto a través del equipo",
     context:
       "Asumí la responsabilidad técnica de un equipo y de repositorios en los que antes había trabajado como desarrollador.",

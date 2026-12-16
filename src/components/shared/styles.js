@@ -52,7 +52,7 @@ export const StoryGrid = styled.ol`
     color: #0f766e;
     font-weight: 900;
   }
-  .company { margin-bottom: 6px; color: #0f766e; font-size: .8rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+  .stage-label { margin-bottom: 6px; color: #0f766e; font-size: .8rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
   h2 { margin-bottom: 20px; font-size: clamp(1.45rem, 3vw, 2rem); }
   dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   dt { margin-bottom: 5px; color: #0f172a; font-weight: 800; }
