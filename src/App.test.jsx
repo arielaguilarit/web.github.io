@@ -17,8 +17,18 @@ describe("rutas editoriales", () => {
     expect(
       screen.getByRole("heading", { name: "Mi evolución profesional", level: 1 }),
     ).toBeInTheDocument();
-    expect(screen.getByText("ICA Chile")).toBeInTheDocument();
-    expect(screen.getByText("Technical Lead")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(7);
+    for (const stage of [
+      "Monitoreo y control de flotas",
+      "Evolución de sistemas de software",
+      "Integración de plataformas",
+      "Seguimiento y automatización logística",
+      "Autorizaciones transversales",
+      "Evolución de arquitectura Frontend",
+      "Liderazgo técnico y calidad",
+    ]) {
+      expect(screen.getByText(stage, { exact: true })).toBeInTheDocument();
+    }
   });
 
   it("muestra el caso de evolución SPA sin afirmar implementación", () => {

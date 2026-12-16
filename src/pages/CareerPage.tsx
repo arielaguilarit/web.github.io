@@ -7,13 +7,13 @@ const CareerPage = () => (
     <PageHeader
       eyebrow="Trayectoria"
       title="Mi evolución profesional"
-      description="Una historia de responsabilidad creciente: desde sacar adelante un proyecto hasta ayudar a equipos a comprender y evolucionar plataformas complejas."
+      description="Una historia de responsabilidad creciente a través de proyectos, decisiones técnicas y aprendizajes, desde el desarrollo hasta el liderazgo."
     />
     <DetailContent>
       <StoryGrid>
         {careerStages.map((stage) => (
-          <li key={stage.company}>
-            <p className="company">{stage.company}</p>
+          <li key={stage.stage}>
+            <p className="stage-label">{stage.stage}</p>
             <h2>{stage.title}</h2>
             <dl>
               <div>

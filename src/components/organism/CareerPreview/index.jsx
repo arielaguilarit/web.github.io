@@ -12,8 +12,8 @@ const CareerPreview = () => (
     </p>
     <PreviewGrid>
       {careerStages.map((stage) => (
-        <li key={stage.company}>
-          <span>{stage.company}</span>
+        <li key={stage.stage}>
+          <span>{stage.stage}</span>
           <strong>{stage.title}</strong>
         </li>
       ))}
