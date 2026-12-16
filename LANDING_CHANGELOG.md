@@ -92,3 +92,7 @@
 ## WEB-08B · Catálogo de Engineering Lab
 
 Selector con enlaces directos, diagrama compartido y contadores locales. Se conserva el flujo de pedidos.
+
+## WEB-08C · Microfrontends
+
+Compara el mismo recorrido entre módulos en hosts independientes y en una SPA con shell persistente. Cada entrada solicita datos del módulo. Cada arranque consulta sesión y configuración. El modelo ignora cachés, latencia y costes de descargar código.

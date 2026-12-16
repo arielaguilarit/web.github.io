@@ -56,3 +56,7 @@ Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pu
 ## Catálogo de Engineering Lab
 
 En `/web.github.io/engineering-lab`, selecciona un experimento. El parámetro `?demo=eventos` identifica la demo inicial. Recargar o cambiar de experimento descarta el estado local. Los diagramas marcan la etapa actual y respetan la preferencia de movimiento reducido.
+
+### Microfrontends · ?demo=microfrontends
+
+Compara el mismo recorrido entre módulos en hosts independientes y en una SPA con shell persistente. Cada entrada solicita datos del módulo. Cada arranque consulta sesión y configuración. El modelo ignora cachés, latencia y costes de descargar código.

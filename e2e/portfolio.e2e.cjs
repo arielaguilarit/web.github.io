@@ -251,3 +251,15 @@ test("lab catalog keeps the selected experiment on reload", async ({ page }) => 
   await page.reload();
   await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
 });
+
+test("microfrontends compare the same visits and reset", async ({ page }) => {
+  await page.goto("engineering-lab");
+  await page.getByRole("link", { name: /Microfrontends/ }).click();
+  const status = page.getByRole("status");
+  await page.getByRole("button", { name: "Pedidos" }).press("Enter");
+  await page.getByRole("button", { name: "Inventario" }).click();
+  await page.getByRole("button", { name: "Inventario" }).click();
+  await expect(status).toContainText("Visita 3 · Inventario. Diferencia de solicitudes HTTP: 4");
+  await page.getByRole("button", { name: "Reiniciar" }).click();
+  await expect(status).toContainText("Visita 1 · Inicio");
+});
