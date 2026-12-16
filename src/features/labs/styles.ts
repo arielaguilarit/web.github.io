@@ -10,7 +10,7 @@ export const Lab = styled.section`
  .panel { background:#10243a; border-radius:18px; padding:clamp(16px,4vw,36px); color:white; }
  .caption {color:#99f6e4; font:600 1rem monospace;}
  .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:32px; list-style:none; margin:24px 0; padding:0; }
- .flow li { position:relative; display:grid; place-items:center; padding:12px 4px; text-align:center; color:white; border:1px solid #7892ae; border-radius:10px; }
+ .flow li { position:relative; overflow-wrap:anywhere; display:grid; place-items:center; padding:12px 4px; text-align:center; color:white; border:1px solid #7892ae; border-radius:10px; }
  .flow li + li::before { content:"→"; position:absolute; left:-26px; color:white; }
  .metrics {display:flex; flex-wrap:wrap; gap:16px 32px; padding:16px 0; margin:0 0 20px; border-block:1px solid #415670;}
  .metrics dt {font-size:.9rem;color:#cbd5e1;}
@@ -24,6 +24,9 @@ export const Lab = styled.section`
  .actions {display:flex; flex-wrap:wrap; gap:12px;}
  button {font:inherit; font-weight:700; padding:10px 16px; min-height:44px; border-radius:8px; border:1px solid #99f6e4; background:transparent; color:white; cursor:pointer;}
  button:first-child {background:#99f6e4; color:#10243a;}
+ .actions button[aria-pressed="false"] {background:transparent;color:white;}
+ .actions button[aria-pressed="true"] {background:#99f6e4;color:#10243a;}
+ .panel h3 {color:white;}
  button:hover {text-decoration:underline;}
  button:focus-visible {outline:3px solid white; outline-offset:4px;}
  h3 {margin:28px 0 12px;}

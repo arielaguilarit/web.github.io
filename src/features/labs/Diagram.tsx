@@ -6,7 +6,7 @@ type Props = {
 export function Diagram({ nodes, active, metrics }: Props) {
   return (
     <>
-      <ol className="flow" aria-label="Flujo del mensaje">
+      <ol className="flow" aria-label="Diagrama de la simulación">
         {nodes.map((node) => (
           <li key={node} aria-current={active === node ? "step" : undefined}>
             {node}
