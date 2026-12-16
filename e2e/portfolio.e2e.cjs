@@ -263,3 +263,18 @@ test("microfrontends compare the same visits and reset", async ({ page }) => {
   await page.getByRole("button", { name: "Reiniciar" }).click();
   await expect(status).toContainText("Visita 1 · Inicio");
 });
+
+test("circuit breaker rejects locally and probes after recovery", async ({ page }) => {
+  await page.goto("engineering-lab?demo=circuit-breaker");
+  const click = (name) => page.getByRole("button", { name }).click();
+  const status = page.getByRole("status");
+  await click("Simular caída");
+  for (let i = 0; i < 3; i++) await click("Enviar solicitud");
+  await expect(status).toContainText("Rechazo local");
+  await click("Restablecer servicio");
+  await expect(status).toContainText("Abierto");
+  await click("Avanzar 5 s");
+  await expect(status).toContainText("Semiabierto");
+  await click("Enviar solicitud");
+  await expect(status).toContainText("Cerrado");
+});
