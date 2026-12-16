@@ -5,6 +5,7 @@ import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
 import ContainerApp from "./components/templates";
 import CareerPage from "./pages/CareerPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
+import ProjectsPage from "./pages/ProjectsPage";
 import { NotFoundPage, SectionPage } from "./pages/SectionPage";
 
 const App = () => {
@@ -30,7 +31,7 @@ const App = () => {
         <Route path={ROUTES.career} element={<CareerPage />} />
         <Route path={ROUTES.spaCase} element={<CaseStudyPage />} />
         <Route path={ROUTES.architecture} element={<SectionPage section="architecture" />} />
-        <Route path={ROUTES.projects} element={<SectionPage section="projects" />} />
+        <Route path={ROUTES.projects} element={<ProjectsPage />} />
         <Route path={ROUTES.lab} element={<SectionPage section="lab" />} />
         <Route path={ROUTES.ai} element={<SectionPage section="ai" />} />
         <Route path={ROUTES.articles} element={<SectionPage section="articles" />} />

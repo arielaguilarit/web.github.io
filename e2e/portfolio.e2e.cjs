@@ -199,3 +199,24 @@ test("career presents projects and responsibilities on home and detail", async (
     await expect(stages.nth(index).locator(".stage-label")).toHaveText(label);
   }
 });
+
+test("project catalog filters with keyboard and links to the architecture case", async ({
+  page,
+}) => {
+  await page.goto("proyectos");
+  const filter = page.getByRole("combobox", { name: "Filtrar por categoría" });
+  await expect(page.getByRole("article")).toHaveCount(6);
+  await filter.focus();
+  await expect(filter).toBeFocused();
+  await filter.press("End");
+  await expect(filter).toHaveValue("Ingeniería");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await filter.selectOption("Arquitectura");
+  await expect(page.getByRole("status")).toHaveText("1 de 6 proyectos");
+  await expect(page.getByText("Propuesta arquitectónica", { exact: true })).toBeVisible();
+  await filter.selectOption("all");
+  await expect(page.getByRole("article")).toHaveCount(6);
+  await filter.selectOption("Arquitectura");
+  await page.getByRole("link", { name: "Ver caso de evolución de plataforma" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: study })).toBeVisible();
+});

@@ -3,10 +3,6 @@ export const sections = {
     title: "Arquitectura",
     description: "Decisiones y propuestas de evolución de plataformas, con su contexto y límites.",
   },
-  projects: {
-    title: "Proyectos",
-    description: "Un espacio para reunir proyectos y sus evidencias de ingeniería.",
-  },
   lab: {
     title: "Engineering Lab",
     description: "Un espacio para experimentos, prototipos y aprendizajes técnicos.",

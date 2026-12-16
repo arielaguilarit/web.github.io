@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import App from "./App";
@@ -43,6 +43,21 @@ describe("rutas editoriales", () => {
     expect(
       screen.getByText("TODO: incorporar mediciones reales antes y después."),
     ).toBeInTheDocument();
+  });
+
+  it("filtra los proyectos y conserva el acceso al caso de arquitectura", () => {
+    renderRoute("/proyectos");
+
+    const filter = screen.getByRole("combobox", { name: "Filtrar por categoría" });
+    expect(screen.getAllByRole("article")).toHaveLength(6);
+    fireEvent.change(filter, { target: { value: "Arquitectura" } });
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent("1 de 6 proyectos");
+    expect(
+      screen.getByRole("link", { name: "Ver caso de evolución de plataforma" }),
+    ).toHaveAttribute("href", "/casos/evolucion-spa");
+    fireEvent.change(filter, { target: { value: "all" } });
+    expect(screen.getAllByRole("article")).toHaveLength(6);
   });
 
   it.each([
