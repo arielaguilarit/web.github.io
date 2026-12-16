@@ -71,3 +71,10 @@
 - Las siete etapas mantienen su orden, desafíos y aprendizajes. El caso SPA sigue identificado como propuesta, con resultado de implementación pendiente de confirmación. No se agregan métricas ni experiencias nuevas.
 - Las marcas de herramientas y atribuciones técnicas se conservan cuando corresponda. Fuentes editoriales privadas fuera del repositorio.
 - Pruebas de etiquetas y navegación actualizadas. Fast CI funcional en PR; referencias visuales históricas sin actualizar automáticamente, revisión visual pendiente en checkpoint de cierre.
+
+## WEB-07 · Catálogo de proyectos
+
+- Ruta /proyectos con seis entradas, filtrado por categoría y contador accesible; tarjetas responsivas con descripción, tecnología, aporte y evidencia. Enlaces internos solo cuando existe contenido asociado.
+- Proyectos anonimizados; estado explícito de propuesta frente a experiencia realizada. Sin nombres de organizaciones, enlaces privados ni resultados cuantitativos sin validar. El portafolio publicado es evidencia propia.
+- Datos tipados separados de presentación en src/content/projects.ts; feature de catálogo y página dedicada. Sin dependencias nuevas ni cambios de workflows.
+- Pruebas de filtros, conteo, navegación y teclado. Fast CI en PR; regresión visual diferida al checkpoint.

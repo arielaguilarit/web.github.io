@@ -9,9 +9,19 @@
 1. Leer ticket, dependencias, criterios y código afectado; declarar alcance, riesgos y plan. Registrar En curso en Trello si hay acceso.
 2. Crear rama `feature/WEB-NN-descripcion` desde master. Mantener cambios acotados; no escribir directamente a master.
 3. Implementar y probar; actualizar documentación, ADR y changelog cuando corresponda.
-4. Ejecutar `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`; ejecutar `npm audit --audit-level=high` y `npm audit --omit=dev --audit-level=moderate`, revisar diff y secretos. Ejecutar `npm ci --prefix e2e --ignore-scripts --no-fund`, `npm audit --prefix e2e --audit-level=low`, `npm --prefix e2e run install:browsers` y `npm --prefix e2e run test:functional` en desarrollo y `npm --prefix e2e test` para Full CI cuando corresponda. Los checks CI y E2E del PR deben aprobarse antes de la integración. Ampliar regresiones para rutas directas, móvil y teclado según alcance. Reportar comandos y resultados reales; si no se pueden ejecutar, declarar bloqueo.
+4. Completar la prevalidación local obligatoria. Ejecutar `npm audit --audit-level=high` y `npm audit --omit=dev --audit-level=moderate`, revisar diff y secretos. Ejecutar `npm ci --prefix e2e --ignore-scripts --no-fund`, `npm audit --prefix e2e --audit-level=low`, `npm --prefix e2e run install:browsers` y `npm --prefix e2e run test:functional` en desarrollo y `npm --prefix e2e test` para Full CI cuando corresponda. Los checks CI y E2E del PR deben aprobarse antes de la integración. Ampliar regresiones para rutas directas, móvil y teclado según alcance. Reportar comandos y resultados reales; si no se pueden ejecutar, declarar bloqueo.
 5. Conventional Commits, un commit final por feature, historial lineal (rebase de rama local cuando proceda). PR con ID, criterios, cambios, riesgos, evidencias y rollback. Nunca autoaprobar ni fusionar PR propio. Usuario aprueba. Despliegue a Pages solo desde master mediante CI.
 6. Sincronizar estado y evidencia en Trello. Completado solo tras aceptación y verificación del despliegue si aplica; si falta acceso, reportar sin inventar sincronización.
+
+## Prevalidación local obligatoria
+
+Antes de cada commit (incluido `--amend`), ejecutar desde la raíz y conservar evidencia de los resultados reales.
+
+```sh
+npm ci && npm run format && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
+```
+
+Revisar el diff tras el formato y completar las auditorías y Playwright funcional de AGENTS.md. Si falla algún control, corregir la causa y repetir la validación. No hacer commit ni push hasta que todos los controles locales aprueben sobre los cambios finales. Si hay un bloqueo, informarlo sin atribuir resultados sin evidencia.
 
 ## Seguridad, costos y privacidad
 - Repositorio público: no publicar secretos, tokens, PII, datos de clientes, configuraciones internas, nombres de sistemas privados ni detalles de seguridad corporativa. Usar datos sintéticos. No repetir secretos detectados; detener y solicitar rotación.
