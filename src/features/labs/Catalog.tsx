@@ -35,7 +35,12 @@ export function Catalog() {
     <>
       <Menu aria-label="Experimentos">
         {experiments.map(({ id, area, title }, index) => (
-          <Link key={id} to={"?demo=" + id} aria-current={id === active.id ? "page" : undefined}>
+          <Link
+            className="editorial-card-link"
+            key={id}
+            to={"?demo=" + id}
+            aria-current={id === active.id ? "page" : undefined}
+          >
             <small>
               0{index + 1} · {area}
             </small>

@@ -1,5 +1,21 @@
 # Evolución integral de la landing
 
+## WEB-14 · Editorial por pulsos (iteración del prototipo)
+
+- Los enlaces del menú responden al gesto real con una señal breve de selección; la salida no retrasa la ruta. El menú abre desde la cabecera con una entrada breve por opacidad, sin mover el área de interacción de sus enlaces, y la entrada del destino conserva una costura tenue en lugar de una cortina opaca.
+- Cada ruta revela una vez su título visible, también al entrar por enlace directo o recargar: el gran titular de Portada y los H1 de las páginas interiores. El texto completo ocupa su sitio y tiene un único nombre accesible desde el principio. No hay cursor, sonido ni bucles; abrir el menú, desplazarse, filtrar proyectos o cambiar demo no repite la escritura. La preferencia de movimiento reducido muestra el texto completo.
+- Una microdescodificación de 260 ms sustituye temporalmente uno o dos caracteres en subtítulos introductorios cortos, no en el contenido ni en el menú. El texto real nunca cambia, reserva el ancho desde el inicio y se anuncia una sola vez. Se omite en etiquetas largas o numéricas y en movimiento reducido.
+- Decisión técnica: conservar View Transitions y CSS nativo (incluidas líneas temporales de desplazamiento) porque los efectos tienen estados discretos y no requieren controlar la rueda ni el gesto. [Motion para React](https://motion.dev/docs/react-animate-presence) aporta abstracciones para entradas y salidas declarativas; [GSAP Timeline](https://gsap.com/docs/v3/GSAP/Timeline/) para coreografías complejas reutilizables; [Lenis](https://github.com/darkroomengineering/lenis#lenis) para un desplazamiento suavizado administrado por la librería. No se incorpora ninguna: las dos primeras no resuelven una necesidad pendiente y la última sustituiría parte del desplazamiento nativo.
+- El salto suave conserva su cancelación por rueda y toque hasta alcanzar la posición del ancla, incluso si el navegador notifica antes el fin de otro desplazamiento. No se atrapan gestos ni se reemplaza el scroll nativo.
+- Los enlaces y tarjetas que ya eran utilizables tienen respuesta de foco, puntero y pulsación táctil. Las tarjetas informativas no reciben botones ni focos nuevos. Se conservan el contenido, las demos, el diagrama y las referencias visuales.
+
+## Continuidad de señal · Prototipo de navegación
+
+- En enlaces reales entre Portada, Trayectoria y Engineering Lab, la cabecera queda estable y una cortina direccional en azul noche y menta separa la salida de la llegada escalonada del título y el texto. La transición se invierte al volver al inicio; Atrás/Adelante del navegador conserva su comportamiento nativo. No hay espera artificial de navegación ni bloqueo de controles.
+- Las capas de luz se mueven solo con desplazamiento nativo. El primer capítulo de Portada prolonga el escenario oscuro; los capítulos siguientes y los contenidos de Trayectoria y Lab comparten pistas, franjas y una superficie editorial clara. La barra de lectura se mantiene en la cabecera, y las revelaciones nunca ocultan las secciones. El diagrama existente no cambia.
+- Interacciones táctiles y de puntero usan respuestas breves en controles reales. Con movimiento reducido o sin soporte se mantienen la navegación, foco y fragmentos, y se presenta la misma información sin el desplazamiento decorativo. No hay librerías, eventos de rueda propios, cambios de demos ni actualización de referencias en este prototipo.
+- Evidencia de recorrido continuo y pruebas funcionales normal/reducido; Full CI canónico y aprobación de nuevas referencias pendientes antes de integración.
+
 ## WEB-14 · Observatorio de sistemas (prototipo para aprobación)
 
 - Portada en la paleta actual, con un plano isométrico y cuatro estaciones accionables. Cada control anuncia la etapa, actualiza la ruta del ticket y muestra un pulso breve solo cuando se solicita; ninguna animación de fondo queda reproduciéndose. La simulación completa sigue en Engineering Lab.

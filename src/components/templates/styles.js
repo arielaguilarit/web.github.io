@@ -77,24 +77,6 @@ export const Main = styled.main`
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: scroll()) {
-      &::before {
-        position: fixed;
-        z-index: 6;
-        inset: 0 0 auto;
-        height: 2px;
-        content: "";
-        pointer-events: none;
-        transform-origin: left center;
-        background: linear-gradient(90deg, #0f766e, #89eed9);
-        animation: portfolio-reading-progress linear both;
-        animation-timeline: scroll(root block);
-      }
-      @keyframes portfolio-reading-progress {
-        from { transform: scaleX(0); }
-        to { transform: scaleX(1); }
-      }
-    }
     @supports (view-timeline-name: --portfolio-section) {
       & > section:not(:first-child) { view-timeline-name: --portfolio-section; }
       & > section:not(:first-child) :is(h2, p) {

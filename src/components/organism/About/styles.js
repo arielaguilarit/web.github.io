@@ -4,7 +4,6 @@ export const Hero = styled.div`
   --ink: #f4f8fc;
   --muted: #c4d3dd;
   --mint: #89eed9;
-  --copy-entry: 10px;
   --motion-quick: 180ms;
   --motion-arrival: 640ms;
   --motion-ease: cubic-bezier(.17,.67,.3,1);
@@ -77,15 +76,6 @@ export const Hero = styled.div`
     outline-offset: 4px;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-copy {
-      animation: observatory-copy var(--motion-arrival) var(--motion-ease) both;
-    }
-    @keyframes observatory-copy {
-      from { opacity: .84; transform: translateY(var(--copy-entry)); }
-      to { opacity: 1; transform: none; }
-    }
-  }
   @media (max-width: 760px) {
     .hero-shell { width: calc(100% - 32px); }
     .hero-grid {
@@ -98,7 +88,6 @@ export const Hero = styled.div`
     .hero-heading { margin-bottom: 13px; }
   }
   @media (max-width: 360px) {
-    --copy-entry: 0px;
     .hero-grid { padding-block-start: 22px; }
     .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
     .hero-heading { font-size: 2.22rem; margin-block: 10px 8px; }
@@ -182,17 +171,5 @@ export const ProfileStrip = styled.div`
   }
 
   @media (max-width: 640px) { grid-template-columns: 1fr; }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      > img {
-        animation: observatory-profile var(--motion-arrival) linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 87%;
-      }
-      @keyframes observatory-profile {
-        from { opacity: .82; transform: translateY(12px); }
-        to { opacity: 1; transform: none; }
-      }
-    }
-  }
+
 `;

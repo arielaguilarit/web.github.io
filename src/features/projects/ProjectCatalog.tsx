@@ -52,7 +52,11 @@ export const ProjectCatalog = () => {
                   <dd>{project.evidence}</dd>
                 </div>
               </dl>
-              {project.route && <Link to={project.route}>{project.linkLabel}</Link>}
+              {project.route && (
+                <Link className="editorial-card-link" to={project.route}>
+                  {project.linkLabel}
+                </Link>
+              )}
             </article>
           </li>
         ))}

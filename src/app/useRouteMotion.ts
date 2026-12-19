@@ -6,6 +6,7 @@ import { ROUTES } from "./routes";
 
 let transition: ViewTransition | undefined;
 let sequence = 0;
+let selectedLink: HTMLAnchorElement | undefined;
 
 export function isOrdinaryLinkClick(event: MouseEvent<HTMLAnchorElement>) {
   const target = event.currentTarget.target;
@@ -21,7 +22,13 @@ export function isOrdinaryLinkClick(event: MouseEvent<HTMLAnchorElement>) {
   );
 }
 
+function clearSelectedLink() {
+  if (selectedLink) delete selectedLink.dataset.cinemaPicked;
+  selectedLink = undefined;
+}
+
 export function cancelPendingRoute() {
+  clearSelectedLink();
   sequence++;
   transition?.skipTransition();
 }
@@ -67,9 +74,16 @@ export function useRouteMotion() {
     const stamp = sequence;
     const root = document.documentElement;
     root.dataset.portfolioRouteMotion = to === ROUTES.home ? "return" : "outbound";
+    delete root.dataset.cinemaArrival;
+    if (event.currentTarget.closest(".site-masthead")) {
+      selectedLink = event.currentTarget;
+      selectedLink.dataset.cinemaPicked = "";
+    }
 
     function update() {
       if (stamp !== sequence) return;
+      clearSelectedLink();
+      if (transition) root.dataset.cinemaArrival = "";
       flushSync(() => {
         beforeCommit?.();
         void navigate(to);
@@ -79,7 +93,9 @@ export function useRouteMotion() {
     function clear() {
       if (transition !== next) return;
       transition = undefined;
+      clearSelectedLink();
       delete root.dataset.portfolioRouteMotion;
+      delete root.dataset.cinemaArrival;
     }
 
     let next: ViewTransition;
@@ -88,7 +104,9 @@ export function useRouteMotion() {
     } catch {
       // Some embedded browsers expose the API without allowing a capture.
       transition = undefined;
+      clearSelectedLink();
       delete root.dataset.portfolioRouteMotion;
+      delete root.dataset.cinemaArrival;
       update();
       return true;
     }

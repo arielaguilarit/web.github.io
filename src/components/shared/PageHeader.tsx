@@ -1,5 +1,8 @@
 import PropTypes from "prop-types";
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import EditorialChapter from "./EditorialChapter";
+import EditorialHeading from "./EditorialHeading";
 import { RouteMotionLink } from "./RouteMotionLink";
 import { DetailHeader } from "./styles";
 import { ROUTES } from "../../app/routes";
@@ -11,6 +14,8 @@ type PageHeaderProps = Readonly<{
 }>;
 
 const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
+  const { pathname } = useLocation();
+  const scene = pathname === ROUTES.lab ? "lab" : pathname === ROUTES.career ? "career" : "detail";
   useEffect(() => {
     const previousTitle = document.title;
     document.title = `${title} | Ariel Aguilar`;
@@ -25,13 +30,13 @@ const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
   }, [description, title]);
 
   return (
-    <DetailHeader data-route-intro>
+    <DetailHeader data-route-intro data-cinema-scene={scene}>
       <RouteMotionLink to={ROUTES.home} className="back">
         ← Volver al inicio
       </RouteMotionLink>
-      <p className="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
-      <p>{description}</p>
+      <EditorialChapter key={`chapter-${pathname}`} className="eyebrow" label={eyebrow} />
+      <EditorialHeading key={pathname} title={title} />
+      <p data-cinema-lead>{description}</p>
     </DetailHeader>
   );
 };

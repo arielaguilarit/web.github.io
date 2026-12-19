@@ -1,6 +1,10 @@
 import styled from "styled-components";
 
-export const DetailPage = styled.main.attrs({ id: "main-content", tabIndex: -1 })`
+export const DetailPage = styled.main.attrs({
+  id: "main-content",
+  tabIndex: -1,
+  "data-cinema-scroll": "detail",
+})`
   min-height: 100vh;
   scroll-margin-top: 66px;
   background: #f8fafc;
@@ -19,7 +23,7 @@ export const DetailHeader = styled.header`
   p:last-child { max-width: 68ch; margin-top: 24px; color: #dbeafe; font-size: 1.1rem; }
 `;
 
-export const DetailContent = styled.div`
+export const DetailContent = styled.div.attrs({ "data-cinema-content": "" })`
   width: min(1040px, calc(100% - 48px));
   margin: 0 auto;
   padding: 72px 0 96px;
@@ -30,7 +34,7 @@ export const DetailContent = styled.div`
   a { color: #0f766e; font-weight: 750; text-underline-offset: 3px; }
 `;
 
-export const StoryGrid = styled.ol`
+export const StoryGrid = styled.ol.attrs({ "data-cinema-timeline": "" })`
   display: grid;
   gap: 24px;
   list-style: none;
