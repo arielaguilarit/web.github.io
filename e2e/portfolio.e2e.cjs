@@ -345,3 +345,54 @@ test("circuit breaker rejects locally and probes after recovery", async ({ page 
   await click("Enviar solicitud");
   await expect(status).toContainText("Cerrado");
 });
+
+test("simulated agents send a regression back before human approval", async ({ page }) => {
+  await page.goto("engineering-lab?demo=agentes");
+  const choose = (name) => page.getByRole("button", { name, exact: true }).click();
+  await choose("Analizar ticket");
+  await choose("Introducir fallo");
+  await choose("Ejecutar prueba");
+  await expect(page.getByRole("status")).toContainText("La prueba falla");
+  await expect(page.getByRole("button", { name: "Aprobar entrega" })).toHaveCount(0);
+  await choose("Corregir propuesta");
+  await choose("Ejecutar prueba");
+  await choose("Aprobar entrega");
+  await expect(page.getByRole("status")).toContainText("Despliegue simulado completado");
+  await choose("Reiniciar");
+  await expect(page.getByRole("button", { name: "Analizar ticket" })).toBeVisible();
+});
+
+test("simulated agents keep keyboard focus through failure, decisions and reset", async ({
+  page,
+}) => {
+  await page.goto("engineering-lab?demo=agentes");
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  await button("Analizar ticket").focus();
+  await page.keyboard.press("Enter");
+  await expect(button("Preparar cambio")).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(button("Introducir fallo")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Ejecutar prueba")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Corregir propuesta")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Ejecutar prueba")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Aprobar entrega")).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(button("Rechazar entrega")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Reiniciar")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Analizar ticket")).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(button("Aprobar entrega")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Reiniciar")).toBeFocused();
+});
