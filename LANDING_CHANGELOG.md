@@ -1,5 +1,17 @@
 # Evolución integral de la landing
 
+## WEB-14 · Prototipo privado de superficies editoriales
+
+- Tarjetas informativas, ilustraciones existentes y párrafos de énfasis seleccionados aparecen hacia arriba al llegar al área de lectura. Los enlaces, los controles de laboratorios y el modo de movimiento reducido mantienen su comportamiento.
+
+## WEB-14 · Prototipo privado de títulos por apartados
+
+- Los títulos principales se escriben a un ritmo editorial más pausado. La introducción sube después como una sola unidad, también en carga directa, sin retrasar la navegación. El movimiento reducido y la jerarquía semántica se conservan.
+
+## WEB-14 · Prototipo privado Inicio → Trayectoria
+
+- Solo desde la navegación principal de Inicio, la portada retrocede y Trayectoria entra sin cortina: título, texto e imagen existente se asientan por separado. Los enlaces internos y el movimiento reducido conservan su comportamiento anterior.
+
 WEB-14: revelado nativo y legible de tarjetas editoriales en Inicio, Trayectoria y Proyectos; respuesta diferenciada de enlaces de caso, proyectos y experimentos con hitboxes fijos.
 
 ## WEB-14 · Ritmo de lectura

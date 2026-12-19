@@ -974,13 +974,14 @@ test("menu press is independent of the new route's writing and demo selection do
   await expect(page).toHaveURL(/engineering-lab$/);
   const heading = page.getByRole("heading", { name: "Engineering Lab", level: 1 });
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+  await expect(heading).toHaveAttribute("data-editorial-heading", "writing");
   if (await page.evaluate(() => typeof document.startViewTransition === "function")) {
-    expect(await page.evaluate(() => window.editorialMenu)).toEqual([
-      { pick: "Engineering Lab", effect: "cinema-note" },
-    ]);
+    await expect
+      .poll(() => page.evaluate(() => window.editorialMenu))
+      .toEqual([{ pick: "Engineering Lab", effect: "cinema-note" }]);
   }
   await expect(page.locator("[data-cinema-picked]")).toHaveCount(0);
+  await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
   await page.getByRole("link", { name: /Flujo de agentes/ }).click();
   await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
   await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
@@ -1120,16 +1121,24 @@ test("Planos de decisión keeps interactive hitboxes stable during pointer or to
   const card = page.getByRole("link", { name: /Flujo de agentes/ });
   await expect(card).toHaveAttribute("data-decision-pointer", "card");
   if (!isMobile) {
+    await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+    await page.mouse.move(16, 90);
     await card.scrollIntoViewIfNeeded();
-    const rect = await card.boundingBox();
-    await page.mouse.move(rect.x + rect.width * 0.88, rect.y + rect.height * 0.68);
+    await expect(card).toBeInViewport({ ratio: 1 });
+    const cardHitbox = () =>
+      card.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x: x + scrollX, y: y + scrollY, width, height };
+      });
+    const rect = await cardHitbox();
+    await card.hover({ position: { x: rect.width * 0.88, y: rect.height * 0.68 } });
     await expect(card).toHaveAttribute("data-decision-over", "");
     await expect
       .poll(() =>
         card.locator(".decision-hit-art").evaluate((el) => getComputedStyle(el).transform),
       )
       .toContain("matrix3d(");
-    expect(await card.boundingBox()).toEqual(rect);
+    expect(await cardHitbox()).toEqual(rect);
   } else {
     await card.tap();
   }
@@ -1282,4 +1291,237 @@ test("editorial section copy rises without hiding text or moving section anchors
   await expect.poll(async () => (await sample(0.54)).y).toBe(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await sample(0.9)).headingMotion).toBe("none");
+});
+
+test("Home menu stages Career without a wipe, while preserving focus and other routes", async ({
+  page,
+  isMobile,
+}) => {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition?.bind(document);
+    window.careerPhases = [];
+    if (!start) return;
+    document.startViewTransition = (...args) => {
+      const transition = start(...args);
+      void transition.ready
+        .then(() => {
+          const root = document.documentElement;
+          const scene = document.querySelector('[data-cinema-scene="career"]');
+          const title = scene?.querySelector("h1");
+          const lead = scene?.querySelector("[data-cinema-lead]");
+          const photo = scene?.querySelector(".decision-scene-media");
+          window.careerPhases.push({
+            special: root.hasAttribute("data-career-entry"),
+            outgoing: getComputedStyle(root, "::view-transition-old(root)").animationName,
+            incoming: getComputedStyle(root, "::view-transition-new(root)").animationName,
+            clip: getComputedStyle(root, "::view-transition-new(root)").clipPath,
+            masthead: getComputedStyle(root, "::view-transition-new(cinema-masthead)")
+              .animationName,
+            title: title?.getAttribute("aria-label"),
+            glyphs: title?.querySelectorAll(".editorial-glyph").length,
+            atStart:
+              title &&
+              Array.from(title.querySelectorAll(".editorial-glyph")).filter(
+                (glyph) => getComputedStyle(glyph).opacity === "0",
+              ).length,
+            lead: lead && getComputedStyle(lead).animationDelay,
+            leadAnimation: lead && getComputedStyle(lead).animationName,
+            photo: photo && getComputedStyle(photo).animationDelay,
+            written: title?.dataset.editorialHeading,
+            focused: title === document.activeElement,
+          });
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const menu = page.getByRole("button", { name: "Abrir navegación: Menú" });
+  await menu.click();
+  const career = page.locator("#main-navigation a[href$='/evolucion-profesional']");
+  if (isMobile) await career.tap();
+  else {
+    await career.focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(page).toHaveURL(/evolucion-profesional$/);
+  await expect(page.getByRole("heading", { name: "Mi evolución profesional" })).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.careerPhases.length)).toBe(1);
+  const phase = await page.evaluate(() => window.careerPhases[0]);
+  expect(phase).toMatchObject({
+    special: true,
+    outgoing: "career-recede",
+    incoming: "career-field",
+    clip: "none",
+    masthead: "none",
+    title: "Mi evolución profesional",
+    glyphs: 22,
+    lead: "0.75s",
+    leadAnimation: "editorial-lead",
+    photo: "0.225s",
+    written: "writing",
+    focused: true,
+  });
+  expect(phase.atStart).toBeGreaterThan(12);
+  await expect(page.locator("html")).not.toHaveAttribute("data-career-entry");
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: /Ariel Aguilar/ })
+    .click();
+  await expect(page).toHaveURL(/web\.github\.io\/$/);
+  await expect.poll(() => page.evaluate(() => window.careerPhases.length)).toBe(2);
+  expect(await page.evaluate(() => window.careerPhases[1])).toMatchObject({
+    special: false,
+    incoming: "cinema-destination",
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await menu.click();
+  await career.click();
+  await expect(page.getByRole("heading", { name: "Mi evolución profesional" })).toBeFocused();
+  await expect(page.locator("html")).not.toHaveAttribute("data-career-entry");
+  expect(await page.evaluate(() => window.careerPhases.length)).toBe(2);
+});
+
+test("each main title types and its introduction rises independently", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.leadArrivals = [];
+    document.addEventListener("animationstart", (event) => {
+      if (event.animationName !== "editorial-lead") return;
+      const title = event.target.parentElement.querySelector("[data-editorial-heading]");
+      const glyphs = Array.from(title.querySelectorAll(".editorial-glyph"));
+      const { transform, clipPath } = getComputedStyle(event.target);
+      window.leadArrivals.push({
+        title: title.getAttribute("aria-label"),
+        visible: glyphs.filter((glyph) => getComputedStyle(glyph).opacity === "1").length,
+        total: glyphs.length,
+        offset: new DOMMatrixReadOnly(transform).m42,
+        clip: clipPath,
+      });
+    });
+  });
+  await page.goto(root);
+  const menu = page.getByRole("button", { name: "Abrir navegación: Menú" });
+  async function select(path) {
+    await menu.click();
+    const link = page.locator(`#main-navigation a[href$="/${path}"]`);
+    if (isMobile) await link.tap();
+    else {
+      await link.focus();
+      await page.keyboard.press("Enter");
+    }
+  }
+  async function verify(title, level = 1) {
+    const heading = page.getByRole("heading", { name: title, level, exact: true });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(heading).toHaveText(title);
+    await expect(heading).toHaveAttribute("data-editorial-heading", "writing");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (name) => window.leadArrivals.filter((entry) => entry.title === name).length,
+          title,
+        ),
+      )
+      .toBe(1);
+    const proof = await page.evaluate(
+      (name) => window.leadArrivals.find((entry) => entry.title === name),
+      title,
+    );
+    expect(proof.visible).toBeGreaterThan(proof.total / 2);
+    expect(proof.visible).toBeLessThan(proof.total);
+    expect(proof.offset).toBeGreaterThan(0);
+    expect(Number.parseFloat(proof.clip.slice("inset(".length))).toBeGreaterThan(0);
+    await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+    return heading;
+  }
+  const homeTitle = "Cómo modernizar una plataforma en uso";
+  await verify(homeTitle, 2);
+  for (const [path, title] of [
+    ["arquitectura", "Arquitectura"],
+    ["proyectos", "Proyectos"],
+    ["engineering-lab", "Engineering Lab"],
+    ["ai-engineering", "AI Engineering"],
+    ["articulos", "Artículos"],
+  ]) {
+    await select(path);
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    const heading = await verify(title);
+    await expect(heading).toBeFocused();
+    if (path === "engineering-lab") {
+      await page.getByRole("link", { name: /Flujo de agentes/ }).click();
+      await expect(page).toHaveURL(/demo=agentes$/);
+      await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+      expect(
+        await page.evaluate(
+          () => window.leadArrivals.filter((entry) => entry.title === "Engineering Lab").length,
+        ),
+      ).toBe(1);
+    }
+  }
+  await page.goto("arquitectura");
+  await page.getByRole("link", { name: /Ver caso de evolución/ }).click();
+  await expect(await verify(study)).toBeFocused();
+
+  await page.evaluate(() => {
+    document.startViewTransition = undefined;
+  });
+  await select("proyectos");
+  await expect(await verify("Proyectos")).toBeFocused();
+  await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("articulos");
+  await expect(page.getByRole("heading", { name: "Artículos", level: 1 })).toHaveAttribute(
+    "data-editorial-heading",
+    "ready",
+  );
+  expect(
+    await page
+      .locator("[data-editorial-lead]")
+      .evaluate((element) => getComputedStyle(element).animationName),
+  ).toBe("none");
+});
+
+test("case images and selected reading blocks rise in the viewport without shifting anchors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("casos/evolucion-spa");
+  const media = page.locator(".decision-media-frame > img");
+  const highlight = page.locator('[data-component-rise="highlight"]').first();
+  const sample = (target, at) =>
+    target.evaluate(async (element, edge) => {
+      scrollBy(0, element.getBoundingClientRect().top - innerHeight * edge);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const style = getComputedStyle(element);
+      return {
+        mode: style.animationName,
+        dy: new DOMMatrixReadOnly(style.transform).m42,
+        clipping: style.clipPath,
+        parent: getComputedStyle(element.parentElement).transform,
+      };
+    }, at);
+  for (const [target, mode] of [
+    [media, "decision-image-enter"],
+    [highlight, "decision-highlight-enter"],
+  ]) {
+    const entering = await sample(target, 0.94);
+    expect(entering.mode).toBe(mode);
+    expect(entering.dy).toBeGreaterThan(2);
+    expect(Number.parseFloat(entering.clipping.slice("inset(".length))).toBeGreaterThan(0);
+    expect(entering.parent).toBe("none");
+    await expect.poll(async () => (await sample(target, 0.08)).dy).toBe(0);
+    await expect(target).toBeVisible();
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const target of [media, highlight]) {
+    const reduced = await sample(target, 0.94);
+    expect(reduced).toMatchObject({ mode: "none", dy: 0, clipping: "none" });
+    await expect(target).toBeVisible();
+  }
 });

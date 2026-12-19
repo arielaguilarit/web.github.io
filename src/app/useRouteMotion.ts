@@ -3,10 +3,40 @@ import { flushSync } from "react-dom";
 import { parsePath, useLocation, useNavigate } from "react-router-dom";
 import { allowsMotion, observeMotionPreference } from "./motionPreference";
 import { ROUTES } from "./routes";
+import { hasEditorialTitle } from "./editorialTitlePlans";
 
 let transition: ViewTransition | undefined;
 let sequence = 0;
 let selectedLink: HTMLAnchorElement | undefined;
+let releaseEditorialCapture: (() => void) | undefined;
+
+function waitForEditorialCapture(path: string) {
+  const hasDestination = () => document.querySelector(`[data-title-entry="${path}"]`) !== null;
+  if (hasDestination()) return;
+
+  // BrowserRouter may schedule its update as a React transition even within
+  // flushSync. Hold the native snapshot, not the real navigation, until the
+  // new scene commits; otherwise skip a stale capture under heavy load.
+  return new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (hasDestination()) finish();
+    });
+    const timeout = window.setTimeout(() => {
+      transition?.skipTransition();
+      finish();
+    }, 150);
+
+    function finish() {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      if (releaseEditorialCapture === finish) releaseEditorialCapture = undefined;
+      resolve();
+    }
+
+    releaseEditorialCapture = finish;
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+}
 
 export function isOrdinaryLinkClick(event: MouseEvent<HTMLAnchorElement>) {
   const target = event.currentTarget.target;
@@ -30,12 +60,16 @@ function clearSelectedLink() {
 export function cancelPendingRoute() {
   clearSelectedLink();
   sequence++;
+  releaseEditorialCapture?.();
   transition?.skipTransition();
 }
 
 export function observeRouteMotion() {
   const unsubscribe = observeMotionPreference(() => {
-    if (!allowsMotion()) transition?.skipTransition();
+    if (!allowsMotion()) {
+      releaseEditorialCapture?.();
+      transition?.skipTransition();
+    }
   });
   window.addEventListener("popstate", cancelPendingRoute);
   return () => {
@@ -75,7 +109,18 @@ export function useRouteMotion() {
     const root = document.documentElement;
     root.dataset.portfolioRouteMotion = to === ROUTES.home ? "return" : "outbound";
     delete root.dataset.cinemaArrival;
-    if (event.currentTarget.closest(".site-masthead")) {
+    const fromMasthead = event.currentTarget.closest(".site-masthead");
+    const careerEntry =
+      fromMasthead && pathname === ROUTES.home && nextRoute.pathname === ROUTES.career;
+    const titleRoute = hasEditorialTitle(nextRoute.pathname) ? nextRoute.pathname : undefined;
+    if (titleRoute) root.dataset.editorialTitleRoute = titleRoute;
+    else delete root.dataset.editorialTitleRoute;
+    if (careerEntry) {
+      root.dataset.careerEntry = "";
+    } else {
+      delete root.dataset.careerEntry;
+    }
+    if (fromMasthead) {
       selectedLink = event.currentTarget;
       selectedLink.dataset.cinemaPicked = "";
     }
@@ -88,6 +133,7 @@ export function useRouteMotion() {
         beforeCommit?.();
         void navigate(to);
       });
+      if (titleRoute && transition) return waitForEditorialCapture(titleRoute);
     }
 
     function clear() {
@@ -96,6 +142,8 @@ export function useRouteMotion() {
       clearSelectedLink();
       delete root.dataset.portfolioRouteMotion;
       delete root.dataset.cinemaArrival;
+      delete root.dataset.careerEntry;
+      delete root.dataset.editorialTitleRoute;
     }
 
     let next: ViewTransition;
@@ -107,6 +155,8 @@ export function useRouteMotion() {
       clearSelectedLink();
       delete root.dataset.portfolioRouteMotion;
       delete root.dataset.cinemaArrival;
+      delete root.dataset.careerEntry;
+      delete root.dataset.editorialTitleRoute;
       update();
       return true;
     }

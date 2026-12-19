@@ -36,7 +36,7 @@ export const DecisionStyles = createGlobalStyle`
     width: min(51vw, 770px);
     background-size: cover;
     background-position: 58% center;
-    opacity: .47;
+    opacity: var(--decision-photo-opacity, .47);
     mask-image: linear-gradient(100deg, transparent 5%, #0009 46%, #000 93%);
   }
   [data-cinema-scene="career"] {
@@ -136,8 +136,9 @@ export const DecisionStyles = createGlobalStyle`
     }
 
     @keyframes decision-image-enter {
-      from { clip-path: inset(8% 14% 10% 6% round 8px); transform: scale(.97); opacity: .83; }
-      to { clip-path: inset(0); transform: none; opacity: 1; }
+      0% { clip-path: inset(36% 0 0); transform: translateY(20px); opacity: .9; }
+      76% { clip-path: inset(0); }
+      100% { clip-path: inset(0); transform: none; opacity: 1; }
     }
     @keyframes decision-stage-media {
       from { clip-path: inset(8% 6% 13% 18% round 14px); }
@@ -147,11 +148,30 @@ export const DecisionStyles = createGlobalStyle`
       animation: decision-stage-media 340ms cubic-bezier(.22,.68,.23,1) both;
     }
 
+    html[data-career-entry][data-cinema-arrival] [data-cinema-scene="career"] .decision-scene-media {
+      animation: career-photo 300ms cubic-bezier(.22,.7,.25,1) 225ms both;
+    }
+    @keyframes career-photo {
+      from { opacity: 0; transform: translateY(9px) scale(1.02); }
+      to { opacity: var(--decision-photo-opacity, .47); transform: none; }
+    }
+
     @supports (animation-timeline: view()) {
-      .decision-media-frame > img {
-        animation: decision-image-enter linear both;
+      .decision-media-frame > img,
+      [data-component-rise="media"] {
+        animation: decision-image-enter cubic-bezier(.31,.30,.38,.96) both;
         animation-timeline: view(block);
-        animation-range: entry 0% entry 70%;
+        animation-range: cover 2% cover 44%;
+      }
+      [data-component-rise="highlight"] {
+        animation: decision-highlight-enter cubic-bezier(.24,.66,.25,1) both;
+        animation-timeline: view(block);
+        animation-range: cover 2% cover 31%;
+      }
+      @keyframes decision-highlight-enter {
+        0% { clip-path: inset(32% -4px 0); transform: translateY(19px); opacity: .94; }
+        62% { clip-path: inset(0 -4px); }
+        100% { clip-path: inset(0 -4px); transform: none; opacity: 1; }
       }
       [data-cinema-scene], .cinema-home { view-timeline-name: --decision-scene; }
       .decision-space::before, .decision-space::after, .decision-scene-media {
@@ -193,10 +213,8 @@ export const DecisionStyles = createGlobalStyle`
         --card-enter-from: 13%;
         --card-enter-to: 72%;
       }
-      [data-card-reveal="info"] {
-        --card-rise: 24px;
-        position: relative;
-      }
+      [data-card-reveal="info"] { position: relative; }
+      [data-card-reveal="action"] { animation-name: decision-card-static-reveal; }
       [data-card-reveal="info"]::before {
         content: "";
         position: absolute;
@@ -219,8 +237,13 @@ export const DecisionStyles = createGlobalStyle`
       }
       [data-card-reveal]:focus-within { animation: none; }
       @keyframes decision-card-appear {
-        from { opacity: .92; transform: translateY(var(--card-rise, 0px)); }
-        to { opacity: 1; transform: none; }
+        0% { clip-path: inset(21% -14px -18px); opacity: .92; transform: translateY(24px); }
+        72% { clip-path: inset(0 -14px -18px); }
+        100% { clip-path: inset(0 -14px -18px); opacity: 1; transform: none; }
+      }
+      @keyframes decision-card-static-reveal {
+        from { opacity: .92; }
+        to { opacity: 1; }
       }
     }
   }
@@ -237,7 +260,7 @@ export const DecisionStyles = createGlobalStyle`
     outline-color: #89eed9;
   }
   @media (max-width: 760px) {
-    .decision-scene-media { width: 74%; opacity: .26; }
+    .decision-scene-media { width: 74%; --decision-photo-opacity: .26; }
     [data-cinema-scene="career"], [data-cinema-scene="lab"] { min-height: 0; }
     .decision-space::after { opacity: .53; }
   }

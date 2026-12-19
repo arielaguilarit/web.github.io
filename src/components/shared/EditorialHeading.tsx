@@ -1,36 +1,37 @@
 import { useState, type AnimationEvent, type CSSProperties } from "react";
 import { useEditorialRun } from "./useEditorialRun";
+import { editorialGraphemes, editorialTiming } from "../../app/editorialTitlePlans";
 
 type EditorialHeadingProps = {
   title: string;
   as?: "h1" | "h2";
   className?: string;
+  titleEntry?: string | undefined;
+  editorialPath?: string | undefined;
 };
-
-function graphemes(text: string) {
-  if (typeof Intl.Segmenter === "function") {
-    return Array.from(
-      new Intl.Segmenter("es", { granularity: "grapheme" }).segment(text),
-      (item) => item.segment,
-    );
-  }
-  return Array.from(text.normalize("NFC"));
-}
 
 export default function EditorialHeading({
   title,
   as: Heading = "h1",
   className,
+  titleEntry,
+  editorialPath,
 }: EditorialHeadingProps) {
+  const [entry] = useState(titleEntry);
   const { active: writing, finish: finishWriting } = useEditorialRun();
-  const parts = graphemes(title);
+  const parts = editorialGraphemes(title);
   const total = parts.filter((part) => !/^\s$/.test(part)).length;
-  const [start] = useState(() => {
+  const [originalOnset] = useState(() => {
     if (typeof document === "undefined") return 115;
     const route = document.documentElement.dataset.portfolioRouteMotion;
     return route === "return" ? 313 : route === "outbound" ? 193 : 115;
   });
-  const pace = Math.min(31, Math.floor((650 - start) / Math.max(1, total - 1)));
+  const { start, pace } = editorialPath
+    ? editorialTiming(title, editorialPath)
+    : {
+        start: originalOnset,
+        pace: Math.min(31, Math.floor((650 - originalOnset) / Math.max(1, total - 1))),
+      };
   let order = 0;
 
   function finish(event: AnimationEvent<HTMLHeadingElement>) {
@@ -48,6 +49,7 @@ export default function EditorialHeading({
       className={className}
       aria-label={title}
       data-cinema-title
+      data-title-entry={entry}
       data-editorial-heading={writing ? "writing" : "ready"}
       onAnimationEnd={finish}
     >

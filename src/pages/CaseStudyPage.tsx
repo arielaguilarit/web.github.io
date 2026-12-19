@@ -41,7 +41,7 @@ const CaseStudyPage = () => (
         </section>
         <section>
           <h2>La propuesta</h2>
-          <p>
+          <p data-component-rise="highlight">
             En una aplicación de página única (SPA), una capa persistente o shell mantendría la
             navegación y la sesión. Cada módulo remoto cargaría la funcionalidad de su dominio.
           </p>
@@ -63,7 +63,7 @@ const CaseStudyPage = () => (
         </section>
         <section>
           <h2>Aprendizaje</h2>
-          <p>
+          <p data-component-rise="highlight">
             Compartir la sesión reduce trabajo repetido, pero también crea una dependencia común. Un
             cambio en el shell exige probar la navegación entre módulos.
           </p>
