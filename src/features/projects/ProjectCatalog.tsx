@@ -10,7 +10,7 @@ export const ProjectCatalog = () => {
   );
 
   return (
-    <Catalog aria-labelledby="project-catalog-title">
+    <Catalog aria-labelledby="project-catalog-title" data-section-rise>
       <h2 id="project-catalog-title">Catálogo de proyectos</h2>
       <div className="catalog-filter">
         <label htmlFor="project-category">Filtrar por categoría</label>

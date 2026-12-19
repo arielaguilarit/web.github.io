@@ -599,23 +599,119 @@ test("both primary home actions fit fully at 320px with a broader system font", 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("a real wheel gesture interrupts an explicit smooth jump without blocking the next wheel", async ({
-  page,
-}) => {
+async function beginPrinciplesJump(page) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.initialJumpWheels = [];
+    addEventListener(
+      "wheel",
+      (event) => {
+        window.initialJumpWheels.push({
+          y: scrollY,
+          trusted: event.isTrusted,
+          delta: event.deltaY,
+          targetAhead: document.getElementById("principles").getBoundingClientRect().top,
+        });
+      },
+      { capture: true, passive: true },
+    );
+  });
   await page.goto(root);
   await page.getByRole("button", { name: "Abrir navegación: Menú" }).click();
   await page.mouse.move(40, 200);
   await page.getByRole("link", { name: "Principios" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#principles")).toBeFocused();
-  await page.waitForFunction(() => scrollY > 20 && scrollY < 600);
+  await page.waitForFunction(() => document.activeElement.id === "principles" && scrollY > 3);
+}
+
+test("a real wheel gesture interrupts an explicit smooth jump without blocking the next wheel", async ({
+  page,
+}) => {
+  await beginPrinciplesJump(page);
   await page.mouse.wheel(0, -700);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(250);
+  await expect.poll(() => page.evaluate(() => window.initialJumpWheels.length)).toBe(1);
+  const first = await page.evaluate(() => window.initialJumpWheels[0]);
+  expect(first.trusted).toBe(true);
+  expect(first.delta).toBeLessThan(0);
+  expect(first.y).toBeGreaterThan(0);
+  expect(first.targetAhead).toBeGreaterThan(900);
+  await page.waitForTimeout(700);
+  const stoppedY = await page.evaluate(() => scrollY);
+  expect(stoppedY).toBeLessThanOrEqual(first.y + 48);
+  expect((await page.locator("#principles").boundingBox()).y).toBeGreaterThan(800);
   await page.mouse.wheel(0, 140);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(35);
-  const intendedTarget = await page.locator("#principles").boundingBox();
-  expect(intendedTarget.y).toBeGreaterThan(800);
+  await expect.poll(() => page.evaluate(() => window.initialJumpWheels.length)).toBe(2);
+  const next = await page.evaluate(() => window.initialJumpWheels[1]);
+  expect(next.trusted).toBe(true);
+  expect(next.delta).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(stoppedY + 20);
+  await expect(page.locator("#principles")).toBeFocused();
+});
+
+test("trusted wheel releases an explicit jump at its controlled initial position", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const nativeScrollTo = window.scrollTo.bind(window);
+    const nativeScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    window.earlyJump = { requested: [], interrupted: [], observed: [] };
+
+    HTMLElement.prototype.scrollIntoView = function (options) {
+      if (this.id === "principles" && options?.behavior === "smooth") {
+        window.earlyJump.requested.push({ behavior: options.behavior, target: this.id });
+        // Hold the application in the initial phase without relying on native
+        // animation speed or the latency of the trusted wheel dispatch.
+        nativeScrollTo({ top: 70, left: scrollX, behavior: "instant" });
+        return;
+      }
+      nativeScrollIntoView.call(this, options);
+    };
+    window.scrollTo = function (options, ...rest) {
+      if (window.earlyJump.observed.length === 1 && options?.behavior === "instant") {
+        window.earlyJump.interrupted.push({ top: options.top, left: options.left });
+      }
+      nativeScrollTo(options, ...rest);
+    };
+
+    addEventListener(
+      "wheel",
+      (event) => {
+        const delivered = {
+          trusted: event.isTrusted,
+          y: scrollY,
+          x: scrollX,
+          delta: event.deltaY,
+          defaultPrevented: null,
+        };
+        window.earlyJump.observed.push(delivered);
+        // After propagation, read whether any app handler swallowed this input.
+        setTimeout(() => {
+          delivered.defaultPrevented = event.defaultPrevented;
+        }, 0);
+      },
+      { capture: true, passive: true },
+    );
+  });
+
+  await beginPrinciplesJump(page);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(70);
+  const requested = await page.evaluate(() => window.earlyJump.requested);
+  expect(requested).toEqual([{ behavior: "smooth", target: "principles" }]);
+  await page.mouse.wheel(0, -700);
+
+  await expect
+    .poll(() => page.evaluate(() => window.earlyJump.observed[0]?.defaultPrevented))
+    .toBe(false);
+  const { observed, interrupted } = await page.evaluate(() => window.earlyJump);
+  expect(observed).toHaveLength(1);
+  const [event] = observed;
+  expect(event).toMatchObject({ trusted: true, defaultPrevented: false });
+  // Input may be applied by Chromium's compositor before the passive capture
+  // callback. Use the position at actual trusted delivery, not a pre-wheel y.
+  expect(event.y).toBeLessThanOrEqual(70);
+  expect(event.delta).toBeLessThan(0);
+  expect(interrupted).toEqual([{ top: event.y, left: event.x }]);
+  await expect(page.locator("#principles")).toBeFocused();
 });
 
 test("Observatory depth follows scroll on desktop, resets, and keeps selection usable", async ({
@@ -1175,4 +1271,38 @@ test("a featured case pays back touch or keyboard without moving its link", asyn
     await page.keyboard.press("Enter");
   }
   await expect(page).toHaveURL(/casos\/evolucion-spa$/);
+});
+
+test("editorial section copy rises without hiding text or moving section anchors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const section = page.locator("#principles");
+  const heading = section.getByRole("heading", { name: "Principios de ingeniería" });
+  const sample = (edge) =>
+    section.evaluate(async (el, edge) => {
+      const h = el.querySelector("h2");
+      scrollBy(0, h.getBoundingClientRect().top - innerHeight * edge);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const style = getComputedStyle(h);
+      const p = getComputedStyle(el.querySelector("h2 + p"));
+      return {
+        opacity: +style.opacity,
+        y: new DOMMatrixReadOnly(style.transform).m42,
+        headingMotion: style.animationName,
+        introMotion: p.animationName,
+        anchor: getComputedStyle(el).transform,
+      };
+    }, edge);
+  const entering = await sample(0.9);
+  expect(entering.headingMotion).toBe("cinema-section-rise");
+  expect(entering.introMotion).toBe("cinema-section-rise");
+  expect(entering.opacity).toBeGreaterThan(0.85);
+  expect(entering.y).toBeGreaterThan(4);
+  expect(entering.anchor).toBe("none");
+  await expect(heading).toBeVisible();
+  await expect.poll(async () => (await sample(0.54)).y).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(async () => (await sample(0.9)).headingMotion).toBe("none");
 });

@@ -118,11 +118,11 @@ export const CinemaStyles = createGlobalStyle`
 
   @media (prefers-reduced-motion: no-preference) {
     html[data-portfolio-route-motion] {
-      --cinema-duration: 460ms;
+      --cinema-duration: 510ms;
       --cinema-commit: var(--cinema-duration);
       --cinema-selection: 155ms;
       --cinema-exit: var(--cinema-duration);
-      --cinema-ease: cubic-bezier(.22,.68,.23,1);
+      --cinema-ease: cubic-bezier(.32,.14,.21,1);
       --cinema-direction: 1;
       --cinema-travel: 8px;
       --decision-closed: polygon(0 0, 0 0, 0 100%, 0 100%);
@@ -299,6 +299,23 @@ export const CinemaStyles = createGlobalStyle`
         animation-range: entry 6% entry 89%;
       }
       [data-cinema-timeline] > li dl { animation-range: entry 14% entry 92%; }
+      /* Readable even before the first scroll frame. Never move the section,
+         its anchor target, or an interactive descendant. */
+      [data-section-rise] > h2,
+      [data-section-rise] > h2 + p:not(:has(a, button, input, select, textarea)) {
+        animation: cinema-section-rise cubic-bezier(.28,.16,.18,1) both;
+        animation-timeline: view(block);
+        animation-range: cover 1% cover 36%;
+      }
+      [data-section-rise] > h2 + p:not(:has(a, button, input, select, textarea)) {
+        --cinema-section-rise: 23px;
+        animation-range: cover 7% cover 43%;
+      }
+      [data-section-rise]:focus-within > :is(h2, h2 + p) { animation: none; }
+      @keyframes cinema-section-rise {
+        from { transform: translateY(var(--cinema-section-rise, 32px)); opacity: .88; }
+        to { transform: none; opacity: 1; }
+      }
       @keyframes cinema-surface-arrival {
         from { transform: translateY(20px); opacity: .91; }
         to { transform: none; opacity: 1; }
@@ -311,7 +328,7 @@ export const CinemaStyles = createGlobalStyle`
 
     @media (max-width: 760px) {
       html[data-portfolio-route-motion] {
-        --cinema-duration: 370ms;
+        --cinema-duration: 425ms;
         --cinema-commit: var(--cinema-duration);
         --cinema-selection: 119ms;
         --cinema-exit: var(--cinema-duration);
