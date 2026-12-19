@@ -684,8 +684,9 @@ test("Continuidad de señal builds real scenes from home to career, lab, and bac
           const root = document.documentElement;
           window.cinemaJourney.push({
             direction: root.dataset.portfolioRouteMotion,
-            veil: getComputedStyle(root, "::view-transition-new(cinema-veil)").animationName,
-            title: getComputedStyle(root, "::view-transition-new(cinema-title)").animationName,
+            incoming: getComputedStyle(root, "::view-transition-new(root)").animationName,
+            clip: getComputedStyle(root, "::view-transition-new(root)").clipPath,
+            outgoing: getComputedStyle(root, "::view-transition-old(root)").animationName,
           });
         })
         .catch(() => {});
@@ -720,13 +721,16 @@ test("Continuidad de señal builds real scenes from home to career, lab, and bac
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
   if (supported) {
-    expect(await page.evaluate(() => window.cinemaJourney)).toEqual(
-      ["outbound", "outbound", "return"].map((direction) => ({
-        direction,
-        veil: "cinema-veil-sweep",
-        title: "cinema-type",
-      })),
-    );
+    const journey = await page.evaluate(() => window.cinemaJourney);
+    expect(journey).toHaveLength(3);
+    expect(journey.map(({ direction }) => direction)).toEqual(["outbound", "outbound", "return"]);
+    expect(journey[0].clip).toMatch(/polygon\(0(px|%) /);
+    expect(journey[2].clip).toMatch(/polygon\(100% /);
+    for (const scene of journey) {
+      expect(scene.incoming).toBe("cinema-destination");
+      expect(scene.outgoing).toBe("cinema-exit");
+      expect(scene.clip).toContain("polygon(");
+    }
   }
 
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -1001,4 +1005,174 @@ test("a trusted wheel still interrupts mid-jump after an unrelated scrollend", a
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(stoppedY + 20);
   expect((await page.locator("#principles").boundingBox()).y).toBeGreaterThan(800);
   await expect(page.locator("#principles")).toBeFocused();
+});
+
+test("Planos de decisión keeps interactive hitboxes stable during pointer or touch feedback", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const action = page.locator("#about").getByRole("link", { name: "Engineering Lab" });
+  const visual = action.locator(".decision-hit-art");
+  await expect(action).toHaveAttribute("data-decision-pointer", "magnet");
+  if (!isMobile) {
+    // A desktop CTA can start below the fold; deliver a real hover to its visible hitbox.
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const hitbox = () =>
+      action.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return { x: x + scrollX, y: y + scrollY, width, height };
+      });
+    const before = await hitbox();
+    await action.hover({ position: { x: before.width * 0.91, y: before.height * 0.69 } });
+    await expect(action).toHaveAttribute("data-decision-over", "");
+    await expect
+      .poll(() =>
+        visual.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41),
+      )
+      .toBeGreaterThan(2);
+    expect(await hitbox()).toEqual(before);
+  } else {
+    await action.tap();
+  }
+  if (!isMobile) {
+    await action.focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(page).toHaveURL(/engineering-lab$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+
+  const card = page.getByRole("link", { name: /Flujo de agentes/ });
+  await expect(card).toHaveAttribute("data-decision-pointer", "card");
+  if (!isMobile) {
+    await card.scrollIntoViewIfNeeded();
+    const rect = await card.boundingBox();
+    await page.mouse.move(rect.x + rect.width * 0.88, rect.y + rect.height * 0.68);
+    await expect(card).toHaveAttribute("data-decision-over", "");
+    await expect
+      .poll(() =>
+        card.locator(".decision-hit-art").evaluate((el) => getComputedStyle(el).transform),
+      )
+      .toContain("matrix3d(");
+    expect(await card.boundingBox()).toEqual(rect);
+  } else {
+    await card.tap();
+  }
+  if (!isMobile) await card.click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
+  await expect(card).toHaveAttribute("aria-current", "page");
+
+  // Reduced motion leaves the same real targets and removes the optional depth.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("[data-decision-over]")).toHaveCount(0);
+  expect(
+    await card.locator(".decision-hit-art").evaluate((el) => getComputedStyle(el).transform),
+  ).toBe("none");
+  await expect(card).toHaveAttribute("aria-current", "page");
+});
+
+test("Career uses the real existing photo and independent scroll-linked depth planes", async ({
+  page,
+  request,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("evolucion-profesional");
+  const media = page.locator(".decision-scene-media");
+  await expect(media).toBeVisible();
+  const mediaSource = await media.evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(mediaSource).toContain("career-evolution-hero.jpg");
+  expect((await request.get(root + "images/career-evolution-hero.jpg")).ok()).toBe(true);
+  const stage = page.locator("[data-cinema-scene='career']");
+  const transforms = () =>
+    stage.evaluate((el) => {
+      const field = el.querySelector(".decision-space");
+      const photo = el.querySelector(".decision-scene-media");
+      const values = [
+        getComputedStyle(field, "::before"),
+        getComputedStyle(field, "::after"),
+        getComputedStyle(photo),
+      ];
+      return values.map(({ transform }) =>
+        transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42,
+      );
+    });
+  const supported = await page.evaluate(() => CSS.supports("animation-timeline", "view()"));
+  await expect.poll(transforms).toEqual([0, 0, 0]);
+  await stage.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    window.scrollTo({ top: scrollY + rect.top + rect.height * 0.42, behavior: "instant" });
+  });
+  if (supported) {
+    await expect
+      .poll(async () => {
+        const [texture, accent, photo] = await transforms();
+        return (
+          texture > 2 &&
+          texture <= 8 &&
+          accent > texture &&
+          accent <= 30 &&
+          photo < -3 &&
+          photo >= -20
+        );
+      })
+      .toBe(true);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(transforms).toEqual([0, 0, 0]);
+  await expect(page.getByRole("heading", { name: career, level: 1 })).toBeVisible();
+  await expect(media).toBeVisible();
+});
+
+test("editorial cards reveal progressively without becoming controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("evolucion-profesional");
+  const card = page.locator('[data-card-reveal="info"]').last();
+  await expect(card).toBeAttached();
+  await expect(card.getByRole("link")).toHaveCount(0);
+  await expect(card.getByRole("button")).toHaveCount(0);
+  expect(await card.getAttribute("tabindex")).toBeNull();
+  const sample = (edge) =>
+    card.evaluate(async (el, edge) => {
+      window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight * edge);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const style = getComputedStyle(el);
+      return { opacity: Number(style.opacity), effect: style.animationName };
+    }, edge);
+  const enter = await sample(0.94);
+  expect(enter.effect).toBe("decision-card-appear");
+  expect(enter.opacity).toBeGreaterThanOrEqual(0.9);
+  expect(enter.opacity).toBeLessThan(0.995);
+  await expect.poll(async () => (await sample(0.4)).opacity).toBe(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(async () => (await sample(0.94)).effect).toBe("none");
+});
+
+test("a featured case pays back touch or keyboard without moving its link", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  const card = page.locator("#case-study").getByRole("link", { name: /Ver caso de evolución/ });
+  await card.scrollIntoViewIfNeeded();
+  await page.locator("#case-study img").evaluate((image) => image.decode());
+  const layoutBox = () =>
+    card.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x: x + scrollX, y: y + scrollY, width, height };
+    });
+  const before = await layoutBox();
+  await expect(card).toHaveAttribute("data-decision-pointer", "card");
+  if (isMobile) {
+    await card.tap();
+  } else {
+    await card.evaluate((element) => element.focus({ preventScroll: true }));
+    await expect(card).toBeFocused();
+    expect(await layoutBox()).toEqual(before);
+    expect(await card.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+    await page.keyboard.press("Enter");
+  }
+  await expect(page).toHaveURL(/casos\/evolucion-spa$/);
 });

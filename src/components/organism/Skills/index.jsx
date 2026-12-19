@@ -11,7 +11,7 @@ const Skills = () => (
     </p>
     <SkillGroups>
       {skillGroups.map(([title, skills]) => (
-        <article key={title}>
+        <article key={title} data-card-reveal="info">
           <h3>{title}</h3>
           <ul>
             {skills.map((skill) => (

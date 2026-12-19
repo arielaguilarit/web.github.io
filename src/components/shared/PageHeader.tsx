@@ -31,7 +31,17 @@ const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
 
   return (
     <DetailHeader data-route-intro data-cinema-scene={scene}>
-      <RouteMotionLink to={ROUTES.home} className="back">
+      <div className="decision-space" aria-hidden="true">
+        {scene === "career" && (
+          <div
+            className="decision-scene-media"
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}images/career-evolution-hero.jpg)`,
+            }}
+          />
+        )}
+      </div>
+      <RouteMotionLink magnetic to={ROUTES.home} className="back">
         ← Volver al inicio
       </RouteMotionLink>
       <EditorialChapter key={`chapter-${pathname}`} className="eyebrow" label={eyebrow} />

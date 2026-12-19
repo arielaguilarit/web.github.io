@@ -12,7 +12,7 @@ const CareerPreview = () => (
     </p>
     <PreviewGrid>
       {careerStages.map((stage) => (
-        <li key={stage.stage}>
+        <li key={stage.stage} data-card-reveal="info">
           <span>{stage.stage}</span>
           <strong>{stage.title}</strong>
         </li>

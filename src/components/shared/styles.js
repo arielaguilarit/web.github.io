@@ -71,7 +71,8 @@ export const StoryGrid = styled.ol.attrs({ "data-cinema-timeline": "" })`
 
 export const CaseFigure = styled.figure`
   margin-bottom: 64px;
-  img { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: 0 18px 44px rgba(15, 23, 42, .16); }
+  .decision-media-frame { border-radius: 20px; box-shadow: 0 18px 44px rgba(15, 23, 42, .16); }
+  img { display: block; width: 100%; height: auto; border-radius: 20px; }
   figcaption { margin-top: 12px; color: #64748b; font-size: .9rem; }
 `;
 

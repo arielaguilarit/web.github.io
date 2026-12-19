@@ -11,7 +11,7 @@ const Contribution = () => (
     </p>
     <SkillGroups>
       {contributions.map(([title, description]) => (
-        <article key={title}>
+        <article key={title} data-card-reveal="info">
           <h3>{title}</h3>
           <p>{description}</p>
         </article>

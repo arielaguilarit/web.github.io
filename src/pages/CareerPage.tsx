@@ -12,7 +12,7 @@ const CareerPage = () => (
     <DetailContent>
       <StoryGrid>
         {careerStages.map((stage) => (
-          <li key={stage.stage}>
+          <li key={stage.stage} data-card-reveal="info">
             <p className="stage-label">{stage.stage}</p>
             <h2>{stage.title}</h2>
             <dl>

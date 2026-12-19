@@ -10,12 +10,14 @@ const CaseStudyPage = () => (
     />
     <DetailContent>
       <CaseFigure>
-        <img
-          src={`${import.meta.env.BASE_URL}images/case-study-multi-host-to-spa.jpg`}
-          alt="Comparación entre múltiples hosts y una SPA con Shell persistente"
-          width="1536"
-          height="1024"
-        />
+        <div className="decision-media-frame">
+          <img
+            src={`${import.meta.env.BASE_URL}images/case-study-multi-host-to-spa.jpg`}
+            alt="Comparación entre múltiples hosts y una SPA con Shell persistente"
+            width="1536"
+            height="1024"
+          />
+        </div>
         <figcaption>
           La propuesta concentra en una capa común las tareas que cada host repetía.
         </figcaption>

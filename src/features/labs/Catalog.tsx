@@ -33,18 +33,21 @@ export function Catalog() {
   const { View } = active;
   return (
     <>
-      <Menu aria-label="Experimentos">
+      <Menu aria-label="Experimentos" data-decision-shelf>
         {experiments.map(({ id, area, title }, index) => (
           <Link
             className="editorial-card-link"
+            data-decision-pointer="card"
             key={id}
             to={"?demo=" + id}
             aria-current={id === active.id ? "page" : undefined}
           >
-            <small>
-              0{index + 1} · {area}
-            </small>
-            {title}
+            <div className="decision-hit-art">
+              <small>
+                0{index + 1} · {area}
+              </small>
+              {title}
+            </div>
           </Link>
         ))}
       </Menu>

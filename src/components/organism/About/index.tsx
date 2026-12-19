@@ -11,6 +11,7 @@ const About = () => {
   const jump = useSectionJump();
   return (
     <Hero className="cinema-home">
+      <div className="decision-space" aria-hidden="true" />
       <div className="hero-shell">
         <div className="hero-grid">
           <div className="hero-copy">
@@ -26,7 +27,7 @@ const About = () => {
               primera pregunta es qué parte del cambio podemos probar y revertir por separado.
             </p>
             <HeroActions className="hero-actions-cinema">
-              <RouteMotionLink className="hero-primary" to={ROUTES.lab}>
+              <RouteMotionLink magnetic className="hero-primary" to={ROUTES.lab}>
                 Engineering Lab <span aria-hidden="true">→</span>
               </RouteMotionLink>
               <a
@@ -36,7 +37,9 @@ const About = () => {
               >
                 Explorar diagrama <span aria-hidden="true">↓</span>
               </a>
-              <RouteMotionLink to={ROUTES.career}>Conocer mi evolución profesional</RouteMotionLink>
+              <RouteMotionLink magnetic to={ROUTES.career}>
+                Conocer mi evolución profesional
+              </RouteMotionLink>
               <RouteMotionLink to={ROUTES.spaCase}>
                 Ver caso de evolución de plataforma
               </RouteMotionLink>
@@ -51,14 +54,15 @@ const About = () => {
         </div>
         <ProfileStrip>
           <Avatar />
-          <img
-            src={`${import.meta.env.BASE_URL}images/career-evolution-hero.jpg`}
-            alt="Evolución desde el desarrollo de software hasta el liderazgo técnico de plataformas y equipos"
-            width="1672"
-            height="941"
-            loading="lazy"
-            data-cinema-image
-          />
+          <figure className="decision-media-frame">
+            <img
+              src={`${import.meta.env.BASE_URL}images/career-evolution-hero.jpg`}
+              alt="Evolución desde el desarrollo de software hasta el liderazgo técnico de plataformas y equipos"
+              width="1672"
+              height="941"
+              loading="lazy"
+            />
+          </figure>
         </ProfileStrip>
       </div>
     </Hero>
