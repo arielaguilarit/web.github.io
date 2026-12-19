@@ -6,13 +6,13 @@ const Avatar = () => {
   return (
     <ContainerAvatar>
       <p className="eyebrow">Technical Lead</p>
-      <h1>Ariel Aguilar</h1>
+      <strong className="profile-name">Ariel Aguilar</strong>
       <Img
         src="https://avatars.githubusercontent.com/u/1995779?v=4"
         alt="Ariel Aguilar"
-        width="152"
-        height="152"
-        fetchPriority="high"
+        width="104"
+        height="104"
+        loading="lazy"
       />
       <p>Más de diez años en desarrollo full stack, integración de sistemas y liderazgo técnico.</p>
       <p className="availability">Plataformas · Arquitectura · Equipos</p>

@@ -140,6 +140,7 @@ test("menu opens, closes with Escape and navigates to capabilities", async ({ pa
   await expect(page).toHaveURL(/#skills$/);
   await expect(nav).toHaveCount(0);
   await expect(page.locator("#skills")).toBeVisible();
+  await expect(page.locator("#skills")).toBeFocused();
 });
 
 for (const [route, heading] of [
@@ -395,4 +396,47 @@ test("simulated agents keep keyboard focus through failure, decisions and reset"
   await expect(button("Aprobar entrega")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(button("Reiniciar")).toBeFocused();
+});
+
+test("editorial homepage keeps its Lab entry in the first mobile viewport and preserves the deep link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("./");
+  const intro = page.locator("#about");
+  const labEntry = intro.getByRole("link", { name: "Engineering Lab" });
+  await expect(labEntry).toBeInViewport({ ratio: 1 });
+  await expect(intro.getByRole("list", { name: "Etapas del flujo" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Accesos principales" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Abrir navegación: Menú" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await intro.getByRole("link", { name: "Ver el flujo de agentes" }).click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
+  await expect(page.getByRole("button", { name: "Analizar ticket" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Analizar ticket" })).toBeVisible();
+});
+
+test("skip link reaches the main landmark on home and detail, and reduced motion disables the diagram trail", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const skip = page.getByRole("link", { name: "Saltar al contenido" });
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main", { name: "Contenido principal" })).toBeFocused();
+  await page.getByRole("link", { name: "Ver el flujo de agentes" }).focus();
+  const signal = page.locator(".diagram-signal");
+  expect(await signal.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("proyectos");
+  const shortcuts = page.getByRole("navigation", { name: "Accesos principales" });
+  await expect(shortcuts.getByRole("link", { name: "Engineering Lab" })).toBeVisible();
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  const main = page.getByRole("main");
+  await expect(main).toBeFocused();
+  expect((await main.boundingBox()).y).toBeGreaterThan(0);
 });

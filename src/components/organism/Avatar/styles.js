@@ -6,12 +6,13 @@ export const ContainerAvatar = styled.div`
   align-items: center;
   justify-content: center;
   min-height: 100%;
-  padding: 48px 28px;
+  padding: 18px 12px;
   gap: 18px;
   color: white;
 
-  & > h1 {
-    font-size: 2rem;
+  & > .profile-name {
+    color: inherit;
+    font-size: 1.3rem;
     letter-spacing: -0.04em;
   }
 
@@ -21,7 +22,7 @@ export const ContainerAvatar = styled.div`
   }
 
   .eyebrow {
-    color: #99f6e4;
+    color: #c4d3dd;
     font-size: 0.76rem;
     font-weight: 800;
     letter-spacing: 0.1em;
@@ -38,8 +39,8 @@ export const ContainerAvatar = styled.div`
 `;
 
 export const Img = styled.img`
-  width: 152px;
-  height: 152px;
+  width: 104px;
+  height: 104px;
   object-fit: cover;
   border-radius: 50%;
   border: 4px solid rgba(255, 255, 255, 0.88);

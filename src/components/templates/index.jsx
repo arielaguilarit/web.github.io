@@ -1,6 +1,5 @@
-import { Aside, Container, Main } from "./styles";
+import { Container, Main } from "./styles";
 import About from "../organism/About";
-import Avatar from "../organism/Avatar";
 import CareerPreview from "../organism/CareerPreview";
 import CasePreview from "../organism/CasePreview";
 import Contribution from "../organism/Contribution";
@@ -10,10 +9,7 @@ import Skills from "../organism/Skills";
 
 const ContainerApp = () => (
   <Container>
-    <Aside>
-      <Avatar />
-    </Aside>
-    <Main id="main-content" aria-label="Contenido principal">
+    <Main id="main-content" tabIndex={-1} aria-label="Contenido principal">
       <section id="about">
         <About />
       </section>
