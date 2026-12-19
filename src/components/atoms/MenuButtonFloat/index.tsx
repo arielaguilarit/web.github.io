@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { CgMenuGridO } from "react-icons/cg";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
+import { RouteMotionLink } from "../../shared/RouteMotionLink";
+import { isOrdinaryLinkClick, useRouteMotion } from "../../../app/useRouteMotion";
+import { useSectionJump } from "../../../app/useSectionJump";
 import { NAVIGATION, ROUTES } from "../../../app/routes";
 import { Header, Menu, MenuButton, MenuItem } from "./styles";
 
@@ -22,6 +25,8 @@ const MenuButtonFloat = () => {
   const menuRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { pathname, search, hash } = useLocation();
+  const animateRoute = useRouteMotion();
+  const jump = useSectionJump();
 
   useEffect(() => {
     if (!isVisible) return undefined;
@@ -59,17 +64,8 @@ const MenuButtonFloat = () => {
     buttonRef.current?.focus();
   };
 
-  const followSection = (href: (typeof homeSections)[number][0]) => {
-    setIsVisible(false);
-    const section = document.getElementById(href.slice(1));
-    if (section) {
-      section.tabIndex = -1;
-      section.focus({ preventScroll: true });
-    }
-  };
-
   return (
-    <Header>
+    <Header className="site-masthead">
       <a
         className="skip-link"
         href="#main-content"
@@ -83,14 +79,14 @@ const MenuButtonFloat = () => {
       >
         Saltar al contenido
       </a>
-      <Link to={ROUTES.home} className="brand">
+      <RouteMotionLink to={ROUTES.home} className="brand">
         <span>Technical Lead</span>
         Ariel Aguilar
-      </Link>
+      </RouteMotionLink>
       <nav className="desktop-nav" aria-label="Accesos principales">
         {NAVIGATION.filter(({ to }) => featured.some((route) => route === to)).map(
           ({ to, label }) => (
-            <NavLink key={to} to={to} end>
+            <NavLink key={to} to={to} end onClick={(event) => animateRoute(event, to)}>
               {label}
             </NavLink>
           ),
@@ -117,7 +113,16 @@ const MenuButtonFloat = () => {
         {isVisible && (
           <>
             {NAVIGATION.map(({ to, label }) => (
-              <MenuItem as={NavLink} key={to} to={to} end onClick={closeMenu}>
+              <MenuItem
+                as={NavLink}
+                key={to}
+                to={to}
+                end
+                onClick={(event) => {
+                  if (!isOrdinaryLinkClick(event)) return;
+                  if (!animateRoute(event, to, () => setIsVisible(false))) closeMenu();
+                }}
+              >
                 {label}
               </MenuItem>
             ))}
@@ -125,7 +130,11 @@ const MenuButtonFloat = () => {
               <>
                 <p className="menu-section">En esta página</p>
                 {homeSections.map(([href, label]) => (
-                  <MenuItem key={href} href={href} onClick={() => followSection(href)}>
+                  <MenuItem
+                    key={href}
+                    href={href}
+                    onClick={(event) => jump(event, href, () => setIsVisible(false))}
+                  >
                     {label}
                   </MenuItem>
                 ))}

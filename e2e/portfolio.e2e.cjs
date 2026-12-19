@@ -440,3 +440,231 @@ test("skip link reaches the main landmark on home and detail, and reduced motion
   await expect(main).toBeFocused();
   expect((await main.boundingBox()).y).toBeGreaterThan(0);
 });
+
+test("Observatory stage selection works with keyboard and without motion", async ({ page }) => {
+  await page.goto(root);
+  const panel = page.getByRole("complementary", { name: "Del ticket a la revisión humana" });
+  const analysis = panel.getByRole("button", { name: "Análisis", exact: true });
+  const development = panel.getByRole("button", { name: "Desarrollo", exact: true });
+  await expect(analysis).toHaveAttribute("aria-pressed", "true");
+  await analysis.focus();
+  await page.keyboard.press("Tab");
+  await expect(development).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(development).toHaveAttribute("aria-pressed", "true");
+  await expect(analysis).toHaveAttribute("aria-pressed", "false");
+  await expect(panel.getByRole("status")).toContainText("Desarrollo");
+  await expect(panel.locator("animateMotion")).toHaveCount(0);
+  await panel.getByRole("link", { name: "Ver el flujo de agentes" }).click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});
+
+test("Observatory traces a stage and preserves accessible enhanced navigation", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const panel = page.getByRole("complementary", { name: "Del ticket a la revisión humana" });
+  await expect(panel.locator("animateMotion")).toHaveCount(0);
+  await panel.getByRole("button", { name: "Revisión humana" }).click();
+  await expect(panel.getByRole("button", { name: "Revisión humana" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(panel.getByRole("status")).toContainText("decide si aprueba o rechaza");
+  await expect(panel.locator("animateMotion")).toHaveAttribute("dur", "840ms");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(panel.locator("animateMotion")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await panel.getByRole("link", { name: "Ver el flujo de agentes" }).click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Analizar ticket" })).toBeVisible();
+});
+
+test("Observatory at 320px keeps a direct diagram link and no horizontal overflow", async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) {
+    await page.goto(root);
+    await expect(page.getByRole("link", { name: "Explorar diagrama" })).toBeHidden();
+    return;
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const shortcut = page.getByRole("link", { name: "Explorar diagrama" });
+  await expect(shortcut).toBeInViewport({ ratio: 1 });
+  await shortcut.click();
+  await expect(page).toHaveURL(/#lab-preview-title$/);
+  await expect(
+    page.getByRole("heading", { name: "Del ticket a la revisión humana" }),
+  ).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("route motion distinguishes entering the Lab and returning home, but never animates reduced motion", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (!document.startViewTransition) return;
+    const start = document.startViewTransition.bind(document);
+    window.portfolioTestTransitions = [];
+    document.startViewTransition = (...args) => {
+      window.portfolioTestTransitions.push(document.documentElement.dataset.portfolioRouteMotion);
+      return start(...args);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const canAnimate = await page.evaluate(() => Boolean(window.portfolioTestTransitions));
+  await page.getByRole("link", { name: "Ver el flujo de agentes" }).click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Analizar ticket" })).toBeVisible();
+  await page.getByRole("link", { name: "Volver al inicio" }).click();
+  await expect(page).toHaveURL(/web\.github\.io\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+  if (canAnimate) {
+    expect(await page.evaluate(() => window.portfolioTestTransitions)).toEqual([
+      "outbound",
+      "return",
+    ]);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("link", { name: "Ver el flujo de agentes" }).click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  if (canAnimate) {
+    expect(await page.evaluate(() => window.portfolioTestTransitions)).toHaveLength(2);
+  }
+});
+
+test("section shortcuts land below the masthead with focus, browser history, and native scrolling", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  await page.evaluate(() => {
+    window.portfolioTestScrollPositions = [];
+    window.addEventListener("scroll", () => window.portfolioTestScrollPositions.push(scrollY), {
+      passive: true,
+    });
+  });
+  const menu = page.getByRole("button", { name: "Abrir navegación: Menú" });
+  await menu.click();
+  await page.getByRole("link", { name: "Principios" }).click();
+  await expect(page).toHaveURL(/#principles$/);
+  await expect(page.locator("#principles")).toBeFocused();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  const getLandingTop = () =>
+    page.locator("#principles").evaluate((el) => el.getBoundingClientRect().top);
+  await expect.poll(getLandingTop).toBeGreaterThanOrEqual(88);
+  await expect.poll(getLandingTop).toBeLessThanOrEqual(92);
+  const scrollSamples = await page.evaluate(() => ({
+    end: scrollY,
+    steps: window.portfolioTestScrollPositions,
+  }));
+  expect(scrollSamples.steps.some((y) => y > 1 && y < scrollSamples.end - 12)).toBe(true);
+  const progress = await page.evaluate(() =>
+    CSS.supports("animation-timeline", "scroll()")
+      ? getComputedStyle(document.querySelector("main"), "::before").animationName
+      : null,
+  );
+  if (progress !== null) expect(progress).toBe("portfolio-reading-progress");
+  await page.goBack();
+  await expect(page).toHaveURL(/web\.github\.io\/$/);
+});
+
+test("both primary home actions fit fully at 320px with a broader system font", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  await page.addStyleTag({
+    content: "#about, #about * { font-family: 'DejaVu Sans', system-ui, sans-serif !important; }",
+  });
+  const intro = page.locator("#about");
+  for (const name of ["Engineering Lab", "Explorar diagrama"]) {
+    const action = intro.getByRole("link", { name });
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const bounds = await action.boundingBox();
+    expect(bounds.height).toBeGreaterThanOrEqual(44);
+    expect(bounds.y + bounds.height).toBeLessThan(520);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("a real wheel gesture interrupts an explicit smooth jump without blocking the next wheel", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  await page.getByRole("button", { name: "Abrir navegación: Menú" }).click();
+  await page.getByRole("link", { name: "Principios" }).click();
+  await expect(page.locator("#principles")).toBeFocused();
+  await page.waitForFunction(() => scrollY > 20 && scrollY < 600);
+  await page.mouse.move(40, 200);
+  await page.mouse.wheel(0, -700);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(250);
+  await page.mouse.wheel(0, 140);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(35);
+  const intendedTarget = await page.locator("#principles").boundingBox();
+  expect(intendedTarget.y).toBeGreaterThan(800);
+});
+
+test("Observatory depth follows scroll on desktop, resets, and keeps selection usable", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const readTranslate = (selectors) =>
+    page.evaluate(
+      (items) =>
+        items.map((selector) => {
+          const value = getComputedStyle(document.querySelector(selector)).transform;
+          return value === "none" ? 0 : new DOMMatrixReadOnly(value).m42;
+        }),
+      selectors,
+    );
+  const planes = [".plane-depth-back", ".plane-depth-front"];
+  const cap = ['.station[data-active="true"] .station-cap'];
+  await expect.poll(() => readTranslate(planes)).toEqual([0, 0]);
+  const supported = await page.evaluate(() => CSS.supports("animation-timeline", "view()"));
+  await page.locator(".observatory-visual").evaluate((visual) => {
+    const rect = visual.getBoundingClientRect();
+    window.scrollTo({ top: scrollY + rect.top + rect.height * 0.52, behavior: "instant" });
+  });
+  if (supported && !isMobile) {
+    await expect
+      .poll(async () => {
+        const [back, front] = await readTranslate(planes);
+        return back > 4 && back <= 12 && front < -3 && front >= -9;
+      })
+      .toBe(true);
+  } else {
+    await expect.poll(() => readTranslate(planes)).toEqual([0, 0]);
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(() => readTranslate(planes)).toEqual([0, 0]);
+
+  const panel = page.getByRole("complementary", { name: "Del ticket a la revisión humana" });
+  const quality = panel.getByRole("button", { name: "Calidad", exact: true });
+  await quality.focus();
+  await page.keyboard.press("Enter");
+  await expect(quality).toBeFocused();
+  await expect(quality).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.getByRole("status")).toContainText("Calidad");
+  await expect.poll(() => readTranslate(cap)).toEqual([-4]);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => readTranslate([...planes, ...cap])).toEqual([0, 0, 0]);
+  await expect(quality).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.getByRole("status")).toContainText("Calidad");
+  await expect(panel.getByRole("link", { name: "Ver el flujo de agentes" })).toBeVisible();
+});

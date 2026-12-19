@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { RouteMotionLink } from "./RouteMotionLink";
 import { DetailHeader } from "./styles";
 import { ROUTES } from "../../app/routes";
 
@@ -17,7 +17,6 @@ const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
     const descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     const previousDescription = descriptionTag?.content;
     if (descriptionTag) descriptionTag.content = description;
-    window.scrollTo(0, 0);
 
     return () => {
       document.title = previousTitle;
@@ -26,10 +25,10 @@ const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
   }, [description, title]);
 
   return (
-    <DetailHeader>
-      <Link to={ROUTES.home} className="back">
+    <DetailHeader data-route-intro>
+      <RouteMotionLink to={ROUTES.home} className="back">
         ← Volver al inicio
-      </Link>
+      </RouteMotionLink>
       <p className="eyebrow">{eyebrow}</p>
       <h1>{title}</h1>
       <p>{description}</p>
