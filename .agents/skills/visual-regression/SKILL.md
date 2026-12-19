@@ -8,3 +8,4 @@ description: Revisar visualmente cambios de UI con Playwright y referencias apro
 3. Diagnosticar y corregir diferencias inesperadas; repetir pruebas. No cambiar referencias, umbral, máscaras o asserts para forzar éxito.
 4. Ante un cambio de diseño intencional, entregar evidencia anterior y nueva al propietario y solicitar autorización explícita antes de actualizar las referencias afectadas. Versionar cambios y verificar nueva ejecución sin actualización automática.
 5. Registrar evidencia, riesgos, entornos no cubiertos y estado de pruebas en PR/Trello. No fusionar sin autorización.
+6. Para cambios de movimiento, aplicar los casos `creative-frontend`: separar screenshots deterministas de las verificaciones dinámicas en estados e interacción; usar evidencia real del movimiento normal y reducido. Inspeccionar los artefactos y no inferir fluidez a partir de capturas estáticas.

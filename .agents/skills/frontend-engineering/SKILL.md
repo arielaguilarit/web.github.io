@@ -12,6 +12,8 @@ description: Implementar cambios React/Vite en el portafolio estático, preserva
 7. Usar Prettier como fuente de formato (2 espacios, 100 columnas orientativas, comillas dobles, punto y coma, trailing commas, LF). Ejecutar npm run format sobre el alcance autorizado y npm run format:check; no mezclar reformateo ajeno al ticket ni modificar contenido editorial o CSS embebido por formato.
 8. Durante WEB-03D ejecutar Fast CI funcional desktop/móvil y revisar capturas de cambios UI cuando estén disponibles; registrar comparación visual diferida. En Full CI manual antes de releases importantes, abrir actual/expected/diff y corregir diferencias no intencionales. Solicitar aprobación antes de actualizar referencias; añadir escenarios para nuevas rutas.
 
+9. Para motion design o evolución visual, aplicar `creative-frontend`: reutilizar el sistema de movimiento y validar sus casos MOTION sin reemplazar los checks existentes.
+
 ## Prevalidación local obligatoria
 
 Antes de cada commit (incluido `--amend`), ejecutar desde la raíz y conservar evidencia de los resultados reales.

@@ -3,6 +3,7 @@
 ## Propósito y fuentes de verdad
 - Portafolio profesional y laboratorio de ingeniería estático en GitHub Pages, independiente del laboratorio AWS. Trello gobierna alcance y estado; Git es fuente técnica. Un ticket autorizado a la vez; backlog no autoriza ejecución.
 - Leer README.md, LANDING_CHANGELOG.md y docs/ENGINEERING.md; consultar fuentes editoriales existentes. Si falta una fuente, registrar la ausencia. Elegir skills de `.agents/skills/` según tarea.
+- Para evolución visual, animaciones, transiciones e interacciones avanzadas, activar `.agents/skills/creative-frontend/SKILL.md` junto con las skills de implementación, regresión visual y revisión. Preservar la identidad aprobada; el prototipo visual requiere aceptación del propietario antes de ampliar el alcance.
 - Preservar lo existente: React 18, Vite, React Router, styled-components y rutas bajo `/web.github.io/`. No reescribir ni migrar módulos legados fuera de un ticket específico. Usar TypeScript estricto para código nuevo o migrado y consultar docs/adr/001-frontend-architecture.md. Preferir módulos por feature y componentes compartidos; respetar convenciones actuales.
 
 ## Flujo
