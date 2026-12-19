@@ -40,7 +40,7 @@ const Leadership = () => (
     </p>
     <Principles>
       {focusAreas.map((area) => (
-        <article key={area.title}>
+        <article key={area.title} data-card-reveal="info">
           <h3>{area.title}</h3>
           <p>{area.description}</p>
         </article>

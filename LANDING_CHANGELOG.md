@@ -1,5 +1,14 @@
 # Evolución integral de la landing
 
+WEB-14: revelado nativo y legible de tarjetas editoriales en Inicio, Trayectoria y Proyectos; respuesta diferenciada de enlaces de caso, proyectos y experimentos con hitboxes fijos.
+
+## WEB-14 · Planos de decisión
+
+- En las rutas reales, el contenido que entra abre un plano completo sobre el anterior mediante un corte direccional y reversible; no hay cortina opaca ni espera antes de navegar. La cabecera y las áreas de selección permanecen fijas; título, subtítulo y revelados mantienen el contenido y el orden de lectura.
+- Trayectoria reaprovecha la fotografía disponible como capa editorial, y las imágenes existentes de Portada y del caso se revelan con una máscara al desplazarse. Los planos ambientales, la imagen y el acento siguen el scroll nativo con desplazamientos acotados y reducidos en móvil, sin interceptar rueda o tacto.
+- Las tarjetas que ya son enlaces inclinan e iluminan solo su capa visual. Las llamadas de acción desplazan su etiqueta interior con puntero fino y tienen respuesta de foco o pulsación; el área clicable no cambia. Con movimiento reducido, las mismas imágenes, texto y controles son inmediatamente visibles y las capas quedan quietas.
+- Técnica: las transiciones nativas, las líneas temporales CSS y un solo fotograma solicitado por movimiento del puntero bastan; sin librerías, assets nuevos, contenido inventado ni actualización de referencias. Prototipo: requiere revisión artística y Full CI visual canónico antes de integrar.
+
 ## WEB-14 · Editorial por pulsos (iteración del prototipo)
 
 - Los enlaces del menú responden al gesto real con una señal breve de selección; la salida no retrasa la ruta. El menú abre desde la cabecera con una entrada breve por opacidad, sin mover el área de interacción de sus enlaces, y la entrada del destino conserva una costura tenue en lugar de una cortina opaca.

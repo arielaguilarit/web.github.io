@@ -1,4 +1,4 @@
-import type { AnimationEvent, CSSProperties } from "react";
+import { useState, type AnimationEvent, type CSSProperties } from "react";
 import { useEditorialRun } from "./useEditorialRun";
 
 type EditorialHeadingProps = {
@@ -25,7 +25,12 @@ export default function EditorialHeading({
   const { active: writing, finish: finishWriting } = useEditorialRun();
   const parts = graphemes(title);
   const total = parts.filter((part) => !/^\s$/.test(part)).length;
-  const pace = Math.min(31, Math.floor(535 / Math.max(1, total - 1)));
+  const [start] = useState(() => {
+    if (typeof document === "undefined") return 115;
+    const route = document.documentElement.dataset.portfolioRouteMotion;
+    return route === "return" ? 313 : route === "outbound" ? 193 : 115;
+  });
+  const pace = Math.min(31, Math.floor((650 - start) / Math.max(1, total - 1)));
   let order = 0;
 
   function finish(event: AnimationEvent<HTMLHeadingElement>) {
@@ -54,7 +59,7 @@ export default function EditorialHeading({
             <span
               className="editorial-glyph"
               data-editorial-last={i === total - 1 ? "true" : undefined}
-              style={{ "--editorial-delay": `${115 + i * pace}ms` } as CSSProperties}
+              style={{ "--editorial-delay": `${start + i * pace}ms` } as CSSProperties}
               key={offset}
             >
               {part}

@@ -1,10 +1,6 @@
 import { createGlobalStyle } from "styled-components";
 
 export const CinemaStyles = createGlobalStyle`
-  .cinema-veil {
-    display: none;
-  }
-
   [data-cinema-scene] {
     position: relative;
     isolation: isolate;
@@ -122,34 +118,21 @@ export const CinemaStyles = createGlobalStyle`
 
   @media (prefers-reduced-motion: no-preference) {
     html[data-portfolio-route-motion] {
-      --cinema-duration: 320ms;
-      --cinema-commit: 205ms;
+      --cinema-duration: 460ms;
+      --cinema-commit: var(--cinema-duration);
       --cinema-selection: 155ms;
-      --cinema-exit: 110ms;
-      --cinema-kicker: 90ms;
-      --cinema-title: 100ms;
-      --cinema-lead: 114ms;
+      --cinema-exit: var(--cinema-duration);
       --cinema-ease: cubic-bezier(.22,.68,.23,1);
       --cinema-direction: 1;
       --cinema-travel: 8px;
-      --cinema-mask: linear-gradient(90deg, transparent, #89eed929 48%, #b4f4ed55 51%, transparent);
+      --decision-closed: polygon(0 0, 0 0, 0 100%, 0 100%);
+      --decision-open: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     }
     html[data-portfolio-route-motion="return"] {
       --cinema-direction: -1;
+      --decision-closed: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
     }
     html[data-portfolio-route-motion] .site-masthead { view-transition-name: cinema-masthead; }
-    html[data-portfolio-route-motion] .cinema-veil {
-      position: fixed;
-      display: block;
-      z-index: -1;
-      inset: 66px auto 0 0;
-      width: min(21vw, 180px);
-      background: var(--cinema-mask);
-      pointer-events: none;
-      view-transition-name: cinema-veil;
-    }
-    html[data-cinema-arrival] [data-cinema-kicker] { view-transition-name: cinema-kicker; }
-    html[data-cinema-arrival] [data-cinema-title] { view-transition-name: cinema-title; }
     html[data-portfolio-route-motion] .site-masthead a[data-cinema-picked] {
       view-transition-name: cinema-selection;
       background: #214654;
@@ -169,62 +152,35 @@ export const CinemaStyles = createGlobalStyle`
       56% { opacity: 1; }
       to { opacity: 0; transform: translateY(-2px); }
     }
-    html[data-cinema-arrival] [data-cinema-lead] { view-transition-name: cinema-lead; }
     html[data-portfolio-route-motion]::view-transition { pointer-events: none; }
     html[data-portfolio-route-motion]::view-transition-group(root) { animation-duration: var(--cinema-duration); }
     html[data-portfolio-route-motion]::view-transition-group(cinema-masthead) {
       z-index: 8;
       animation: none;
     }
-    html[data-portfolio-route-motion]::view-transition-old(cinema-masthead),
-    html[data-portfolio-route-motion]::view-transition-old(cinema-veil) {
+    html[data-portfolio-route-motion]::view-transition-old(cinema-masthead) {
       display: none;
     }
     html[data-portfolio-route-motion]::view-transition-new(cinema-masthead) { animation: none; }
-    html[data-portfolio-route-motion]::view-transition-group(cinema-veil) {
-      z-index: 7;
-      animation: none;
-    }
-    html[data-portfolio-route-motion]::view-transition-new(cinema-veil) {
-      animation: cinema-veil-sweep var(--cinema-duration) var(--cinema-ease) both;
-      mix-blend-mode: normal;
-    }
     html[data-portfolio-route-motion]::view-transition-old(root) {
-      animation: cinema-exit var(--cinema-exit) ease-in both;
+      animation: cinema-exit var(--cinema-exit) var(--cinema-ease) both;
       mix-blend-mode: normal;
     }
     html[data-portfolio-route-motion]::view-transition-new(root) {
       animation: cinema-destination var(--cinema-commit) var(--cinema-ease) both;
       mix-blend-mode: normal;
     }
-    html[data-portfolio-route-motion]::view-transition-group(cinema-kicker),
-    html[data-portfolio-route-motion]::view-transition-group(cinema-title),
-    html[data-portfolio-route-motion]::view-transition-group(cinema-lead) {
-      z-index: 3;
-      animation: none;
-    }
-    html[data-portfolio-route-motion]::view-transition-new(cinema-kicker) {
-      animation: cinema-type 150ms var(--cinema-ease) var(--cinema-kicker) both;
-    }
-    html[data-portfolio-route-motion]::view-transition-new(cinema-title) {
-      animation: cinema-type 164ms var(--cinema-ease) var(--cinema-title) both;
-    }
-    html[data-portfolio-route-motion]::view-transition-new(cinema-lead) {
-      animation: cinema-type 142ms var(--cinema-ease) var(--cinema-lead) both;
+    html[data-cinema-arrival] [data-cinema-lead] {
+      animation: cinema-type 210ms var(--cinema-ease) 110ms both;
     }
 
-    @keyframes cinema-veil-sweep {
-      from { transform: translateX(-100%); }
-      to { transform: translateX(100vw); }
-    }
-    html[data-portfolio-route-motion="return"]::view-transition-new(cinema-veil) { animation-direction: reverse; }
     @keyframes cinema-exit {
-      from { opacity: 1; transform: none; }
-      to { opacity: 0; transform: translateX(calc(-9px * var(--cinema-direction))); }
+      from { transform: none; }
+      to { transform: translateX(calc(-14px * var(--cinema-direction))); }
     }
     @keyframes cinema-destination {
-      from { transform: translateY(7px); clip-path: inset(0 0 2.2% 0); }
-      to { transform: none; clip-path: inset(0); }
+      from { clip-path: var(--decision-closed); }
+      to { clip-path: var(--decision-open); }
     }
     @keyframes cinema-type {
       from { opacity: .75; transform: translateY(var(--cinema-travel)); }
@@ -257,9 +213,9 @@ export const CinemaStyles = createGlobalStyle`
       outline-offset: 3px;
     }
     @media (hover: hover) and (pointer: fine) {
-      .editorial-card-link:hover { transform: translateY(-2px); }
+      .editorial-card-link:not([data-decision-pointer]):hover { transform: translateY(-2px); }
     }
-    .editorial-card-link:active { transform: translateY(1px); }
+    .editorial-card-link:not([data-decision-pointer]):active { transform: translateY(1px); }
 
     #main-navigation a,
     .site-masthead button[aria-controls="main-navigation"],
@@ -270,16 +226,16 @@ export const CinemaStyles = createGlobalStyle`
       transition: transform 170ms ease, background-color 170ms ease, color 170ms ease;
     }
     @media (hover: hover) and (pointer: fine) {
-      [data-cinema-content] nav[aria-label="Experimentos"] > a:hover,
-      .hero-actions-cinema a:hover,
-      [data-cinema-scene] .back:hover,
+      [data-cinema-content] nav[aria-label="Experimentos"] > a:not([data-decision-pointer]):hover,
+      .hero-actions-cinema a:not([data-decision-pointer]):hover,
+      [data-cinema-scene] .back:not([data-decision-pointer]):hover,
       .site-masthead .desktop-nav a:hover { transform: translateY(-2px); }
     }
     #main-navigation a:active,
     .site-masthead button[aria-controls="main-navigation"]:active,
-    [data-cinema-content] nav[aria-label="Experimentos"] > a:active,
-    .hero-actions-cinema a:active,
-    [data-cinema-scene] .back:active,
+    [data-cinema-content] nav[aria-label="Experimentos"] > a:not([data-decision-pointer]):active,
+    .hero-actions-cinema a:not([data-decision-pointer]):active,
+    [data-cinema-scene] .back:not([data-decision-pointer]):active,
     .site-masthead .desktop-nav a:active { transform: translateY(2px); }
 
     @supports not (view-transition-name: cinema-title) {
@@ -330,7 +286,7 @@ export const CinemaStyles = createGlobalStyle`
         from { transform: translateY(0); }
         to { transform: translateY(26px); }
       }
-      [data-cinema-timeline] > li,
+      [data-cinema-timeline] > li:not([data-card-reveal]),
       [data-cinema-image] {
         animation: cinema-surface-arrival linear both;
         animation-timeline: view(block);
@@ -355,20 +311,13 @@ export const CinemaStyles = createGlobalStyle`
 
     @media (max-width: 760px) {
       html[data-portfolio-route-motion] {
-        --cinema-duration: 265ms;
-        --cinema-commit: 175ms;
+        --cinema-duration: 370ms;
+        --cinema-commit: var(--cinema-duration);
         --cinema-selection: 119ms;
-        --cinema-exit: 90ms;
-        --cinema-kicker: 73ms;
-        --cinema-title: 86ms;
-        --cinema-lead: 98ms;
+        --cinema-exit: var(--cinema-duration);
         --cinema-travel: 7px;
       }
-      html[data-portfolio-route-motion]::view-transition-new(cinema-kicker),
-      html[data-portfolio-route-motion]::view-transition-new(cinema-title),
-      html[data-portfolio-route-motion]::view-transition-new(cinema-lead) {
-        animation-duration: 132ms;
-      }
+
     }
   }
 

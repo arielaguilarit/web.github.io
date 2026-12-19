@@ -33,7 +33,10 @@ export const ProjectCatalog = () => {
       <ProjectGrid aria-label="Proyectos del catálogo">
         {visibleProjects.map((project) => (
           <li key={project.id}>
-            <article aria-labelledby={`project-${project.id}`}>
+            <article
+              aria-labelledby={`project-${project.id}`}
+              data-card-reveal={project.route ? "action" : "info"}
+            >
               <p className="project-category">{project.category}</p>
               <h3 id={`project-${project.id}`}>{project.title}</h3>
               <p className="project-status">{project.status}</p>
@@ -53,8 +56,12 @@ export const ProjectCatalog = () => {
                 </div>
               </dl>
               {project.route && (
-                <Link className="editorial-card-link" to={project.route}>
-                  {project.linkLabel}
+                <Link
+                  className="editorial-card-link"
+                  data-decision-pointer="card"
+                  to={project.route}
+                >
+                  <span className="decision-hit-art">{project.linkLabel}</span>
                 </Link>
               )}
             </article>

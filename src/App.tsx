@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { CinemaStyles } from "./app/cinemaStyles";
+import { DecisionStyles } from "./app/decisionStyles";
+import { useDecisionPointer } from "./app/useDecisionPointer";
 import { ROUTES } from "./app/routes";
 import { observeRouteMotion } from "./app/useRouteMotion";
 import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
@@ -16,6 +18,7 @@ const App = () => {
   const navigationType = useNavigationType();
 
   useEffect(observeRouteMotion, []);
+  useDecisionPointer(pathname);
 
   useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
@@ -32,7 +35,7 @@ const App = () => {
   return (
     <>
       <CinemaStyles />
-      <div className="cinema-veil" aria-hidden="true" />
+      <DecisionStyles />
       <MenuButtonFloat />
       <Routes>
         <Route path={ROUTES.home} element={<ContainerApp />} />

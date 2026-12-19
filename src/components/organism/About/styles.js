@@ -161,7 +161,7 @@ export const ProfileStrip = styled.div`
   border-top: 1px solid #405d6e;
   padding: 22px 0 42px;
 
-  > img {
+  > .decision-media-frame > img {
     display: block;
     width: 100%;
     max-height: 310px;
