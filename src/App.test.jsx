@@ -73,6 +73,6 @@ describe("rutas editoriales", () => {
   ])("muestra la ruta %s", (route, heading) => {
     renderRoute(route);
     expect(screen.getByRole("heading", { name: heading, level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Abrir navegación" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Abrir navegación: Menú" })).toBeInTheDocument();
   });
 });

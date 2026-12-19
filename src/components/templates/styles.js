@@ -10,24 +10,8 @@ export const Container = styled.div`
   }
 `;
 
-export const Aside = styled.aside`
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 320px;
-  background: linear-gradient(160deg, #0f766e 0%, #115e59 55%, #0f172a 100%);
-  box-shadow: 12px 0 32px rgba(15, 23, 42, 0.12);
-  z-index: 2;
-
-  @media (max-width: 768px) {
-  position: fixed;
-    position: relative;
-    width: 100%;
-    min-height: auto;
-  }
-`;
-
 export const Main = styled.main`
-  margin-left: 320px;
+  scroll-margin-top: 66px;
   display: flex;
   flex-direction: column;
 
@@ -38,11 +22,12 @@ export const Main = styled.main`
     gap: 20px;
     min-height: 70vh;
     padding: 88px clamp(24px, 7vw, 112px);
-    scroll-margin-top: 16px;
+    scroll-margin-top: 90px;
   }
 
   & > section:first-child {
-    min-height: 100vh;
+    min-height: 0;
+    padding: 0;
   }
 
   & > section:nth-child(odd) {
@@ -92,11 +77,12 @@ export const Main = styled.main`
   }
 
   @media (max-width: 768px) {
-    margin-left: 0;
 
     & > section {
       min-height: auto;
       padding: 56px 24px;
     }
+
+    & > section:first-child { padding: 0; }
   }
 `;

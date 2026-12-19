@@ -16,7 +16,7 @@ const App = () => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
     if (hash) return;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
     const heading = document.querySelector("h1");
     if (heading) {
       heading.tabIndex = -1;
@@ -26,6 +26,7 @@ const App = () => {
 
   return (
     <>
+      <MenuButtonFloat />
       <Routes>
         <Route path={ROUTES.home} element={<ContainerApp />} />
         <Route path={ROUTES.career} element={<CareerPage />} />
@@ -37,7 +38,6 @@ const App = () => {
         <Route path={ROUTES.articles} element={<SectionPage section="articles" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-      <MenuButtonFloat />
     </>
   );
 };

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { CgMenuGridO } from "react-icons/cg";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { NAVIGATION, ROUTES } from "../../../app/routes";
-import { Menu, MenuButton, MenuItem } from "./styles";
+import { Header, Menu, MenuButton, MenuItem } from "./styles";
+
+const featured = [ROUTES.home, ROUTES.career, ROUTES.lab];
 
 const homeSections = [
   ["#about", "Presentación"],
@@ -19,7 +21,7 @@ const MenuButtonFloat = () => {
   const [isVisible, setIsVisible] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
 
   useEffect(() => {
     if (!isVisible) return undefined;
@@ -50,46 +52,89 @@ const MenuButtonFloat = () => {
 
   useEffect(() => {
     setIsVisible(false);
-  }, [pathname]);
+  }, [pathname, search, hash]);
 
   const closeMenu = () => {
     setIsVisible(false);
     buttonRef.current?.focus();
   };
 
+  const followSection = (href: (typeof homeSections)[number][0]) => {
+    setIsVisible(false);
+    const section = document.getElementById(href.slice(1));
+    if (section) {
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+    }
+  };
+
   return (
-    <>
+    <Header>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          const main = document.getElementById("main-content");
+          if (!main) return;
+          event.preventDefault();
+          main.focus();
+          main.scrollIntoView({ block: "start", behavior: "instant" });
+        }}
+      >
+        Saltar al contenido
+      </a>
+      <Link to={ROUTES.home} className="brand">
+        <span>Technical Lead</span>
+        Ariel Aguilar
+      </Link>
+      <nav className="desktop-nav" aria-label="Accesos principales">
+        {NAVIGATION.filter(({ to }) => featured.some((route) => route === to)).map(
+          ({ to, label }) => (
+            <NavLink key={to} to={to} end>
+              {label}
+            </NavLink>
+          ),
+        )}
+      </nav>
       <MenuButton
         ref={buttonRef}
         type="button"
-        aria-label={`${isVisible ? "Cerrar" : "Abrir"} navegación`}
+        aria-label={`${isVisible ? "Cerrar" : "Abrir"} navegación: Menú`}
         aria-controls="main-navigation"
         aria-expanded={isVisible}
         onClick={() => setIsVisible((visible) => !visible)}
       >
         <CgMenuGridO size={20} aria-hidden="true" />
+        Menú
       </MenuButton>
 
-      {isVisible && (
-        <Menu id="main-navigation" ref={menuRef} aria-label="Navegación principal">
-          {NAVIGATION.map(({ to, label }) => (
-            <MenuItem as={NavLink} key={to} to={to} end onClick={closeMenu}>
-              {label}
-            </MenuItem>
-          ))}
-          {pathname === ROUTES.home && (
-            <>
-              <p className="menu-section">En esta página</p>
-              {homeSections.map(([href, label]) => (
-                <MenuItem key={href} href={href} onClick={closeMenu}>
-                  {label}
-                </MenuItem>
-              ))}
-            </>
-          )}
-        </Menu>
-      )}
-    </>
+      <Menu
+        id="main-navigation"
+        ref={menuRef}
+        aria-label="Navegación principal"
+        hidden={!isVisible}
+      >
+        {isVisible && (
+          <>
+            {NAVIGATION.map(({ to, label }) => (
+              <MenuItem as={NavLink} key={to} to={to} end onClick={closeMenu}>
+                {label}
+              </MenuItem>
+            ))}
+            {pathname === ROUTES.home && (
+              <>
+                <p className="menu-section">En esta página</p>
+                {homeSections.map(([href, label]) => (
+                  <MenuItem key={href} href={href} onClick={() => followSection(href)}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </>
+            )}
+          </>
+        )}
+      </Menu>
+    </Header>
   );
 };
 

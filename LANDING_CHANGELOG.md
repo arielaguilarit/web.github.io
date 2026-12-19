@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-14 · Portada y navegación
+
+- Portada editorial en azul noche, con foco tipográfico, acceso visible a Engineering Lab y un diagrama SVG ligero que enlaza a la simulación existente. Identidad, ilustración original y enlaces se conservan debajo de la introducción.
+- Navegación superior compartida con accesos visibles en escritorio y menú rotulado en móvil; las rutas y anclas anteriores siguen accesibles. El trazo del diagrama responde al foco o puntero y no se ejecuta con movimiento reducido.
+- No cambia el contenido de páginas interiores, lógica de demos, dependencias o referencias visuales. Mejora visual sujeta a revisión y Full CI canónico.
+
 ## WEB-08F · Detección de despliegues
 
 - El HTML de producción comprueba la versión publicada y recupera la ruta original si necesita renovarse. Una pestaña en uso ofrece actualizar sin descartar automáticamente el estado del laboratorio.

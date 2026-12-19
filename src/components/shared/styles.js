@@ -1,7 +1,8 @@
 import styled from "styled-components";
 
-export const DetailPage = styled.main`
+export const DetailPage = styled.main.attrs({ id: "main-content", tabIndex: -1 })`
   min-height: 100vh;
+  scroll-margin-top: 66px;
   background: #f8fafc;
   color: #0f172a;
 `;

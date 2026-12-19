@@ -10,7 +10,7 @@ describe("MenuButtonFloat", () => {
         <MenuButtonFloat />
       </MemoryRouter>,
     );
-    const trigger = screen.getByRole("button", { name: "Abrir navegación" });
+    const trigger = screen.getByRole("button", { name: "Abrir navegación: Menú" });
 
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -28,7 +28,7 @@ describe("MenuButtonFloat", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Abrir navegación" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir navegación: Menú" }));
     const link = screen.getByRole("link", { name: "En qué puedo aportar" });
 
     expect(link).toHaveAttribute("href", "#contribution");
@@ -42,7 +42,7 @@ describe("MenuButtonFloat", () => {
         <MenuButtonFloat />
       </MemoryRouter>,
     );
-    const trigger = screen.getByRole("button", { name: "Abrir navegación" });
+    const trigger = screen.getByRole("button", { name: "Abrir navegación: Menú" });
     fireEvent.click(trigger);
     const active = screen.getByRole("link", { name: "AI Engineering" });
     expect(active).toHaveAttribute("aria-current", "page");
