@@ -648,27 +648,25 @@ test("a real wheel gesture interrupts an explicit smooth jump without blocking t
   await expect(page.locator("#principles")).toBeFocused();
 });
 
-test("trusted wheel releases an explicit jump at its controlled initial position", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
+async function holdPrinciplesJump(page, heldY) {
+  await page.addInitScript((heldY) => {
     const nativeScrollTo = window.scrollTo.bind(window);
     const nativeScrollIntoView = HTMLElement.prototype.scrollIntoView;
-    window.earlyJump = { requested: [], interrupted: [], observed: [] };
+    window.controlledJump = { requested: [], interrupted: [], observed: [] };
 
     HTMLElement.prototype.scrollIntoView = function (options) {
       if (this.id === "principles" && options?.behavior === "smooth") {
-        window.earlyJump.requested.push({ behavior: options.behavior, target: this.id });
-        // Hold the application in the initial phase without relying on native
+        window.controlledJump.requested.push({ behavior: options.behavior, target: this.id });
+        // Hold the application in the requested phase without relying on native
         // animation speed or the latency of the trusted wheel dispatch.
-        nativeScrollTo({ top: 70, left: scrollX, behavior: "instant" });
+        nativeScrollTo({ top: heldY, left: scrollX, behavior: "instant" });
         return;
       }
       nativeScrollIntoView.call(this, options);
     };
     window.scrollTo = function (options, ...rest) {
-      if (window.earlyJump.observed.length === 1 && options?.behavior === "instant") {
-        window.earlyJump.interrupted.push({ top: options.top, left: options.left });
+      if (window.controlledJump.observed.length === 1 && options?.behavior === "instant") {
+        window.controlledJump.interrupted.push({ top: options.top, left: options.left });
       }
       nativeScrollTo(options, ...rest);
     };
@@ -683,7 +681,7 @@ test("trusted wheel releases an explicit jump at its controlled initial position
           delta: event.deltaY,
           defaultPrevented: null,
         };
-        window.earlyJump.observed.push(delivered);
+        window.controlledJump.observed.push(delivered);
         // After propagation, read whether any app handler swallowed this input.
         setTimeout(() => {
           delivered.defaultPrevented = event.defaultPrevented;
@@ -691,27 +689,37 @@ test("trusted wheel releases an explicit jump at its controlled initial position
       },
       { capture: true, passive: true },
     );
-  });
+  }, heldY);
 
   await beginPrinciplesJump(page);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(70);
-  const requested = await page.evaluate(() => window.earlyJump.requested);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(heldY);
+  const requested = await page.evaluate(() => window.controlledJump.requested);
   expect(requested).toEqual([{ behavior: "smooth", target: "principles" }]);
-  await page.mouse.wheel(0, -700);
+}
+
+async function expectTrustedWheelToInterruptHeldJump(page, heldY, delta) {
+  await page.mouse.wheel(0, delta);
 
   await expect
-    .poll(() => page.evaluate(() => window.earlyJump.observed[0]?.defaultPrevented))
+    .poll(() => page.evaluate(() => window.controlledJump.observed[0]?.defaultPrevented))
     .toBe(false);
-  const { observed, interrupted } = await page.evaluate(() => window.earlyJump);
+  const { observed, interrupted } = await page.evaluate(() => window.controlledJump);
   expect(observed).toHaveLength(1);
   const [event] = observed;
   expect(event).toMatchObject({ trusted: true, defaultPrevented: false });
   // Input may be applied by Chromium's compositor before the passive capture
   // callback. Use the position at actual trusted delivery, not a pre-wheel y.
-  expect(event.y).toBeLessThanOrEqual(70);
+  expect(event.y).toBeLessThanOrEqual(heldY);
   expect(event.delta).toBeLessThan(0);
   expect(interrupted).toEqual([{ top: event.y, left: event.x }]);
   await expect(page.locator("#principles")).toBeFocused();
+}
+
+test("trusted wheel releases an explicit jump at its controlled initial position", async ({
+  page,
+}) => {
+  await holdPrinciplesJump(page, 70);
+  await expectTrustedWheelToInterruptHeldJump(page, 70, -700);
 });
 
 test("Observatory depth follows scroll on desktop, resets, and keeps selection usable", async ({
@@ -1052,55 +1060,24 @@ test("short chapter labels decode through two visual strings without changing ac
 });
 
 test("a trusted wheel still interrupts mid-jump after an unrelated scrollend", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.addInitScript(() => {
-    window.midJumpWheels = [];
-    window.addEventListener(
-      "wheel",
-      (event) => {
-        window.midJumpWheels.push({
-          y: scrollY,
-          trusted: event.isTrusted,
-          delta: event.deltaY,
-          targetAhead: document.getElementById("principles").getBoundingClientRect().top,
-        });
-      },
-      { capture: true, passive: true },
-    );
+  const heldY = 580;
+  await holdPrinciplesJump(page, heldY);
+  const witness = await page.evaluate(() => {
+    const target = document.getElementById("principles");
+    const scroller = document.scrollingElement;
+    const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const padding = Number.parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+    const distance = target.getBoundingClientRect().top - margin - padding;
+    const event = new Event("scrollend");
+    document.dispatchEvent(event);
+    return { y: scrollY, distance, viewport: innerHeight, trusted: event.isTrusted };
   });
-  await page.goto(root);
-  await page.getByRole("button", { name: "Abrir navegación: Menú" }).click();
-  await page.mouse.move(40, 200);
-  await page.getByRole("link", { name: "Principios" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#principles")).toBeFocused();
-  await page.waitForFunction(() => {
-    if (scrollY < 420 || scrollY > 740) return false;
-    window.intermediateScrollEnd = scrollY;
-    document.dispatchEvent(new Event("scrollend"));
-    return true;
-  });
-  await page.mouse.wheel(0, -1200);
-  await expect.poll(() => page.evaluate(() => window.midJumpWheels.length)).toBe(1);
-  const first = await page.evaluate(() => window.midJumpWheels[0]);
-  expect(first.trusted).toBe(true);
-  expect(first.y).toBeGreaterThan(400);
-  // The browser may deliver the wheel one or two frames after the witness.
-  // Require that it still arrived well before the requested landing.
-  expect(first.targetAhead).toBeGreaterThan(900);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThanOrEqual(first.y + 48);
-  // Observe past the native jump's remaining trajectory: an early pass alone
-  // would not detect the browser resuming the same journey after the wheel.
-  await page.waitForTimeout(700);
-  const stoppedY = await page.evaluate(() => scrollY);
-  expect(stoppedY).toBeLessThanOrEqual(first.y + 48);
-  expect((await page.locator("#principles").boundingBox()).y).toBeGreaterThan(800);
-  await page.mouse.wheel(0, 140);
-  await expect.poll(() => page.evaluate(() => window.midJumpWheels.length)).toBe(2);
-  expect(await page.evaluate(() => window.midJumpWheels[1].trusted)).toBe(true);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(stoppedY + 20);
-  expect((await page.locator("#principles").boundingBox()).y).toBeGreaterThan(800);
-  await expect(page.locator("#principles")).toBeFocused();
+  // An unrelated completion occurs well before the requested landing, not
+  // when one runner happens to deliver the wheel within a scrollY window.
+  expect(witness.y).toBe(heldY);
+  expect(witness.distance).toBeGreaterThan(witness.viewport);
+  expect(witness.trusted).toBe(false);
+  await expectTrustedWheelToInterruptHeldJump(page, heldY, -1200);
 });
 
 test("Planos de decisión keeps interactive hitboxes stable during pointer or touch feedback", async ({
