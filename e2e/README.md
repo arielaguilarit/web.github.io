@@ -14,6 +14,12 @@ npm --prefix e2e test
 
 The isolated test package pins @playwright/test and commits its npm-generated lockfile. CI uses npm ci and audits the isolated package separately; it does not modify the root lockfile. Reports, traces and screenshots on failure are kept only in the CI artifact for seven days. Tests cover existing routes, direct links/reloads, menu, keyboard activation, images and layout. Mobile uses Chromium emulation, not real hardware or Safari. A failing test must be investigated, not removed to pass a security update. Do not merge until quality, security and E2E checks are reviewed.
 
+## Acceptance checks for motion and input
+
+- Run the required local quality, security and functional checks before opening a draft. Mark a PR ready only when Fast CI passes on its exact candidate SHA; Full CI remains a separate gate when required.
+- For gestures and motion, assert observable behavior against the position or state at actual input delivery. Runner speed, compositor timing and the delay between API calls are not correctness criteria. Use a controlled fixture to isolate a specific phase, paired with a real end-to-end run on unchanged page geometry.
+- When validating that a regression test detects a missing behavior, disable only that behavior in an isolated negative copy, confirm the intended assertion fails, and keep the submitted implementation unchanged.
+
 ## Visual regression · WEB-03C
 
 Run the existing commands above or `npm --prefix e2e run test:visual` for visual scenarios only. The full E2E suite includes visual comparisons, never updates snapshots, and fails on missing baselines. Eight initial references (home, career, SPA case, open menu × desktop/mobile Chromium) come from the deployed source commit 256ce7a without changing application code. Full page for routes, viewport for menu. CI uses ubuntu-24.04, pinned Playwright 1.66.0, fixed locale/timezone/light/reduced-motion, waits for fonts and local images, disables animations and masks the externally hosted avatar (not a visual assertion on its pixels). Threshold 0.1 and maxDiffPixelRatio 0.001; inspect intentional differences even within tolerance. Mobile is emulation, not Safari or physical devices. Linux font/browser environment matters; use CI as canonical comparison. Screenshot references contain public portfolio content; original content-rights exclusions still apply.

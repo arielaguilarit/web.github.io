@@ -78,13 +78,13 @@ export const Main = styled.main`
 
   @media (prefers-reduced-motion: no-preference) {
     @supports (view-timeline-name: --portfolio-section) {
-      & > section:not(:first-child) { view-timeline-name: --portfolio-section; }
-      & > section:not(:first-child) :is(h2, p) {
+      & > section:not(:first-child, [data-section-rise]) { view-timeline-name: --portfolio-section; }
+      & > section:not(:first-child, [data-section-rise]) :is(h2, p):not([data-section-rise] > h2, [data-section-rise] > h2 + p) {
         animation: portfolio-section-arrive linear both;
         animation-timeline: --portfolio-section;
         animation-range: entry 12% entry 75%;
       }
-      & > section:not(:first-child) p { animation-range: entry 22% entry 86%; }
+      & > section:not(:first-child, [data-section-rise]) p:not([data-section-rise] > h2 + p) { animation-range: entry 22% entry 86%; }
       @keyframes portfolio-section-arrive {
         from { transform: translateY(9px); }
         to { transform: none; }

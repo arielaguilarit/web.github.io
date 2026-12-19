@@ -10,7 +10,7 @@ const CasePreview = () => (
       height="1024"
       loading="lazy"
     />
-    <div>
+    <div data-section-rise>
       <p className="section-eyebrow">Caso destacado</p>
       <h2>De múltiples hosts a una experiencia integrada</h2>
       <p>

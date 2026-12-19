@@ -18,25 +18,25 @@ const ContainerApp = () => (
       <section id="about">
         <About />
       </section>
-      <section id="leadership">
+      <section id="leadership" data-section-rise>
         <Leadership />
       </section>
-      <section id="contribution">
+      <section id="contribution" data-section-rise>
         <Contribution />
       </section>
-      <section id="principles">
+      <section id="principles" data-section-rise>
         <EngineeringPrinciples />
       </section>
-      <section id="career">
+      <section id="career" data-section-rise>
         <CareerPreview />
       </section>
       <section id="case-study">
         <CasePreview />
       </section>
-      <section id="skills">
+      <section id="skills" data-section-rise>
         <Skills />
       </section>
-      <section id="conversation">
+      <section id="conversation" data-section-rise>
         <p className="section-eyebrow">El siguiente desafío</p>
         <h2>¿Qué cambio estás evaluando?</h2>
         <p>

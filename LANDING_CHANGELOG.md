@@ -2,6 +2,10 @@
 
 WEB-14: revelado nativo y legible de tarjetas editoriales en Inicio, Trayectoria y Proyectos; respuesta diferenciada de enlaces de caso, proyectos y experimentos con hitboxes fijos.
 
+## WEB-14 · Ritmo de lectura
+
+- Transiciones direccionales algo más largas y con impulso gradual. Los títulos e introducciones editoriales suben al entrar en la zona de lectura sin ocultar contenido, mover destinos de anclaje o repetir el efecto de los títulos de ruta.
+
 ## WEB-14 · Planos de decisión
 
 - En las rutas reales, el contenido que entra abre un plano completo sobre el anterior mediante un corte direccional y reversible; no hay cortina opaca ni espera antes de navegar. La cabecera y las áreas de selección permanecen fijas; título, subtítulo y revelados mantienen el contenido y el orden de lectura.
