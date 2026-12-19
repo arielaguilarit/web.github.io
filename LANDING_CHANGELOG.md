@@ -1,5 +1,15 @@
 # Evolución integral de la landing
 
+## WEB-14 · Observatorio de sistemas (prototipo para aprobación)
+
+- Portada en la paleta actual, con un plano isométrico y cuatro estaciones accionables. Cada control anuncia la etapa, actualiza la ruta del ticket y muestra un pulso breve solo cuando se solicita; ninguna animación de fondo queda reproduciéndose. La simulación completa sigue en Engineering Lab.
+- Profundidad al empezar a pasar la escena: en escritorio compatible, el contraplano y el circuito se desplazan hasta 12 px y −9 px en sentidos opuestos según el scroll nativo; el halo acompaña el fondo con un máximo de 16 px. Solo se mueve decoración SVG/CSS: los textos, enlaces y controles no usan parallax. En móvil y sin soporte los planos quedan quietos. Al seleccionar una etapa, su pieza se eleva 4 px y el pulso existente sigue el circuito; con movimiento reducido se mantiene la selección, el mensaje y el enlace sin desplazamiento decorativo.
+- La navegación principal y los enlaces de la portada mejoran progresivamente los cambios de vista con View Transitions: cabecera estable, entrada escalonada y dirección inversa al volver a inicio. Se mantienen los enlaces nativos convencionales sin la API y con movimiento reducido, los atajos modificados y Atrás/Adelante del navegador. Una navegación más reciente cancela la captura anterior.
+- Los saltos explícitos en la portada actualizan el fragmento, llevan el foco a su destino y respetan la altura de la cabecera fija. Solo esos saltos usan el desplazamiento suave del navegador; con movimiento reducido son inmediatos. Una nueva interacción de rueda o táctil cancela ese salto sin bloquear el gesto ni reemplazar el desplazamiento nativo. La línea de progreso y las entradas de sección usan CSS nativo cuando está disponible, sin ocultar texto.
+- A 320 px los accesos Engineering Lab y Explorar diagrama tienen una fila propia y áreas táctiles de al menos 44 px. Con movimiento reducido el plano y los estados siguen estáticos y legibles.
+- Reutiliza variables de duración/easing, CSS responsive y SVG; no cambia textos editoriales, rutas, arquitectura, dependencias, workflows, demos ni referencias visuales. CSS solo no expresa por sí mismo el recorrido isométrico; SVG ofrece geometría nítida y poco código. Motion para React agregaría runtime para efectos que ya cubren CSS y SVG; Canvas/WebGL exigirían bucle de dibujo, escalado y alternativa accesible sin valor proporcional aquí.
+- En revisión de prototipo, no candidato a release. Si se aprueba, preparar evidencia comparativa y Full CI canónico antes de integrar; no actualizar referencias automáticamente. Posponer las animaciones internas del Lab y la extensión editorial hasta validar la portada.
+
 ## WEB-14 · Portada y navegación
 
 - Portada editorial en azul noche, con foco tipográfico, acceso visible a Engineering Lab y un diagrama SVG ligero que enlaza a la simulación existente. Identidad, ilustración original y enlaces se conservan debajo de la introducción.

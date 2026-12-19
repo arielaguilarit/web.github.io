@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { ROUTES } from "./app/routes";
+import { observeRouteMotion } from "./app/useRouteMotion";
 import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
 import ContainerApp from "./components/templates";
 import CareerPage from "./pages/CareerPage";
@@ -11,18 +12,21 @@ import { NotFoundPage, SectionPage } from "./pages/SectionPage";
 const App = () => {
   const { pathname, hash } = useLocation();
   const previousPath = useRef(pathname);
+  const navigationType = useNavigationType();
 
-  useEffect(() => {
+  useEffect(observeRouteMotion, []);
+
+  useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
     if (hash) return;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (navigationType !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
     const heading = document.querySelector("h1");
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
-  }, [pathname, hash]);
+  }, [pathname, hash, navigationType]);
 
   return (
     <>
