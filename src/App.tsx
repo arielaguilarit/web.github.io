@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import { CinemaStyles } from "./app/cinemaStyles";
 import { ROUTES } from "./app/routes";
 import { observeRouteMotion } from "./app/useRouteMotion";
 import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
@@ -30,6 +31,8 @@ const App = () => {
 
   return (
     <>
+      <CinemaStyles />
+      <div className="cinema-veil" aria-hidden="true" />
       <MenuButtonFloat />
       <Routes>
         <Route path={ROUTES.home} element={<ContainerApp />} />

@@ -1,5 +1,7 @@
 import { ROUTES } from "../../../app/routes";
 import Avatar from "../Avatar";
+import EditorialChapter from "../../shared/EditorialChapter";
+import EditorialHeading from "../../shared/EditorialHeading";
 import Observatory from "./Observatory";
 import { RouteMotionLink } from "../../shared/RouteMotionLink";
 import { useSectionJump } from "../../../app/useSectionJump";
@@ -8,18 +10,22 @@ import { Hero, HeroActions, ProfileStrip } from "./styles";
 const About = () => {
   const jump = useSectionJump();
   return (
-    <Hero>
+    <Hero className="cinema-home">
       <div className="hero-shell">
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="hero-kicker">Ingeniería de software</p>
+            <EditorialChapter className="hero-kicker" label="Ingeniería de software" />
             <h1 className="hero-identity">Ariel Aguilar</h1>
-            <h2 className="hero-heading">Cómo modernizar una plataforma en uso</h2>
-            <p className="hero-lead">
+            <EditorialHeading
+              as="h2"
+              className="hero-heading"
+              title="Cómo modernizar una plataforma en uso"
+            />
+            <p className="hero-lead" data-cinema-lead>
               Trabajo con equipos que necesitan cambiar un sistema mientras sigue en producción. Mi
               primera pregunta es qué parte del cambio podemos probar y revertir por separado.
             </p>
-            <HeroActions>
+            <HeroActions className="hero-actions-cinema">
               <RouteMotionLink className="hero-primary" to={ROUTES.lab}>
                 Engineering Lab <span aria-hidden="true">→</span>
               </RouteMotionLink>
@@ -51,6 +57,7 @@ const About = () => {
             width="1672"
             height="941"
             loading="lazy"
+            data-cinema-image
           />
         </ProfileStrip>
       </div>

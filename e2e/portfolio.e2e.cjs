@@ -571,10 +571,10 @@ test("section shortcuts land below the masthead with focus, browser history, and
   expect(scrollSamples.steps.some((y) => y > 1 && y < scrollSamples.end - 12)).toBe(true);
   const progress = await page.evaluate(() =>
     CSS.supports("animation-timeline", "scroll()")
-      ? getComputedStyle(document.querySelector("main"), "::before").animationName
+      ? getComputedStyle(document.querySelector(".site-masthead"), "::before").animationName
       : null,
   );
-  if (progress !== null) expect(progress).toBe("portfolio-reading-progress");
+  if (progress !== null) expect(progress).toBe("cinema-progress");
   await page.goBack();
   await expect(page).toHaveURL(/web\.github\.io\/$/);
 });
@@ -605,10 +605,11 @@ test("a real wheel gesture interrupts an explicit smooth jump without blocking t
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(root);
   await page.getByRole("button", { name: "Abrir navegación: Menú" }).click();
-  await page.getByRole("link", { name: "Principios" }).click();
+  await page.mouse.move(40, 200);
+  await page.getByRole("link", { name: "Principios" }).focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator("#principles")).toBeFocused();
   await page.waitForFunction(() => scrollY > 20 && scrollY < 600);
-  await page.mouse.move(40, 200);
   await page.mouse.wheel(0, -700);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(250);
   await page.mouse.wheel(0, 140);
@@ -667,4 +668,337 @@ test("Observatory depth follows scroll on desktop, resets, and keeps selection u
   await expect(quality).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByRole("status")).toContainText("Calidad");
   await expect(panel.getByRole("link", { name: "Ver el flujo de agentes" })).toBeVisible();
+});
+
+test("Continuidad de señal builds real scenes from home to career, lab, and back", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.cinemaJourney = [];
+    if (!document.startViewTransition) return;
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args) => {
+      const transition = start(...args);
+      transition.ready
+        .then(() => {
+          const root = document.documentElement;
+          window.cinemaJourney.push({
+            direction: root.dataset.portfolioRouteMotion,
+            veil: getComputedStyle(root, "::view-transition-new(cinema-veil)").animationName,
+            title: getComputedStyle(root, "::view-transition-new(cinema-title)").animationName,
+          });
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root);
+  const supported = await page.evaluate(() => typeof document.startViewTransition === "function");
+  const masthead = page.getByRole("banner");
+  const careerLink = page
+    .locator(".cinema-home")
+    .getByRole("link", { name: "Conocer mi evolución profesional", exact: true });
+  await careerLink.click();
+  await expect(page).toHaveURL(/evolucion-profesional$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.locator('[data-cinema-scene="career"]')).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+
+  await masthead.getByRole("button", { name: "Abrir navegación: Menú" }).click();
+  await masthead
+    .getByRole("navigation", { name: "Navegación principal" })
+    .getByRole("link", { name: "Engineering Lab" })
+    .click();
+  await expect(page).toHaveURL(/engineering-lab$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.locator('[data-cinema-scene="lab"]')).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+
+  await masthead.getByRole("link", { name: /Ariel Aguilar/ }).click();
+  await expect(page).toHaveURL(/web\.github\.io\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+  if (supported) {
+    expect(await page.evaluate(() => window.cinemaJourney)).toEqual(
+      ["outbound", "outbound", "return"].map((direction) => ({
+        direction,
+        veil: "cinema-veil-sweep",
+        title: "cinema-type",
+      })),
+    );
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await careerLink.click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+  if (supported) expect(await page.evaluate(() => window.cinemaJourney)).toHaveLength(3);
+});
+
+test("Career and Lab retain a native masthead reading rail beyond the header", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const rail = () =>
+    page.evaluate(() => {
+      const masthead = document.querySelector(".site-masthead");
+      const props = getComputedStyle(masthead, "::before");
+      return {
+        animation: props.animationName,
+        progress: props.transform === "none" ? 0 : new DOMMatrixReadOnly(props.transform).m11,
+        top: masthead.getBoundingClientRect().top,
+      };
+    });
+  for (const route of ["evolucion-profesional", "engineering-lab"]) {
+    await page.goto(route);
+    await expect(page.locator("[data-cinema-content]")).toBeVisible();
+    if (await page.evaluate(() => CSS.supports("animation-timeline", "scroll()"))) {
+      await expect.poll(async () => (await rail()).animation).toBe("cinema-progress");
+      const initial = (await rail()).progress;
+      await page.evaluate(() => window.scrollTo({ top: 540, behavior: "instant" }));
+      await expect.poll(async () => (await rail()).progress).toBeGreaterThan(initial + 0.05);
+      expect((await rail()).top).toBe(0);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect((await rail()).animation).toBe("none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+});
+
+test("editorial titles write once on all direct routes and keep wrapped geometry", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    window.editorialSample = null;
+    document.addEventListener("animationstart", (event) => {
+      if (event.animationName !== "editorial-glyph" || window.editorialSample) return;
+      const heading = event.target.closest("[data-editorial-heading]");
+      const hidden = Array.from(heading.querySelectorAll(".editorial-glyph")).filter(
+        (glyph) => getComputedStyle(glyph).opacity === "0",
+      ).length;
+      const { height, width } = heading.getBoundingClientRect();
+      window.editorialSample = { hidden, height, width };
+    });
+  });
+  const routes = [
+    ["./", "Cómo modernizar una plataforma en uso", 2],
+    ["evolucion-profesional", career, 1],
+    ["casos/evolucion-spa", study, 1],
+    ["arquitectura", "Arquitectura", 1],
+    ["proyectos", "Proyectos", 1],
+    ["engineering-lab", "Engineering Lab", 1],
+    ["ai-engineering", "AI Engineering", 1],
+    ["articulos", "Artículos", 1],
+    ["pagina-sin-ruta", "Página no encontrada", 1],
+  ];
+  for (const [route, title, level] of routes) {
+    await page.goto(route);
+    const heading = page.getByRole("heading", { name: title, level, exact: true });
+    await expect(heading).toHaveCount(1);
+    await expect(page.locator("[data-editorial-heading]")).toHaveCount(1);
+    await expect(heading).toHaveText(title);
+    await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+    const sample = await page.evaluate(() => window.editorialSample);
+    expect(sample.hidden).toBeGreaterThan(0);
+    const { width, height } = await heading.boundingBox();
+    expect(width).toBeCloseTo(sample.width);
+    expect(height).toBeCloseTo(sample.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+  await page.goto("engineering-lab");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute(
+    "data-editorial-heading",
+    "ready",
+  );
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute(
+    "data-editorial-heading",
+    "ready",
+  );
+  expect(await page.evaluate(() => window.editorialSample.hidden)).toBeGreaterThan(0);
+});
+
+test("menu press is independent of the new route's writing and demo selection does not restart it", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.editorialMenu = [];
+    const native = document.startViewTransition?.bind(document);
+    if (!native) return;
+    document.startViewTransition = (...args) => {
+      const pick = document.querySelector("[data-cinema-picked]")?.textContent.trim();
+      const transition = native(...args);
+      transition.ready
+        .then(() => {
+          window.editorialMenu.push({
+            pick,
+            effect: getComputedStyle(
+              document.documentElement,
+              "::view-transition-old(cinema-selection)",
+            ).animationName,
+          });
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  await page.goto(root);
+  const button = page.getByRole("button", { name: "Abrir navegación: Menú" });
+  const menu = page.getByRole("navigation", { name: "Navegación principal" });
+  if (isMobile) await button.tap();
+  else {
+    await button.focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(menu).toBeVisible();
+  expect(await menu.evaluate((element) => getComputedStyle(element).animationName)).toBe(
+    "editorial-menu-open",
+  );
+  const labLink = menu.getByRole("link", { name: "Engineering Lab" });
+  if (isMobile) await labLink.tap();
+  else {
+    await labLink.focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(page).toHaveURL(/engineering-lab$/);
+  const heading = page.getByRole("heading", { name: "Engineering Lab", level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+  if (await page.evaluate(() => typeof document.startViewTransition === "function")) {
+    expect(await page.evaluate(() => window.editorialMenu)).toEqual([
+      { pick: "Engineering Lab", effect: "cinema-note" },
+    ]);
+  }
+  await expect(page.locator("[data-cinema-picked]")).toHaveCount(0);
+  await page.getByRole("link", { name: /Flujo de agentes/ }).click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
+  await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+  await page.goBack();
+  await expect(page).toHaveURL(/engineering-lab$/);
+  await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+});
+
+test("reduced motion completes editorial titles and full text stays accessible without native route effects", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    document.startViewTransition = undefined;
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("casos/evolucion-spa");
+  const heading = page.getByRole("heading", { name: study, level: 1 });
+  await expect(heading).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+  expect(
+    await heading
+      .locator(".editorial-glyph")
+      .first()
+      .evaluate((glyph) => getComputedStyle(glyph).opacity),
+  ).toBe("1");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
+  await page.getByRole("link", { name: "Volver al inicio" }).click();
+  await expect(page).toHaveURL(/web\.github\.io\/$/);
+  await expect(page.getByRole("heading", { name: "Ariel Aguilar", level: 1 })).toBeFocused();
+  await expect(page.locator("html")).not.toHaveAttribute("data-portfolio-route-motion");
+});
+
+test("short chapter labels decode through two visual strings without changing accessible text", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.editorialDecoding = [];
+    document.addEventListener("animationstart", (event) => {
+      if (event.animationName !== "editorial-chapter-mask") return;
+      const element = event.target;
+      const chapter = element.closest("[data-editorial-chapter]");
+      const rect = chapter.querySelector(".editorial-chapter-final").getBoundingClientRect();
+      window.editorialDecoding.push({
+        visual: element.textContent,
+        semantic: chapter.querySelector(".editorial-chapter-final").textContent,
+        ariaHidden: element.closest(".editorial-chapter-masks").getAttribute("aria-hidden"),
+        width: rect.width,
+      });
+    });
+  });
+  await page.goto("evolucion-profesional");
+  const chapter = page.locator("[data-editorial-chapter]");
+  await expect(chapter).toHaveAttribute("data-editorial-chapter", "ready");
+  await expect(chapter).toHaveText("Trayectoria");
+  await expect(chapter.locator(".editorial-chapter-masks")).toHaveCount(0);
+  const frames = await page.evaluate(() => window.editorialDecoding);
+  expect(frames).toHaveLength(2);
+  expect(frames[0].visual).not.toBe(frames[1].visual);
+  expect(frames.every((frame) => frame.visual !== frame.semantic)).toBe(true);
+  expect(
+    frames.every((frame) => frame.semantic === "Trayectoria" && frame.ariaHidden === "true"),
+  ).toBe(true);
+  expect(frames[0].width).toBe(frames[1].width);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("engineering-lab");
+  await expect(chapter).toHaveAttribute("data-editorial-chapter", "ready");
+  await expect(chapter).toHaveText("Portafolio");
+  await expect(chapter.locator(".editorial-chapter-masks")).toHaveCount(0);
+  expect(await page.evaluate(() => window.editorialDecoding)).toEqual([]);
+  await page.getByRole("link", { name: /Flujo de agentes/ }).click();
+  await expect(chapter).toHaveText("Portafolio");
+  expect(await page.evaluate(() => window.editorialDecoding)).toEqual([]);
+});
+
+test("a trusted wheel still interrupts mid-jump after an unrelated scrollend", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.midJumpWheels = [];
+    window.addEventListener(
+      "wheel",
+      (event) => {
+        window.midJumpWheels.push({
+          y: scrollY,
+          trusted: event.isTrusted,
+          delta: event.deltaY,
+          targetAhead: document.getElementById("principles").getBoundingClientRect().top,
+        });
+      },
+      { capture: true, passive: true },
+    );
+  });
+  await page.goto(root);
+  await page.getByRole("button", { name: "Abrir navegación: Menú" }).click();
+  await page.mouse.move(40, 200);
+  await page.getByRole("link", { name: "Principios" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#principles")).toBeFocused();
+  await page.waitForFunction(() => {
+    if (scrollY < 420 || scrollY > 740) return false;
+    window.intermediateScrollEnd = scrollY;
+    document.dispatchEvent(new Event("scrollend"));
+    return true;
+  });
+  await page.mouse.wheel(0, -1200);
+  await expect.poll(() => page.evaluate(() => window.midJumpWheels.length)).toBe(1);
+  const first = await page.evaluate(() => window.midJumpWheels[0]);
+  expect(first.trusted).toBe(true);
+  expect(first.y).toBeGreaterThan(400);
+  // The browser may deliver the wheel one or two frames after the witness.
+  // Require that it still arrived well before the requested landing.
+  expect(first.targetAhead).toBeGreaterThan(900);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThanOrEqual(first.y + 48);
+  // Observe past the native jump's remaining trajectory: an early pass alone
+  // would not detect the browser resuming the same journey after the wheel.
+  await page.waitForTimeout(700);
+  const stoppedY = await page.evaluate(() => scrollY);
+  expect(stoppedY).toBeLessThanOrEqual(first.y + 48);
+  expect((await page.locator("#principles").boundingBox()).y).toBeGreaterThan(800);
+  await page.mouse.wheel(0, 140);
+  await expect.poll(() => page.evaluate(() => window.midJumpWheels.length)).toBe(2);
+  expect(await page.evaluate(() => window.midJumpWheels[1].trusted)).toBe(true);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(stoppedY + 20);
+  expect((await page.locator("#principles").boundingBox()).y).toBeGreaterThan(800);
+  await expect(page.locator("#principles")).toBeFocused();
 });

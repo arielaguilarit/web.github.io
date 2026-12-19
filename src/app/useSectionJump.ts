@@ -26,10 +26,26 @@ function scrollToSection(section: HTMLElement) {
     window.removeEventListener("wheel", interruptGesture, true);
     window.removeEventListener("touchstart", interruptGesture, true);
     window.removeEventListener("popstate", cleanup);
-    document.removeEventListener("scrollend", cleanup);
+    document.removeEventListener("scrollend", finishAtLanding);
     window.clearTimeout(timeout);
     unsubscribe();
     if (cancelSmoothJump === interrupt) cancelSmoothJump = undefined;
+  }
+
+  function finishAtLanding() {
+    const scroller = document.scrollingElement;
+    if (!scroller) return;
+
+    // A document scrollend may belong to a preceding scroll, not this jump.
+    // Only release the interruption handlers at the actual native alignment,
+    // including targets whose requested position is clamped at either end.
+    const position = scroller.scrollTop;
+    const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    const padding = Number.parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+    const destination = position + section.getBoundingClientRect().top - margin - padding;
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    const landing = Math.max(0, Math.min(max, destination));
+    if (Math.abs(position - landing) <= 2) cleanup();
   }
 
   function interrupt() {
@@ -45,7 +61,7 @@ function scrollToSection(section: HTMLElement) {
   window.addEventListener("wheel", interruptGesture, capture);
   window.addEventListener("touchstart", interruptGesture, capture);
   window.addEventListener("popstate", cleanup);
-  document.addEventListener("scrollend", cleanup);
+  document.addEventListener("scrollend", finishAtLanding);
   section.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 

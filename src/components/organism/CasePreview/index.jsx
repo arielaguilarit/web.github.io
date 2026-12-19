@@ -17,7 +17,7 @@ const CasePreview = () => (
         Al cambiar de módulo, los usuarios volvían a esperar por datos que la plataforma ya había
         solicitado. ¿Qué podía permanecer cargado entre pantallas?
       </p>
-      <Link className="section-cta" to="/casos/evolucion-spa">
+      <Link className="section-cta editorial-card-link" to="/casos/evolucion-spa">
         Ver caso de evolución de plataforma <span aria-hidden="true">→</span>
       </Link>
     </div>

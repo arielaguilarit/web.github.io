@@ -18,7 +18,7 @@ const CareerPreview = () => (
         </li>
       ))}
     </PreviewGrid>
-    <Link className="section-cta" to="/evolucion-profesional">
+    <Link className="section-cta editorial-card-link" to="/evolucion-profesional">
       Conocer mi evolución profesional <span aria-hidden="true">→</span>
     </Link>
   </>

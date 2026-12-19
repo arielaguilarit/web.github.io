@@ -9,7 +9,12 @@ import Skills from "../organism/Skills";
 
 const ContainerApp = () => (
   <Container>
-    <Main id="main-content" tabIndex={-1} aria-label="Contenido principal">
+    <Main
+      id="main-content"
+      tabIndex={-1}
+      aria-label="Contenido principal"
+      data-cinema-scroll="home"
+    >
       <section id="about">
         <About />
       </section>
