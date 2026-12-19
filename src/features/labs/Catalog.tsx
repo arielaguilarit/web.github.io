@@ -1,3 +1,4 @@
+import { AgentsLab } from "./AgentsLab";
 import { BreakerLab } from "./BreakerLab";
 import { NavigationLab } from "./NavigationLab";
 import { Link, useSearchParams } from "react-router-dom";
@@ -13,6 +14,7 @@ const experiments = [
     title: "Circuit Breaker",
     View: BreakerLab,
   },
+  { id: "agentes", area: "AI Engineering", title: "Flujo de agentes", View: AgentsLab },
 ] as const;
 
 const Menu = styled.nav`

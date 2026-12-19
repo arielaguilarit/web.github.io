@@ -105,3 +105,7 @@ Compara el mismo recorrido entre módulos en hosts independientes y en una SPA c
 ## WEB-08D · Circuit Breaker
 
 Provoca una caída y compara solicitudes con y sin protección. Dos fallos consecutivos abren el circuito. Avanza cinco segundos simulados y envía una solicitud de prueba para cerrarlo o abrirlo de nuevo.
+
+## WEB-08E · Flujo de agentes
+
+Recorre un ticket ficticio con roles simulados de análisis, desarrollo y calidad. Introduce un fallo, corrígelo y decide sobre la entrega. No se invocan modelos ni se ejecutan cambios, pruebas o despliegues reales.
