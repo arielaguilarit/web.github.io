@@ -1,5 +1,5 @@
 import { Catalog } from "../features/labs/Catalog";
-import { Link } from "react-router-dom";
+import { RouteMotionLink } from "../components/shared/RouteMotionLink";
 import { ROUTES } from "../app/routes";
 import PageHeader from "../components/shared/PageHeader";
 import { DetailContent, DetailPage } from "../components/shared/styles";
@@ -23,13 +23,15 @@ export const SectionPage = ({ section }: { section: SectionKey }) => {
               capa común.
             </p>
             <p>
-              <Link to={ROUTES.spaCase}>Ver caso de evolución de plataforma</Link>
+              <RouteMotionLink to={ROUTES.spaCase}>
+                Ver caso de evolución de plataforma
+              </RouteMotionLink>
             </p>
           </section>
         ) : (
           <section>
             <h2>{section === "ai" ? "Cómo reviso los cambios" : "En preparación"}</h2>
-            <p>
+            <p data-component-rise={section === "ai" ? "highlight" : undefined}>
               {section === "ai"
                 ? "Antes de integrar una propuesta, reviso el diff y los resultados de las pruebas unitarias y de navegación."
                 : "Mientras tanto, en Arquitectura puedes leer el caso de navegación entre módulos."}
