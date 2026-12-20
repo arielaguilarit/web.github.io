@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-14 · Contornos de tarjetas
+
+- El acento de entrada sigue la curva real de cada tarjeta; en Lab se alinea con el marco del catálogo y no con un experimento que no esté seleccionado. Un toque en las tarjetas informativas enciende brevemente su contorno sin convertirlas en controles.
+
 ## WEB-14 · Ritmo paralelo y tarjetas
 
 - El tipeo y el ascenso del texto usan relojes independientes. Las tarjetas se iluminan una vez al entrar en pantalla, sin recortes ni cambios de geometría. Los controles reales de tarjeta responden al toque y las explicaciones de Lab se abren y cierran suavemente.
