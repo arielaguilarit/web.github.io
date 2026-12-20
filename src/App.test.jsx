@@ -31,7 +31,7 @@ describe("rutas editoriales", () => {
     }
   });
 
-  it("muestra el caso de evolución SPA sin afirmar implementación", () => {
+  it("distingue el trabajo implementado y los límites de la medición del caso SPA", () => {
     renderRoute("/casos/evolucion-spa");
 
     expect(
@@ -40,7 +40,17 @@ describe("rutas editoriales", () => {
         level: 1,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/No tengo confirmación de su implementación/)).toBeInTheDocument();
+    expect(screen.getByText(/el equipo la implementó/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Speed Index de Lighthouse bajó de unos 12 s a 4 s/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/el primer contenido aparecía en menos de 3 s/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/El informe original de Lighthouse no acompaña este caso/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Prueba qué se recarga al cambiar de módulo" }),
+    ).toHaveAttribute("href", "/engineering-lab?demo=microfrontends");
   });
 
   it("explica cómo se utiliza la IA en el portafolio", () => {

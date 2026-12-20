@@ -709,7 +709,7 @@ test("project catalog filters with keyboard and links to the architecture case",
   await expect(page.getByRole("article")).toHaveCount(1);
   await filter.selectOption("Arquitectura");
   await expect(page.getByRole("status")).toHaveText("1 de 6 proyectos");
-  await expect(page.getByText("Propuesta arquitectónica", { exact: true })).toBeVisible();
+  await expect(page.getByText("Evolución implementada", { exact: true })).toBeVisible();
   await filter.selectOption("all");
   await expect(page.getByRole("article")).toHaveCount(6);
   await filter.selectOption("Arquitectura");
@@ -746,6 +746,50 @@ test("lab catalog keeps the selected experiment on reload", async ({ page }) => 
   await expect(page).toHaveURL(/demo=eventos/);
   await page.reload();
   await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
+});
+
+test("the SPA case links to the microfrontends simulation without losing query or focus", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const direct = await page.goto("casos/evolucion-spa");
+  expect(direct.status()).toBe(200);
+  const link = page.getByRole("link", { name: "Prueba qué se recarga al cambiar de módulo" });
+  await expect(link).toHaveAttribute("href", root + "engineering-lab?demo=microfrontends");
+  await expect(
+    page.getByText("Simulación, no datos de producción.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText(/el equipo la implementó/)).toBeVisible();
+  await expect(page.getByText(/Speed Index de Lighthouse bajó de unos 12 s a 4 s/)).toBeVisible();
+  await expect(page.getByText(/el primer contenido aparecía en menos de 3 s/)).toBeVisible();
+  if (isMobile) {
+    await link.tap();
+  } else {
+    // In document order the figure's link follows the header's return link.
+    await page.getByRole("link", { name: /Volver al inicio/ }).focus();
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  await expect(page).toHaveURL(/engineering-lab\?demo=microfrontends$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Engineering Lab" })).toBeFocused();
+  await expect(page.getByRole("link", { name: /Microfrontends/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("heading", { name: "El coste de navegar" })).toBeVisible();
+  const pedidos = page.getByRole("button", { name: "Pedidos" });
+  if (isMobile) await pedidos.tap();
+  else await pedidos.press("Enter");
+  await expect(page.getByRole("status")).toContainText(
+    "Visita 2 · Pedidos. Diferencia de solicitudes HTTP: 2",
+  );
+  await page.reload();
+  await expect(page).toHaveURL(/engineering-lab\?demo=microfrontends$/);
+  await expect(page.getByRole("status")).toContainText("Visita 1 · Inicio");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: study })).toBeVisible();
 });
 
 test("microfrontends compare the same visits and reset", async ({ page }) => {
