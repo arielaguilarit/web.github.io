@@ -6,19 +6,38 @@ type RouteMotionLinkProps = {
   to: string;
   className?: string;
   magnetic?: boolean;
+  card?: boolean;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
   children: ReactNode;
 };
 
-export function RouteMotionLink({ to, className, children, magnetic }: RouteMotionLinkProps) {
+export function RouteMotionLink({
+  to,
+  className,
+  children,
+  magnetic,
+  card,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
+}: RouteMotionLinkProps) {
   const animateRoute = useRouteMotion();
   return (
     <Link
       to={to}
       className={className}
-      data-decision-pointer={magnetic ? "magnet" : undefined}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      data-decision-pointer={card ? "card" : magnetic ? "magnet" : undefined}
       onClick={(event) => animateRoute(event, to)}
     >
-      {magnetic ? <span className="decision-hit-art">{children}</span> : children}
+      {card ? (
+        <div className="decision-hit-art">{children}</div>
+      ) : magnetic ? (
+        <span className="decision-hit-art">{children}</span>
+      ) : (
+        children
+      )}
     </Link>
   );
 }

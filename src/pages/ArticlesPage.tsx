@@ -35,6 +35,30 @@ const ArticleFigure = styled.figure`
   figcaption { margin-top: 12px; color: #475569; font-size: 0.95rem; }
 `;
 
+const ArticleIndex = styled(CaseSections)`
+  & > section { padding: 0; border: 0; background: none; }
+`;
+
+const ArticleCard = styled(RouteMotionLink)`
+  && {
+    display: block;
+    height: 100%;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: inherit;
+    background: white;
+    font-weight: inherit;
+    text-decoration: none;
+  }
+
+  h2 {
+    font-weight: 750;
+    color: #0f766e;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+`;
+
 export const ArticlesPage = () => (
   <DetailPage>
     <PageHeader
@@ -43,17 +67,21 @@ export const ArticlesPage = () => (
       description={sections.articles.description}
     />
     <DetailContent>
-      <CaseSections>
-        {articleRoutes.map(({ path, article }) => (
-          <section key={path}>
-            <p>{article.category}</p>
-            <h2>
-              <RouteMotionLink to={path}>{article.title}</RouteMotionLink>
-            </h2>
-            <p>{article.summary}</p>
-          </section>
-        ))}
-      </CaseSections>
+      <ArticleIndex>
+        {articleRoutes.map(({ path, article }) => {
+          const titleId = `article-card-title-${article.slug}`;
+          const summaryId = `article-card-summary-${article.slug}`;
+          return (
+            <section key={path} data-card-reveal="action">
+              <ArticleCard to={path} card aria-labelledby={titleId} aria-describedby={summaryId}>
+                <p>{article.category}</p>
+                <h2 id={titleId}>{article.title}</h2>
+                <p id={summaryId}>{article.summary}</p>
+              </ArticleCard>
+            </section>
+          );
+        })}
+      </ArticleIndex>
     </DetailContent>
   </DetailPage>
 );
