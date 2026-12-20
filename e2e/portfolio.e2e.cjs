@@ -2040,7 +2040,7 @@ test("case images and selected reading blocks rise in the viewport without shift
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("casos/evolucion-spa");
   const media = page.locator(".decision-media-frame > img");
-  const highlight = page.locator('[data-component-rise="highlight"]').first();
+  const highlight = page.locator("[data-case-copy]").first();
   const sample = (target, at) =>
     target.evaluate(async (element, edge) => {
       scrollBy(0, element.getBoundingClientRect().top - innerHeight * edge);
@@ -2055,7 +2055,7 @@ test("case images and selected reading blocks rise in the viewport without shift
     }, at);
   for (const [target, mode] of [
     [media, "decision-image-enter"],
-    [highlight, "decision-highlight-enter"],
+    [highlight, "case-reading-copy-enter"],
   ]) {
     const entering = await sample(target, mode === "decision-image-enter" ? 0.94 : 0.7);
     expect(entering.mode).toBe(mode);
@@ -2075,6 +2075,226 @@ test("case images and selected reading blocks rise in the viewport without shift
     expect(reduced).toMatchObject({ mode: "none", dy: 0, clipping: "none" });
     await expect(target).toBeVisible();
   }
+});
+
+test("all seven SPA reading cards reveal on real scroll and touch stays decorative", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.caseCardAnimations = [];
+    document.addEventListener("animationstart", (event) => {
+      const card = event.target.closest?.('[data-card-reveal="info"]');
+      if (!card) return;
+      const animation = event.target
+        .getAnimations()
+        .find((item) => item.animationName === event.animationName);
+      const start = animation?.effect?.getKeyframes()[0];
+      const moving = getComputedStyle(event.target);
+      window.caseCardAnimations.push({
+        card: card.querySelector("h2").textContent,
+        name: event.animationName,
+        pseudo: event.pseudoElement,
+        startOpacity: start?.opacity,
+        opaqueAt: animation?.effect?.getKeyframes().find((frame) => Number(frame.opacity) === 1)
+          ?.computedOffset,
+        startTransform: start?.transform,
+        duration: animation?.effect?.getTiming().duration,
+        layoutTop:
+          event.target.getBoundingClientRect().top - new DOMMatrixReadOnly(moving.transform).m42,
+        boundary: innerHeight,
+      });
+    });
+  });
+  expect((await page.goto("casos/evolucion-spa")).status()).toBe(200);
+  const cards = page.locator('main section[data-card-reveal="info"]');
+  await expect(cards).toHaveCount(7);
+  const prose = cards.locator("[data-case-copy]");
+  await expect(prose).toHaveCount(9);
+  await expect(cards.locator("a,button,[tabindex],[role=button]")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Prueba qué se recarga al cambiar de módulo" }),
+  ).toHaveCount(1);
+  const geometry = () =>
+    cards.evaluateAll((items) =>
+      items.map((item) => {
+        const { x, y, width, height } = item.getBoundingClientRect();
+        const style = getComputedStyle(item);
+        return {
+          x: x + scrollX,
+          y: y + scrollY,
+          width,
+          height,
+          clip: style.clipPath,
+          transform: style.transform,
+          opacity: style.opacity,
+        };
+      }),
+    );
+  const before = await geometry();
+  expect(
+    before.every(
+      ({ clip, transform, opacity }) => clip === "none" && transform === "none" && opacity === "1",
+    ),
+  ).toBe(true);
+  await expect(cards.first()).toHaveAttribute("data-reveal-state", "pending");
+
+  const animationsBeforeEntry = () => page.evaluate(() => window.caseCardAnimations);
+  const viewport = page.viewportSize();
+  const cdp = isMobile ? await page.context().newCDPSession(page) : null;
+  async function scrollByWheelOrTouch(delta) {
+    if (!cdp) {
+      await page.mouse.move(viewport.width / 2, viewport.height / 2);
+      await page.mouse.wheel(0, delta);
+      return;
+    }
+    const x = Math.round(viewport.width / 2);
+    const y = Math.round(viewport.height / 2 + delta / 2);
+    const sendTouch = (type, position) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: position === undefined ? [] : [{ x, y: position }],
+      });
+    await sendTouch("touchStart", y);
+    for (let step = 1; step <= 5; step++) {
+      await sendTouch("touchMove", Math.round(y - (delta * step) / 5));
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
+    await sendTouch("touchEnd");
+  }
+
+  const progress = () =>
+    page.evaluate(() => ({ y: scrollY, max: document.documentElement.scrollHeight - innerHeight }));
+  const firstCopy = prose.first();
+  await firstCopy.evaluate((paragraph) => {
+    window.scrollBy(0, paragraph.getBoundingClientRect().top - innerHeight - 8);
+  });
+  await expect(firstCopy).toHaveAttribute("data-case-copy-state", "pending");
+  await expect(firstCopy).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ media: "print" });
+  await expect(firstCopy).toHaveCSS("opacity", "1");
+  await expect(firstCopy).toHaveCSS("animation-name", "none");
+  await expect(cards.first()).toHaveCSS("opacity", "1");
+  await expect(cards.first()).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ media: "screen" });
+  await expect(firstCopy).toHaveCSS("opacity", "0");
+  expect(
+    (await animationsBeforeEntry()).filter(({ name }) => name === "case-reading-copy-enter"),
+  ).toHaveLength(0);
+  await scrollByWheelOrTouch(75);
+  await expect(firstCopy).toHaveAttribute("data-case-copy-state", "entered");
+  for (
+    let attempt = 0;
+    attempt < 20 && (await prose.last().getAttribute("data-case-copy-state")) !== "entered";
+    attempt++
+  ) {
+    const start = await progress();
+    if (start.y >= start.max - 2) break;
+    await scrollByWheelOrTouch(300);
+    await expect.poll(async () => (await progress()).y).toBeGreaterThan(start.y);
+  }
+  await expect(cards.and(page.locator('[data-reveal-state="entered"]'))).toHaveCount(7);
+  const animations = () => page.evaluate(() => window.caseCardAnimations);
+  await expect
+    .poll(async () => (await animations()).filter(({ name }) => name === "decision-card-edge"))
+    .toHaveLength(7);
+  await expect
+    .poll(async () => (await animations()).filter(({ name }) => name === "case-reading-copy-enter"))
+    .toHaveLength(9);
+  const edge = await cards.last().evaluate((card) => {
+    const box = getComputedStyle(card);
+    const accent = getComputedStyle(card, "::before");
+    return {
+      radius: box.borderTopLeftRadius,
+      accentRadius: accent.borderTopLeftRadius,
+      pointer: accent.pointerEvents,
+      animation: accent.animationName,
+    };
+  });
+  expect(edge).toEqual({
+    radius: "16px",
+    accentRadius: "16px",
+    pointer: "none",
+    animation: "decision-card-edge",
+  });
+  expect(await geometry()).toEqual(before);
+  const bodyStarts = (await animations()).filter(({ name }) => name === "case-reading-copy-enter");
+  for (const event of bodyStarts) {
+    expect(Number(event.startOpacity)).toBe(0);
+    expect(event.opaqueAt).toBeCloseTo(0.48);
+    expect(event.startTransform).toBe("translateY(28px)");
+    expect(event.duration).toBe(590);
+    expect(event.layoutTop).toBeLessThanOrEqual(event.boundary + 2);
+  }
+  const colors = await cards.evaluateAll((items) =>
+    items.map((card) => ({
+      ink: getComputedStyle(card.querySelector("h2 + p")).color,
+      background: getComputedStyle(card).backgroundColor,
+    })),
+  );
+  const rgb = (color) => color.match(/[0-9]+/g).map(Number);
+  const luminance = (channels) =>
+    channels.reduce((sum, channel, i) => {
+      const c = channel / 255;
+      return (
+        sum +
+        [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+      );
+    }, 0);
+  for (const { ink, background } of colors) {
+    const bg = rgb(background);
+    // Contrast applies after text has reached full opacity, not during a reveal.
+    const fg = rgb(ink);
+    expect((luminance(bg) + 0.05) / (luminance(fg) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  }
+  if (isMobile) {
+    await cards.last().tap();
+    await expect(cards.last()).toHaveAttribute("data-decision-pressed", "");
+    expect(
+      await cards.last().evaluate((card) => getComputedStyle(card, "::after").animationName),
+    ).toBe("decision-info-light");
+    expect(await geometry()).toEqual(before);
+    await expect(page).toHaveURL(/casos\/evolucion-spa$/);
+    await expect(cards.last()).not.toHaveAttribute("data-decision-pressed");
+    expect((await animations()).filter(({ name }) => name === "decision-card-edge")).toHaveLength(
+      7,
+    );
+  }
+  await scrollByWheelOrTouch(-350);
+  await scrollByWheelOrTouch(350);
+  await expect(cards.last()).toBeInViewport();
+  expect((await animations()).filter(({ name }) => name === "decision-card-edge")).toHaveLength(7);
+  expect(
+    (await animations()).filter(({ name }) => name === "case-reading-copy-enter"),
+  ).toHaveLength(9);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(cards.and(page.locator("[data-reveal-state]"))).toHaveCount(0);
+  await expect(cards.last()).toHaveCSS("animation-name", "none");
+  await expect(page.locator("[data-case-copy-state]")).toHaveCount(0);
+  await expect(prose.last()).toHaveCSS("opacity", "1");
+  if (isMobile) {
+    await cards.last().tap();
+    await expect(cards.last()).not.toHaveAttribute("data-decision-pressed");
+  }
+  expect(await geometry()).toEqual(before);
+});
+
+test("SPA reading cards keep their full copy without IntersectionObserver", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.IntersectionObserver = undefined;
+  });
+  await page.goto("casos/evolucion-spa");
+  const cards = page.locator('main section[data-card-reveal="info"]');
+  await expect(cards).toHaveCount(7);
+  await expect(cards.and(page.locator("[data-reveal-state]"))).toHaveCount(0);
+  await expect(page.locator("[data-case-copy-state]")).toHaveCount(0);
+  await cards.last().scrollIntoViewIfNeeded();
+  await expect(cards.last()).toHaveCSS("opacity", "1");
+  await expect(cards.last().locator("h2 + p")).toHaveCSS("transform", "none");
+  await expect(cards.last().locator("h2 + p")).toBeVisible();
 });
 
 test("return to Home exposes the first glyphs while the whole lead rises", async ({ page }) => {

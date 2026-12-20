@@ -4,6 +4,8 @@
 
 - Aclara qué se repetía al pasar de host y qué conservó el shell que implementó el equipo. El autor confirmó la implementación y la mejora percibida por los clientes. Se distinguen el Speed Index aproximado (12 s a 4 s) y la aparición del primer contenido tras el cambio (menos de 3 s). El informe original no acompaña el caso. El caso enlaza a la simulación existente del Lab, no a datos de producción.
 
+- Las siete tarjetas de lectura del caso reutilizan el contorno y el destello decorativo al toque. Cada párrafo aparece por separado al entrar con scroll. Siguen siendo informativas; el texto y los enlaces no cambian.
+
 ## WEB-09 · Primer artículo técnico
 
 - Artículos pasa de página de espera a índice y lectura de una nota técnica, con contenido local y la plantilla editorial existente y un esquema antes/después del estado HTTP. Los bloques de lectura se revelan una sola vez al entrar con scroll y quedan estáticos con movimiento reducido o al imprimir. El índice y la nota tienen metadatos propios; la ruta de lectura participa del contrato estático de WEB-12 y los artículos inexistentes conservan HTTP 404.
