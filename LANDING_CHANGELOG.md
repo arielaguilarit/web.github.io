@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-09 · Primer artículo técnico
+
+- Artículos pasa de página de espera a índice y lectura de una nota técnica, con contenido local y la plantilla editorial existente y un esquema antes/después del estado HTTP. Los bloques de lectura se revelan una sola vez al entrar con scroll y quedan estáticos con movimiento reducido o al imprimir. El índice y la nota tienen metadatos propios; la ruta de lectura participa del contrato estático de WEB-12 y los artículos inexistentes conservan HTTP 404.
+
 ## WEB-12 · Acceso directo por URL
 
 - El build publica un índice estático por ruta declarada, con el mismo código y versión. Los accesos directos válidos resuelven a 200; la página de error conserva HTTP 404 y no redirige a Inicio.

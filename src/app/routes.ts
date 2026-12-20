@@ -1,3 +1,5 @@
+import { articlePath, articles } from "../content/articles";
+
 // Stable public paths; BrowserRouter owns the Pages base prefix.
 export const ROUTES = {
   home: "/",
@@ -10,7 +12,12 @@ export const ROUTES = {
   articles: "/articulos",
 } as const;
 
-export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
+export const articleRoutes = articles.map((article) => ({
+  path: articlePath(article.slug),
+  article,
+}));
+export type AppRoute =
+  (typeof ROUTES)[keyof typeof ROUTES] | (typeof articleRoutes)[number]["path"];
 
 export const NAVIGATION = [
   { to: ROUTES.home, label: "Inicio" },

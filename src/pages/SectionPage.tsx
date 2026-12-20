@@ -7,7 +7,7 @@ import { DetailContent, DetailPage } from "../components/shared/styles";
 import { sections } from "../content/sections";
 import type { SectionKey } from "../content/sections";
 
-export const SectionPage = ({ section }: { section: SectionKey }) => {
+export const SectionPage = ({ section }: { section: Exclude<SectionKey, "articles"> }) => {
   const { title, description } = sections[section];
 
   return (
@@ -31,11 +31,10 @@ export const SectionPage = ({ section }: { section: SectionKey }) => {
           </section>
         ) : (
           <section>
-            <h2>{section === "ai" ? "Cómo reviso los cambios" : "En preparación"}</h2>
-            <p data-component-rise={section === "ai" ? "highlight" : undefined}>
-              {section === "ai"
-                ? "Antes de integrar una propuesta, reviso el diff y los resultados de las pruebas unitarias y de navegación."
-                : "Mientras tanto, en Arquitectura puedes leer el caso de navegación entre módulos."}
+            <h2>Cómo reviso los cambios</h2>
+            <p data-component-rise="highlight">
+              Antes de integrar una propuesta, reviso el diff y los resultados de las pruebas
+              unitarias y de navegación.
             </p>
           </section>
         )}

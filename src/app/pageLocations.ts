@@ -1,7 +1,11 @@
-import { ROUTES } from "./routes";
+import { sections } from "../content/sections";
+import { articleRoutes, ROUTES } from "./routes";
 import type { AppRoute } from "./routes";
 
-export const publicRoutes: readonly AppRoute[] = Object.values(ROUTES);
+export const publicRoutes: readonly AppRoute[] = [
+  ...Object.values(ROUTES),
+  ...articleRoutes.map(({ path }) => path),
+];
 const siteOrigin = "https://arielaguilarit.github.io";
 
 export const notFoundPage = {
@@ -14,6 +18,12 @@ const homePage = {
   description:
     "Ariel Aguilar, Technical Lead. Proyectos de integración, arquitectura frontend y experimentos de ingeniería de software con IA.",
 } as const;
+
+export function getArticlePageMetadata(route: AppRoute) {
+  if (route === ROUTES.articles) return sections.articles;
+  const entry = articleRoutes.find(({ path }) => path === route);
+  return entry ? { title: entry.article.title, description: entry.article.summary } : undefined;
+}
 
 export function findPublicRoute(pathname: string) {
   return publicRoutes.find((route) => route === pathname);

@@ -12,9 +12,17 @@ type PageHeaderProps = Readonly<{
   eyebrow: string;
   title: string;
   description: string;
+  metaDescription?: string;
+  back?: Readonly<{ to: string; label: string }>;
 }>;
 
-const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
+const PageHeader = ({
+  eyebrow,
+  title,
+  description,
+  metaDescription = description,
+  back,
+}: PageHeaderProps) => {
   const { pathname } = useLocation();
   const editorialPath = hasEditorialTitle(pathname) ? pathname : undefined;
   const scene = pathname === ROUTES.lab ? "lab" : pathname === ROUTES.career ? "career" : "detail";
@@ -23,13 +31,13 @@ const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
     document.title = `${title} | Ariel Aguilar`;
     const descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     const previousDescription = descriptionTag?.content;
-    if (descriptionTag) descriptionTag.content = description;
+    if (descriptionTag) descriptionTag.content = metaDescription;
 
     return () => {
       document.title = previousTitle;
       if (descriptionTag && previousDescription) descriptionTag.content = previousDescription;
     };
-  }, [description, title]);
+  }, [metaDescription, title]);
 
   return (
     <DetailHeader data-route-intro data-cinema-scene={scene}>
@@ -43,8 +51,8 @@ const PageHeader = ({ eyebrow, title, description }: PageHeaderProps) => {
           />
         )}
       </div>
-      <RouteMotionLink magnetic to={ROUTES.home} className="back">
-        ← Volver al inicio
+      <RouteMotionLink magnetic to={back?.to ?? ROUTES.home} className="back">
+        ← {back?.label ?? "Volver al inicio"}
       </RouteMotionLink>
       <EditorialChapter key={`chapter-${pathname}`} className="eyebrow" label={eyebrow} />
       <EditorialHeading

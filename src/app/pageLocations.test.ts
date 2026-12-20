@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ROUTES } from "./routes";
-import { normalizeDirectoryPath, publicPageUrl } from "./pageLocations";
+import { normalizeDirectoryPath, publicPageUrl, publicRoutes } from "./pageLocations";
 
 const base = "/web.github.io/";
 
@@ -15,7 +15,7 @@ describe("public directory locations", () => {
   });
 
   it("normalizes only known directory and index aliases without changing router paths", () => {
-    for (const route of Object.values(ROUTES)) {
+    for (const route of publicRoutes) {
       const path = base + route.slice(1);
       const directory = route === ROUTES.home ? path : path + "/";
       expect(normalizeDirectoryPath(path, base)).toBe(path);
@@ -27,6 +27,7 @@ describe("public directory locations", () => {
       base + "inexistente/",
       base + "Proyectos/",
       base + "otro/index.html",
+      base + "articulos/no-publicado/index.html",
     ]) {
       expect(normalizeDirectoryPath(path, base)).toBe(path);
     }
