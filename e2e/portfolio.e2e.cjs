@@ -1791,3 +1791,104 @@ test("Lab explanations expand and collapse without replacing their native contro
   await expect(explanation).toBeHidden();
   expect(await page.evaluate(() => window.labDisclosureHeights)).toEqual([]);
 });
+
+test("Lab rail belongs to the catalog frame, not the inactive first experiment", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("engineering-lab?demo=microfrontends");
+  const shelf = page.getByRole("navigation", { name: "Experimentos" });
+  const first = shelf.getByRole("link", { name: /Entrega de eventos/ });
+  const current = shelf.getByRole("link", { name: /Microfrontends/ });
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(first).not.toHaveAttribute("aria-current");
+  const rail = await shelf.evaluate((nav) => {
+    const host = nav.getBoundingClientRect();
+    const first = nav.querySelector("a").getBoundingClientRect();
+    const paint = getComputedStyle(nav, "::before");
+    const railBottom = host.top + nav.clientTop + parseFloat(paint.top) + parseFloat(paint.height);
+    return {
+      stray: getComputedStyle(nav.parentElement, "::after").content,
+      frame: paint.content,
+      pointerEvents: paint.pointerEvents,
+      railBottom,
+      firstTop: first.top,
+    };
+  });
+  expect(rail).toMatchObject({ stray: "none", frame: '""', pointerEvents: "none" });
+  expect(rail.railBottom).toBeLessThan(rail.firstTop);
+  if (isMobile) await first.tap();
+  else {
+    await first.focus();
+    await page.keyboard.press("Enter");
+    await expect(first).toBeFocused();
+  }
+  await expect(first).toHaveAttribute("aria-current", "page");
+  await expect(current).not.toHaveAttribute("aria-current");
+});
+
+test("Home info card paints a rounded edge and touch remains decorative", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  const card = page.locator('[data-card-reveal="info"]').filter({
+    has: page.getByRole("heading", { name: "Respaldar decisiones con evidencia" }),
+  });
+  const shape = () =>
+    card.evaluate((el) => {
+      const { width, height } = el.getBoundingClientRect();
+      const box = getComputedStyle(el);
+      const edge = getComputedStyle(el, "::after");
+      return {
+        width,
+        height,
+        radius: box.borderTopLeftRadius,
+        clip: box.clipPath,
+        edgeRadius: edge.borderTopLeftRadius,
+        edgePointer: edge.pointerEvents,
+        edgeWidth: parseFloat(edge.width),
+        edgeClip: edge.clipPath,
+        edgeMask: edge.maskImage,
+        edgeAnimation: edge.animationName,
+      };
+    });
+  const before = await shape();
+  await card.evaluate((el) => {
+    window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight * 0.71);
+  });
+  await expect(card).toHaveAttribute("data-reveal-state", "entered");
+  const edge = await shape();
+  expect(edge).toMatchObject({
+    width: before.width,
+    height: before.height,
+    clip: "none",
+    edgeRadius: before.radius,
+    edgePointer: "none",
+    edgeAnimation: "decision-card-edge",
+  });
+  expect(parseFloat(edge.radius)).toBeGreaterThan(0);
+  expect(edge.edgeWidth).toBeGreaterThan(100);
+  expect(edge.edgeClip).toMatch(/^inset\(/);
+  expect(edge.edgeMask).not.toBe("none");
+  await expect(card).not.toHaveAttribute("tabindex");
+  await expect(card).not.toHaveAttribute("role");
+  await expect(card.getByRole("link")).toHaveCount(0);
+  if (isMobile) {
+    const url = page.url();
+    await card.tap();
+    await expect(card).toHaveAttribute("data-decision-pressed", "");
+    expect(await shape()).toMatchObject({
+      width: before.width,
+      height: before.height,
+      edgeAnimation: "decision-info-light",
+      edgeRadius: before.radius,
+    });
+    expect(page.url()).toBe(url);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await card.tap();
+    await expect(card).not.toHaveAttribute("data-decision-pressed");
+    expect((await shape()).edgeAnimation).toBe("none");
+  }
+});

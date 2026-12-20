@@ -82,7 +82,7 @@ export const CinemaStyles = createGlobalStyle`
   }
   [data-cinema-content] { position: relative; isolation: isolate; }
   [data-cinema-content]::before,
-  [data-cinema-content]::after {
+  [data-cinema-content]:not([data-cinema-shelf-container])::after {
     content: "";
     position: absolute;
     pointer-events: none;
@@ -92,7 +92,7 @@ export const CinemaStyles = createGlobalStyle`
     width: 2px;
     background: linear-gradient(#0f766e 2%, #89eed9 35%, #7fabb2 66%, transparent);
   }
-  [data-cinema-content]::after {
+  [data-cinema-content]:not([data-cinema-shelf-container])::after {
     inset: 38px auto auto 0;
     height: 2px;
     width: min(31vw, 140px);
@@ -299,7 +299,7 @@ export const CinemaStyles = createGlobalStyle`
         animation-timeline: view(block);
         animation-range: entry 4% entry 89%;
       }
-      [data-cinema-content]::after {
+      [data-cinema-content]:not([data-cinema-shelf-container])::after {
         transform-origin: left;
         animation: cinema-progress linear both;
         animation-timeline: view(block);

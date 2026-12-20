@@ -85,13 +85,25 @@ export const DecisionStyles = createGlobalStyle`
     box-shadow: inset 0 1px #7fabb2;
   }
   [data-decision-pointer="card"]:is(:focus-visible, :active)::after { opacity: .6; }
-  [data-cinema-content]:has(> [data-decision-shelf]) { padding-top: 26px; }
+  [data-cinema-shelf-container] { padding-top: 26px; }
   [data-decision-shelf] {
+    position: relative;
     padding: 9px;
     background: linear-gradient(135deg, #183c4a, #101e29);
     border: 1px solid #587e8e;
     border-radius: 15px;
     box-shadow: 0 13px 24px #0b142024;
+  }
+
+  [data-decision-shelf]::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 15px;
+    width: min(31vw, 140px);
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #0f766e, #89eed9, transparent);
+    pointer-events: none;
   }
 
   .site-masthead .desktop-nav a { position: relative; }
@@ -124,7 +136,7 @@ export const DecisionStyles = createGlobalStyle`
       animation: decision-card-press 230ms ease-out both;
     }
     @keyframes decision-card-press {
-      from { opacity: 1; box-shadow: inset 0 -3px #0f766e, inset 0 0 0 1px #0f766e; }
+      from { opacity: 1; box-shadow: inset 0 -3px #0f766e, inset 0 0 0 2px #0f766e; }
       to { opacity: .18; box-shadow: inset 0 -1px #0f766e; }
     }
     [data-decision-pointer]:focus-visible .decision-hit-art { transform: translateY(-2px); }
@@ -200,21 +212,32 @@ export const DecisionStyles = createGlobalStyle`
     [data-card-reveal][data-reveal-state="entered"]:not(:focus-within) {
       animation: decision-card-appear 480ms ease-out both;
     }
-    [data-card-reveal][data-reveal-state="entered"]::after {
+    [data-card-reveal][data-reveal-state="entered"]::after,
+    [data-card-reveal="info"][data-decision-pressed]::after {
       content: "";
       position: absolute;
-      inset: 0 auto 0 0;
-      width: 3px;
-      border-radius: 3px;
+      inset: 0;
+      border-radius: inherit;
       pointer-events: none;
-      background: linear-gradient(180deg, #0f766e, #89eed9 55%, transparent);
-      transform-origin: top;
+    }
+    [data-card-reveal][data-reveal-state="entered"]::after {
+      box-shadow: inset 0 0 0 3px #89eed9, inset 0 0 6px #0f766e;
+      mask-image: linear-gradient(90deg, #000 3px, transparent 34px);
       animation: decision-card-edge 620ms ease-out both;
     }
     @keyframes decision-card-edge {
-      0% { opacity: .75; transform: scaleY(.04); }
-      56% { opacity: 1; transform: scaleY(1); }
-      100% { opacity: 0; transform: scaleY(1); }
+      0% { opacity: .75; clip-path: inset(0 0 96% 0); }
+      56% { opacity: 1; clip-path: inset(0); }
+      100% { opacity: 0; clip-path: inset(0); }
+    }
+    [data-card-reveal="info"][data-decision-pressed]::after {
+      box-shadow: inset 0 0 0 2px #89eed9, inset 0 0 8px #0f766e;
+      mask-image: none;
+      animation: decision-info-light 230ms ease-out both;
+    }
+    @keyframes decision-info-light {
+      from { opacity: .85; }
+      to { opacity: 0; }
     }
     [data-component-rise="highlight"][data-reveal-state="entered"],
     [data-section-rise]:not(:focus-within) > h2 + p[data-reveal-state="entered"] {

@@ -69,11 +69,23 @@ export function useDecisionPointer(pathname: string) {
       const control = event.target.closest<HTMLElement>(
         'a[href][data-decision-pointer="card"], button:not(:disabled)[data-decision-pointer="card"]',
       );
-      if (!control || control === pressed) return;
+      if (control) flash(control);
+    }
+
+    function flash(surface: HTMLElement) {
+      if (surface === pressed) return;
       releasePress();
-      pressed = control;
-      control.dataset.decisionPressed = "";
+      pressed = surface;
+      surface.dataset.decisionPressed = "";
       pressTimer = window.setTimeout(releasePress, 250);
+    }
+
+    function touchInfo(event: PointerEvent) {
+      if (event.pointerType !== "touch" || !event.isPrimary || !allowsMotion()) return;
+      if (!(event.target instanceof Element) || event.target.closest("a, button, input, summary"))
+        return;
+      const info = event.target.closest<HTMLElement>('[data-card-reveal="info"]');
+      if (info) flash(info);
     }
 
     function clearMotion() {
@@ -83,6 +95,7 @@ export function useDecisionPointer(pathname: string) {
 
     document.addEventListener("pointerover", activate, { passive: true });
     document.addEventListener("pointerdown", press, { passive: true });
+    document.addEventListener("pointerup", touchInfo, { passive: true });
     document.addEventListener("pointercancel", releasePress, { passive: true });
     document.addEventListener("click", press);
     window.addEventListener("blur", clearMotion);
@@ -92,6 +105,7 @@ export function useDecisionPointer(pathname: string) {
       unobserve();
       document.removeEventListener("pointerover", activate);
       document.removeEventListener("pointerdown", press);
+      document.removeEventListener("pointerup", touchInfo);
       document.removeEventListener("pointercancel", releasePress);
       document.removeEventListener("click", press);
       window.removeEventListener("blur", clearMotion);

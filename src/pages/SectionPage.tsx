@@ -12,7 +12,7 @@ export const SectionPage = ({ section }: { section: SectionKey }) => {
   return (
     <DetailPage>
       <PageHeader eyebrow="Portafolio" title={title} description={description} />
-      <DetailContent>
+      <DetailContent data-cinema-shelf-container={section === "lab" ? "" : undefined}>
         {section === "lab" ? (
           <Catalog />
         ) : section === "architecture" ? (
