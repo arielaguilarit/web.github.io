@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-14 · Pulido de lectura y navegación
+
+- Las tarjetas conservan su silueta durante el desplazamiento. Las introducciones suben y ganan opacidad como párrafo completo y la salida del menú cubre la pantalla hasta que llega la nueva vista, sin huecos en el barrido.
+
 ## WEB-14 · Prototipo privado de superficies editoriales
 
 - Tarjetas informativas, ilustraciones existentes y párrafos de énfasis seleccionados aparecen hacia arriba al llegar al área de lectura. Los enlaces, los controles de laboratorios y el modo de movimiento reducido mantienen su comportamiento.
