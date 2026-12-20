@@ -1,5 +1,5 @@
 // Serve the production bundle under the actual Pages prefix.
-// Unlike Vite's SPA fallback, unknown paths get the generated 404.html.
+// Resolve directory indexes as Pages does; no SPA rewrite for missing paths.
 const http = require("node:http");
 const path = require("node:path");
 const fs = require("node:fs");
@@ -29,7 +29,8 @@ if (!fs.existsSync(path.join(root, "index.html")) || !fs.existsSync(path.join(ro
 http
   .createServer((req, res) => {
     try {
-      const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+      const url = new URL(req.url, "http://127.0.0.1");
+      const pathname = decodeURIComponent(url.pathname);
       if (!pathname.startsWith(prefix)) {
         res.writeHead(404).end();
         return;
@@ -39,6 +40,16 @@ http
       if (!file.startsWith(root + path.sep)) {
         res.writeHead(403).end();
         return;
+      }
+      if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+        const index = path.join(file, "index.html");
+        if (fs.existsSync(index) && fs.statSync(index).isFile()) {
+          if (!url.pathname.endsWith("/")) {
+            res.writeHead(301, { Location: url.pathname + "/" + url.search }).end();
+            return;
+          }
+          file = index;
+        }
       }
       let status = 200;
       if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {

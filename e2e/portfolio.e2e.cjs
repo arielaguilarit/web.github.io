@@ -13,16 +13,16 @@ test("stale HTML recovers the requested lab once and removes the release marker"
   let reloads = 0;
   await page.route("**/web.github.io/**", async (route) => {
     const url = new URL(route.request().url());
-    if (url.pathname !== root) return route.continue();
     if (url.searchParams.has("__release")) {
-      reloads++;
+      if (!route.request().redirectedFrom()) reloads++;
       return route.continue();
     }
+    if (url.pathname !== root + "engineering-lab/") return route.continue();
     const response = await route.fetch();
     const body = (await response.text()).replace(version, "0".repeat(32));
     await route.fulfill({ response, body });
   });
-  await page.goto("engineering-lab?demo=circuit-breaker#demo");
+  await page.goto("engineering-lab/?demo=circuit-breaker#demo");
   await expect.poll(() => reloads).toBe(1);
   await expect(
     page.getByRole("heading", { name: "Cuando un servicio deja de responder" }),
@@ -36,7 +36,9 @@ test("deployment during a simulation waits for approval and cannot loop", async 
   let changed = false;
   let reloads = 0;
   page.on("request", (req) => {
-    if (req.isNavigationRequest() && req.url().includes("__release=")) reloads++;
+    if (req.isNavigationRequest() && !req.redirectedFrom() && req.url().includes("__release=")) {
+      reloads++;
+    }
   });
   await page.route("**/version.json?*", (route) =>
     changed ? route.fulfill({ json: "1".repeat(32) }) : route.continue(),
@@ -150,11 +152,11 @@ for (const [route, heading] of [
   test("direct link and reload recover Pages route: " + route, async ({ page }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(route + "?e2e=1");
+    expect((await page.goto(route + "?e2e=1")).status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(root + route);
     expect(new URL(page.url()).search).toBe("?e2e=1");
-    await page.reload();
+    expect((await page.reload()).status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(root + route);
     expect(new URL(page.url()).search).toBe("?e2e=1");
@@ -220,12 +222,13 @@ for (const [route, heading] of [
   ["ruta-inexistente", "Página no encontrada"],
 ]) {
   test("direct navigation and reload: " + route, async ({ page }) => {
-    await page.goto(route + "?e2e=1");
+    const status = route === "ruta-inexistente" ? 404 : 200;
+    expect((await page.goto(route + "?e2e=1")).status()).toBe(status);
     const title = page.getByRole("heading", { level: 1, name: heading });
     await expect(title).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(root + route);
     expect(new URL(page.url()).search).toBe("?e2e=1");
-    await page.reload();
+    expect((await page.reload()).status()).toBe(status);
     await expect(title).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,
@@ -234,6 +237,131 @@ for (const [route, heading] of [
     await expect(page).toHaveURL(new RegExp(root + "$"));
   });
 }
+
+test("static Pages entries resolve to a single directory redirect and serve route metadata", async ({
+  request,
+}) => {
+  for (const route of [
+    "",
+    "evolucion-profesional",
+    "arquitectura",
+    "casos/evolucion-spa",
+    "proyectos",
+    "engineering-lab",
+    "ai-engineering",
+    "articulos",
+  ]) {
+    const directory = route ? root + route + "/" : root;
+    const htmlResponse = await request.get(directory, { maxRedirects: 0 });
+    expect(htmlResponse.status()).toBe(200);
+    expect(htmlResponse.headers()["content-type"]).toContain("text/html");
+    const html = await htmlResponse.text();
+    const canonical = "https://arielaguilarit.github.io" + directory;
+    expect(html).toContain(`<link rel="canonical" href="${canonical}"`);
+    expect(html).toContain(`<meta property="og:url" content="${canonical}"`);
+    expect(html).toMatch(/data-release="[a-f0-9]{32}"/);
+    expect(html).toContain(root + "assets/");
+    if (!route) continue;
+    const redirect = await request.get(root + route + "?e2e=1", { maxRedirects: 0 });
+    expect(redirect.status()).toBe(301);
+    expect(redirect.headers()["location"]).toBe(directory + "?e2e=1");
+  }
+
+  const errorFile = await request.get(root + "404.html", { maxRedirects: 0 });
+  expect(errorFile.status()).toBe(200);
+  const errorHtml = await errorFile.text();
+  expect(errorHtml).toContain('name="robots" content="noindex"');
+  expect(errorHtml).not.toContain('rel="canonical"');
+  expect(errorHtml).toContain("<title>Página no encontrada | Ariel Aguilar</title>");
+
+  for (const suffix of ["desconocida", "casos/inexistente/", "assets/missing.js", "Proyectos"]) {
+    const response = await request.get(root + suffix + "?e2e=1", { maxRedirects: 0 });
+    expect(response.status()).toBe(404);
+    expect(response.headers()["location"]).toBeUndefined();
+    const html = await response.text();
+    expect(html).toContain('name="robots" content="noindex"');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).toContain("<title>Página no encontrada | Ariel Aguilar</title>");
+  }
+});
+
+test("directory Lab entry preserves the experiment and fragment without bouncing through Home", async ({
+  page,
+}) => {
+  const documents = [];
+  page.on("response", (response) => {
+    if (response.request().isNavigationRequest()) {
+      documents.push([new URL(response.url()).pathname, response.status()]);
+    }
+  });
+  expect((await page.goto("engineering-lab?demo=circuit-breaker#demo")).status()).toBe(200);
+  await expect(
+    page.getByRole("heading", { name: "Cuando un servicio deja de responder" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/engineering-lab\?demo=circuit-breaker#demo$/);
+  expect(documents).toEqual([
+    [root + "engineering-lab", 301],
+    [root + "engineering-lab/", 200],
+  ]);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://arielaguilarit.github.io" + root + "engineering-lab/",
+  );
+
+  expect((await page.reload()).status()).toBe(200);
+  await expect(page).toHaveURL(/engineering-lab\?demo=circuit-breaker#demo$/);
+  await expect(
+    page.getByRole("heading", { name: "Cuando un servicio deja de responder" }),
+  ).toBeVisible();
+});
+
+test("unknown direct URL keeps its real 404 and remains navigable", async ({ page }) => {
+  const documents = [];
+  let changed = false;
+  await page.route("**/version.json?*", (route) =>
+    changed ? route.fulfill({ json: "1".repeat(32) }) : route.continue(),
+  );
+  const versionChecked = page.waitForResponse((response) =>
+    response.url().includes("/version.json?"),
+  );
+  page.on("response", (response) => {
+    if (response.request().isNavigationRequest()) documents.push(response.status());
+  });
+  expect((await page.goto("casos/inexistente/?origen=test#detalle")).status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Página no encontrada" })).toBeVisible();
+  await expect(page).toHaveURL(/casos\/inexistente\/\?origen=test#detalle$/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  expect(documents).toEqual([404]);
+  await versionChecked;
+  changed = true;
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.getByRole("button", { name: "Actualizar" }).click();
+  await expect.poll(() => documents).toEqual([404, 404]);
+  await expect(page).toHaveURL(/casos\/inexistente\/\?origen=test#detalle$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Página no encontrada" })).toBeVisible();
+  await page.getByRole("link", { name: /Volver al inicio/ }).click();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://arielaguilarit.github.io" + root,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+  await expect(page).toHaveTitle("Ariel Aguilar | Technical Lead y evolución de plataformas");
+});
+
+test("direct requests ignore and discard a stale legacy path", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("spa-path", "/web.github.io/proyectos?stale=yes#antiguo");
+  });
+  expect((await page.goto("arquitectura/?fresh=yes#actual")).status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Arquitectura" })).toBeVisible();
+  await expect(page).toHaveURL(/arquitectura\?fresh=yes#actual$/);
+  expect(await page.evaluate(() => sessionStorage.getItem("spa-path"))).toBeNull();
+
+  expect((await page.goto("desconocida/?fresh=yes#actual")).status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Página no encontrada" })).toBeVisible();
+  await expect(page).toHaveURL(/desconocida\/\?fresh=yes#actual$/);
+  expect(await page.evaluate(() => sessionStorage.getItem("spa-path"))).toBeNull();
+});
 
 test("architecture index links to the existing SPA case", async ({ page }) => {
   await page.goto("arquitectura");
