@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ariel Aguilar">
-  <rect width="64" height="64" rx="16" fill="#0f766e"/>
-  <path d="M18 46 30 17h5l11 29h-7l-2-6H26l-2 6h-7Zm10-12h7l-3.5-10L28 34Z" fill="#f0fdfa"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Af, Ariel Freelancer">
+  <circle cx="32" cy="32" r="31" fill="#0f766e"/>
+  <path fill="#f0fdfa" fill-rule="evenodd" d="M6.5 46.5 18 12h10.5L40 46.5h-8.8L29 39H17l-2.3 7.5zm12.7-14h7.8L23.1 19z"/>
+  <path fill="#f0fdfa" d="M42 53V35h-4.1v-5.9H42v-1.6c0-6.5 3.8-10.4 10.2-10.4 1.7 0 3.1.2 4.5.7v6.3c-1.2-.4-2.3-.6-3.6-.6-2.3 0-3.5 1.4-3.5 4v1.6h6.3V35h-6.3v18z"/>
 </svg>
