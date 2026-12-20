@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-06 · Revisión del caso SPA
+
+- Aclara qué se repetía al pasar de host y qué conservó el shell que implementó el equipo. El autor confirmó la implementación y la mejora percibida por los clientes. Se distinguen el Speed Index aproximado (12 s a 4 s) y la aparición del primer contenido tras el cambio (menos de 3 s). El informe original no acompaña el caso. El caso enlaza a la simulación existente del Lab, no a datos de producción.
+
 ## WEB-09 · Primer artículo técnico
 
 - Artículos pasa de página de espera a índice y lectura de una nota técnica, con contenido local y la plantilla editorial existente y un esquema antes/después del estado HTTP. Los bloques de lectura se revelan una sola vez al entrar con scroll y quedan estáticos con movimiento reducido o al imprimir. El índice y la nota tienen metadatos propios; la ruta de lectura participa del contrato estático de WEB-12 y los artículos inexistentes conservan HTTP 404.
@@ -153,7 +157,7 @@ WEB-14: revelado nativo y legible de tarjetas editoriales en Inicio, Trayectoria
 ## WEB-06 · Trayectoria anonimizada
 
 - Por decisión del autor, la narrativa pública presenta proyectos, problemas, aportes y aprendizajes sin identificar dónde se desarrollaron o implementaron, ni empleadores, clientes o instituciones.
-- Las siete etapas mantienen su orden, desafíos y aprendizajes. El caso SPA sigue identificado como propuesta, con resultado de implementación pendiente de confirmación. No se agregan métricas ni experiencias nuevas.
+- Las siete etapas mantienen su orden, desafíos y aprendizajes. En esta etapa todavía estaba pendiente confirmar la implementación del caso SPA. No se agregan métricas ni experiencias nuevas.
 - Las marcas de herramientas y atribuciones técnicas se conservan cuando corresponda. Fuentes editoriales privadas fuera del repositorio.
 - Pruebas de etiquetas y navegación actualizadas. Fast CI funcional en PR; referencias visuales históricas sin actualizar automáticamente, revisión visual pendiente en checkpoint de cierre.
 

@@ -61,7 +61,7 @@ export const careerStages: readonly CareerStage[] = [
     context: "Además de desarrollar, revisaba código y participaba en despliegues y monitoreo.",
     challenge: "Al navegar entre módulos, la plataforma repetía consultas y recargaba la interfaz.",
     learning:
-      "Relacioné esas demoras con la separación entre hosts y propuse una SPA con un shell persistente.",
+      "Relacioné las demoras con la separación entre hosts y propuse la SPA con shell persistente que el equipo implementó.",
     transition: "Presentar el análisis me acercó al liderazgo técnico.",
   },
   {

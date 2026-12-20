@@ -1,4 +1,6 @@
+import { ROUTES } from "../app/routes";
 import PageHeader from "../components/shared/PageHeader";
+import { RouteMotionLink } from "../components/shared/RouteMotionLink";
 import { CaseFigure, CaseSections, DetailContent, DetailPage } from "../components/shared/styles";
 
 const CaseStudyPage = () => (
@@ -6,7 +8,7 @@ const CaseStudyPage = () => (
     <PageHeader
       eyebrow="Caso de evolución de plataforma"
       title="De múltiples hosts a una experiencia integrada"
-      description="Propuse mantener la navegación activa al cambiar de módulo para evitar recargas y solicitudes duplicadas."
+      description="Cambiar de módulo volvía a iniciar la aplicación. Propuse un contenedor común y el equipo lo implementó."
     />
     <DetailContent>
       <CaseFigure>
@@ -19,62 +21,81 @@ const CaseStudyPage = () => (
           />
         </div>
         <figcaption>
-          La propuesta concentra en una capa común las tareas que cada host repetía.
+          Con hosts separados, cada módulo repite el arranque. Con el shell persistente, la interfaz
+          común permanece y solo cambia el módulo activo.
+          <p>
+            <RouteMotionLink to={`${ROUTES.lab}?demo=microfrontends`}>
+              Prueba qué se recarga al cambiar de módulo
+            </RouteMotionLink>
+            {" · Simulación, no datos de producción."}
+          </p>
         </figcaption>
       </CaseFigure>
       <CaseSections>
         <section>
-          <h2>Contexto observado</h2>
+          <h2>Qué ocurría al cambiar de módulo</h2>
           <p>
-            Aunque los módulos se presentaban como microfrontends, cada uno se ejecutaba en su
-            propio host. Cambiar de módulo implicaba inicializar otra aplicación.
+            Los módulos funcionaban en hosts separados. Al pasar a otro, se cargaba otra aplicación:
+            la cabecera y el menú se volvían a montar, se cargaban otra vez los permisos y la
+            configuración, y se repetían solicitudes a servicios.
           </p>
         </section>
         <section>
-          <h2>La fricción</h2>
-          <ul>
-            <li>La cabecera y el menú lateral volvían a renderizarse.</li>
-            <li>Cada host repetía la carga de permisos, autenticación y configuración.</li>
-            <li>Las consultas duplicadas a microservicios retrasaban la carga.</li>
-            <li>El usuario perdía continuidad al pasar de una pantalla a otra.</li>
-          </ul>
+          <h2>Cómo hice el diagnóstico</h2>
+          <p>
+            Usé Lighthouse como parte de la revisión de rendimiento, accesibilidad y buenas
+            prácticas. El diagnóstico se centró en distinguir qué trabajo correspondía al módulo que
+            se abría y qué parte del arranque ya se había hecho en el anterior.
+          </p>
         </section>
         <section>
-          <h2>La propuesta</h2>
+          <h2>Qué mantuvo el contenedor común</h2>
           <p data-component-rise="highlight">
-            En una aplicación de página única (SPA), una capa persistente o shell mantendría la
-            navegación y la sesión. Cada módulo remoto cargaría la funcionalidad de su dominio.
+            Propuse una aplicación de página única (SPA) y el equipo la implementó. El shell, el
+            contenedor de la aplicación, mantenía la información común al cambiar de módulo. En el
+            diseño, la navegación y la sesión se compartían; la lógica de cada módulo debía quedar
+            en el propio módulo.
           </p>
         </section>
         <section>
-          <h2>Evidencia y criterio</h2>
+          <h2>Qué vimos en las pruebas</h2>
           <p>
-            Usé Lighthouse para analizar rendimiento, accesibilidad y buenas prácticas. Para evaluar
-            la propuesta, compararía el tiempo de navegación y las solicitudes de red en el mismo
-            recorrido.
+            Más del 90 % de los clientes usaba la plataforma desde un computador de escritorio. Por
+            eso, el cambio entre módulos era un recorrido importante.
           </p>
-        </section>
-        <section>
-          <h2>Impacto profesional</h2>
           <p>
-            Presentar el análisis me ayudó a asumir un papel de referente técnico y abrió el camino
-            hacia el rol de Technical Lead.
+            Al cambiar de módulo, el Speed Index de Lighthouse bajó de unos 12 s a 4 s. Este índice
+            refleja qué tan rápido aparece el contenido en pantalla, no cuánto tarda en terminar
+            toda la carga.
+          </p>
+          <p>
+            Después del cambio, el primer contenido aparecía en menos de 3 s. Los clientes notaron
+            la mejora.
           </p>
         </section>
         <section>
-          <h2>Aprendizaje</h2>
+          <h2>Qué significó para mi trayectoria</h2>
+          <p>
+            Presentar este análisis me ayudó a asumir un papel de referente técnico y abrió el
+            camino hacia el rol de Technical Lead.
+          </p>
+        </section>
+        <section>
+          <h2>El costo de compartir una capa</h2>
           <p data-component-rise="highlight">
-            Compartir la sesión reduce trabajo repetido, pero también crea una dependencia común. Un
-            cambio en el shell exige probar la navegación entre módulos.
+            Conservar la información en el shell evita volver a cargarla al cambiar de módulo, pero
+            convierte el contenedor en una dependencia común. Un cambio en esa capa puede afectar a
+            varios módulos: por eso conviene probar la navegación, los permisos y la apertura por
+            URL directa.
           </p>
         </section>
         <section className="todo">
-          <h2>Alcance del caso</h2>
+          <h2>Qué puedo afirmar de la medición</h2>
           <p>
-            El caso documenta una propuesta arquitectónica. No tengo confirmación de su
-            implementación.
+            Los tiempos son aproximados y corresponden a las pruebas del proyecto. El informe
+            original de Lighthouse no acompaña este caso, por lo que no detallo las condiciones de
+            prueba.
           </p>
-          <p>Sin mediciones comparables, el efecto sobre el rendimiento sigue abierto.</p>
         </section>
       </CaseSections>
     </DetailContent>
