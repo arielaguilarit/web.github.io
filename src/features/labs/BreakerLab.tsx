@@ -1,6 +1,7 @@
 import { useReducer } from "react";
 import { initial, breaker, states } from "./breaker";
 import { Diagram } from "./Diagram";
+import { LabDisclosure } from "./LabDisclosure";
 import { Lab } from "./styles";
 
 export function BreakerLab() {
@@ -48,14 +49,13 @@ export function BreakerLab() {
           </button>
         </div>
       </div>
-      <details>
-        <summary>¿Qué sucede si la prueba también falla?</summary>
+      <LabDisclosure label="¿Qué sucede si la prueba también falla?">
         <p>
           Tras la espera, el estado semiabierto permite una sola prueba. Si falla, el circuito
           vuelve a abrirse. Si responde, se cierra y permite el tráfico. El ejemplo procesa
           solicitudes en serie y compara llamadas al servicio, sin medir latencia.
         </p>
-      </details>
+      </LabDisclosure>
     </Lab>
   );
 }

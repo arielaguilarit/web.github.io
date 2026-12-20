@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { scenarios, simulate, stations } from "./simulation";
 import type { Scenario } from "./simulation";
+import { LabDisclosure } from "../labs/LabDisclosure";
 import { Lab } from "../labs/styles";
 import { Diagram } from "../labs/Diagram";
 
@@ -74,15 +75,14 @@ export function EventLab() {
           ))}
         </ol>
       )}
-      <details>
-        <summary>¿Por qué limitar los reintentos?</summary>
+      <LabDisclosure label="¿Por qué limitar los reintentos?">
         <p>
           Una espera creciente permite que el servicio se recupere. Tras tres intentos, la cola de
           errores aísla el mensaje para que otros pedidos puedan avanzar. En un sistema real, el
           consumidor debería reconocer el identificador del evento para evitar reservas duplicadas
           si se pierde una confirmación.
         </p>
-      </details>
+      </LabDisclosure>
     </Lab>
   );
 }

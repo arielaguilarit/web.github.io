@@ -1,6 +1,6 @@
 import { ROUTES } from "../../../app/routes";
-import type { CSSProperties } from "react";
-import { editorialTiming, getActiveTitleEntry } from "../../../app/editorialTitlePlans";
+import { useState } from "react";
+import { getActiveTitleEntry } from "../../../app/editorialTitlePlans";
 import Avatar from "../Avatar";
 import EditorialChapter from "../../shared/EditorialChapter";
 import EditorialHeading from "../../shared/EditorialHeading";
@@ -10,11 +10,8 @@ import { useSectionJump } from "../../../app/useSectionJump";
 import { Hero, HeroActions, ProfileStrip } from "./styles";
 
 const heroTitle = "Cómo modernizar una plataforma en uso";
-const heroLeadStyle = {
-  "--editorial-lead-delay": `${editorialTiming(heroTitle, ROUTES.home).leadDelay}ms`,
-} as CSSProperties;
-
 const About = () => {
+  const [homeEntry] = useState(() => getActiveTitleEntry(ROUTES.home));
   const jump = useSectionJump();
   return (
     <Hero className="cinema-home">
@@ -28,10 +25,15 @@ const About = () => {
               as="h2"
               className="hero-heading"
               title={heroTitle}
-              titleEntry={getActiveTitleEntry(ROUTES.home)}
+              titleEntry={homeEntry}
               editorialPath={ROUTES.home}
             />
-            <p className="hero-lead" data-cinema-lead data-editorial-lead style={heroLeadStyle}>
+            <p
+              className="hero-lead"
+              data-cinema-lead
+              data-editorial-lead
+              data-editorial-return={homeEntry ? "" : undefined}
+            >
               Trabajo con equipos que necesitan cambiar un sistema mientras sigue en producción. Mi
               primera pregunta es qué parte del cambio podemos probar y revertir por separado.
             </p>

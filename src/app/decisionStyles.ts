@@ -120,6 +120,13 @@ export const DecisionStyles = createGlobalStyle`
       transform: translateY(0);
     }
     [data-decision-pointer="card"]::after { transition: opacity 180ms ease; }
+    [data-decision-pointer="card"][data-decision-pressed]::after {
+      animation: decision-card-press 230ms ease-out both;
+    }
+    @keyframes decision-card-press {
+      from { opacity: 1; box-shadow: inset 0 -3px #0f766e, inset 0 0 0 1px #0f766e; }
+      to { opacity: .18; box-shadow: inset 0 -1px #0f766e; }
+    }
     [data-decision-pointer]:focus-visible .decision-hit-art { transform: translateY(-2px); }
     [data-decision-pointer]:active .decision-hit-art { transform: translateY(2px); }
 
@@ -163,15 +170,6 @@ export const DecisionStyles = createGlobalStyle`
         animation-timeline: view(block);
         animation-range: cover 2% cover 44%;
       }
-      [data-component-rise="highlight"] {
-        animation: decision-highlight-enter cubic-bezier(.24,.66,.25,1) both;
-        animation-timeline: view(block);
-        animation-range: cover 2% cover 31%;
-      }
-      @keyframes decision-highlight-enter {
-        from { transform: translateY(19px); opacity: .84; }
-        to { transform: none; opacity: 1; }
-      }
       [data-cinema-scene], .cinema-home { view-timeline-name: --decision-scene; }
       .decision-space::before, .decision-space::after, .decision-scene-media {
         animation: decision-depth linear both;
@@ -195,56 +193,40 @@ export const DecisionStyles = createGlobalStyle`
     }
   }
 
-  /* Informative cards remain visibly readable from their first frame.
-     Cards with actions never move their link geometry while revealing. */
+  /* Only the decorative line moves. Card corners, text and hitboxes stay put. */
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 70%) {
-      [data-card-reveal] {
-        --card-enter-from: 0%;
-        --card-enter-to: 58%;
-        view-timeline-name: --card-entry;
-        animation: decision-card-appear ease-out both;
-        animation-timeline: view(block);
-        animation-range: entry var(--card-enter-from) entry var(--card-enter-to);
-      }
-      :is(li, article)[data-card-reveal]:nth-child(even),
-      li:nth-child(even) > article[data-card-reveal] {
-        --card-enter-from: 13%;
-        --card-enter-to: 72%;
-      }
-      [data-card-reveal="info"] { position: relative; }
-      [data-card-reveal="action"] { animation-name: decision-card-static-reveal; }
-      [data-card-reveal="info"]::before {
-        content: "";
-        position: absolute;
-        inset: 0 8% auto;
-        height: 3px;
-        border-radius: 3px;
-        pointer-events: none;
-        background: linear-gradient(90deg, #0f766e, #89eed9 52%, transparent);
-        transform-origin: left;
-        opacity: 0;
-        animation: decision-card-edge linear both;
-        animation-timeline: --card-entry;
-        animation-range: cover 4% cover 53%;
-      }
-      @keyframes decision-card-edge {
-        0% { opacity: .64; transform: scaleX(.08); }
-        60% { opacity: .95; transform: scaleX(.87); }
-        82% { opacity: .87; }
-        100% { opacity: 0; transform: scaleX(1); }
-      }
-      [data-card-reveal]:focus-within { animation: none; }
-      @keyframes decision-card-appear {
-        /* Keep the entire rounded surface and its copy intact. Only the
-           decorative edge moves; the card itself gently gains opacity. */
-        from { opacity: .92; }
-        to { opacity: 1; }
-      }
-      @keyframes decision-card-static-reveal {
-        from { opacity: .92; }
-        to { opacity: 1; }
-      }
+    [data-card-reveal] { position: relative; }
+    [data-card-reveal][data-reveal-state="pending"]:not(:focus-within) { opacity: .88; }
+    [data-card-reveal][data-reveal-state="entered"]:not(:focus-within) {
+      animation: decision-card-appear 480ms ease-out both;
+    }
+    [data-card-reveal][data-reveal-state="entered"]::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      border-radius: 3px;
+      pointer-events: none;
+      background: linear-gradient(180deg, #0f766e, #89eed9 55%, transparent);
+      transform-origin: top;
+      animation: decision-card-edge 620ms ease-out both;
+    }
+    @keyframes decision-card-edge {
+      0% { opacity: .75; transform: scaleY(.04); }
+      56% { opacity: 1; transform: scaleY(1); }
+      100% { opacity: 0; transform: scaleY(1); }
+    }
+    [data-component-rise="highlight"][data-reveal-state="entered"],
+    [data-section-rise]:not(:focus-within) > h2 + p[data-reveal-state="entered"] {
+      animation: decision-highlight-enter 450ms cubic-bezier(.23,.7,.25,1) both;
+    }
+    @keyframes decision-highlight-enter {
+      from { transform: translateY(19px); opacity: .84; }
+      to { transform: none; opacity: 1; }
+    }
+    @keyframes decision-card-appear {
+      from { opacity: .88; }
+      to { opacity: 1; }
     }
   }
 

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useReducer, useRef } from "react";
 import { Diagram } from "./Diagram";
+import { LabDisclosure } from "./LabDisclosure";
 import { Lab } from "./styles";
 import { roles, ticket, workflow } from "./workflow";
 
@@ -94,14 +95,13 @@ export function AgentsLab() {
           ))}
         </ol>
       )}
-      <details>
-        <summary>¿Qué se está simulando?</summary>
+      <LabDisclosure label="¿Qué se está simulando?">
         <p>
           Las respuestas siguen reglas locales. La prueba comprueba un único criterio. Antes de
           aprobar, una persona también revisaría el alcance, la accesibilidad y los posibles efectos
           sobre otras rutas. Esta demo no llama a modelos de IA ni modifica repositorios.
         </p>
-      </details>
+      </LabDisclosure>
     </Lab>
   );
 }

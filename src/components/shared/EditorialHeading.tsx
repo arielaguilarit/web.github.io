@@ -1,6 +1,6 @@
 import { useState, type AnimationEvent, type CSSProperties } from "react";
 import { useEditorialRun } from "./useEditorialRun";
-import { editorialGraphemes, editorialTiming } from "../../app/editorialTitlePlans";
+import { editorialGraphemes, editorialPace } from "../../app/editorialTitlePlans";
 
 type EditorialHeadingProps = {
   title: string;
@@ -27,7 +27,7 @@ export default function EditorialHeading({
     return route === "return" ? 313 : route === "outbound" ? 193 : 115;
   });
   const { start, pace } = editorialPath
-    ? editorialTiming(title, editorialPath)
+    ? { start: entry === "/" ? 420 : 110, pace: editorialPace(total) }
     : {
         start: originalOnset,
         pace: Math.min(31, Math.floor((650 - originalOnset) / Math.max(1, total - 1))),

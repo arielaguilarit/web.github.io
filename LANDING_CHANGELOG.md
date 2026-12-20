@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-14 · Ritmo paralelo y tarjetas
+
+- El tipeo y el ascenso del texto usan relojes independientes. Las tarjetas se iluminan una vez al entrar en pantalla, sin recortes ni cambios de geometría. Los controles reales de tarjeta responden al toque y las explicaciones de Lab se abren y cierran suavemente.
+
 ## WEB-14 · Pulido de lectura y navegación
 
 - Las tarjetas conservan su silueta durante el desplazamiento. Las introducciones suben y ganan opacidad como párrafo completo y la salida del menú cubre la pantalla hasta que llega la nueva vista, sin huecos en el barrido.
