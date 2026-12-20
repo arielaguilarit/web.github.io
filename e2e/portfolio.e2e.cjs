@@ -2184,11 +2184,11 @@ test("all seven SPA reading cards reveal on real scroll and touch stays decorati
   ).toHaveLength(0);
   await scrollByWheelOrTouch(75);
   await expect(firstCopy).toHaveAttribute("data-case-copy-state", "entered");
-  for (
-    let attempt = 0;
-    attempt < 20 && (await prose.last().getAttribute("data-case-copy-state")) !== "entered";
-    attempt++
-  ) {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    // Copy enters at the viewport edge; the card accent uses an inset boundary.
+    const lastCopyEntered = (await prose.last().getAttribute("data-case-copy-state")) === "entered";
+    const lastCardEntered = (await cards.last().getAttribute("data-reveal-state")) === "entered";
+    if (lastCopyEntered && lastCardEntered) break;
     const start = await progress();
     if (start.y >= start.max - 2) break;
     await scrollByWheelOrTouch(300);
