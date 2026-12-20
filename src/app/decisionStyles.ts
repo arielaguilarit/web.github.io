@@ -169,9 +169,8 @@ export const DecisionStyles = createGlobalStyle`
         animation-range: cover 2% cover 31%;
       }
       @keyframes decision-highlight-enter {
-        0% { clip-path: inset(32% -4px 0); transform: translateY(19px); opacity: .94; }
-        62% { clip-path: inset(0 -4px); }
-        100% { clip-path: inset(0 -4px); transform: none; opacity: 1; }
+        from { transform: translateY(19px); opacity: .84; }
+        to { transform: none; opacity: 1; }
       }
       [data-cinema-scene], .cinema-home { view-timeline-name: --decision-scene; }
       .decision-space::before, .decision-space::after, .decision-scene-media {
@@ -237,9 +236,10 @@ export const DecisionStyles = createGlobalStyle`
       }
       [data-card-reveal]:focus-within { animation: none; }
       @keyframes decision-card-appear {
-        0% { clip-path: inset(21% -14px -18px); opacity: .92; transform: translateY(24px); }
-        72% { clip-path: inset(0 -14px -18px); }
-        100% { clip-path: inset(0 -14px -18px); opacity: 1; transform: none; }
+        /* Keep the entire rounded surface and its copy intact. Only the
+           decorative edge moves; the card itself gently gains opacity. */
+        from { opacity: .92; }
+        to { opacity: 1; }
       }
       @keyframes decision-card-static-reveal {
         from { opacity: .92; }

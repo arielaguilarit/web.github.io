@@ -123,13 +123,11 @@ export const CinemaStyles = createGlobalStyle`
       --cinema-selection: 155ms;
       --cinema-exit: var(--cinema-duration);
       --cinema-ease: cubic-bezier(.32,.14,.21,1);
-      --cinema-direction: 1;
       --cinema-travel: 8px;
       --decision-closed: polygon(0 0, 0 0, 0 100%, 0 100%);
       --decision-open: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     }
     html[data-portfolio-route-motion="return"] {
-      --cinema-direction: -1;
       --decision-closed: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
     }
     html[data-portfolio-route-motion] .site-masthead { view-transition-name: cinema-masthead; }
@@ -194,9 +192,8 @@ export const CinemaStyles = createGlobalStyle`
       animation: editorial-lead 510ms cubic-bezier(.23,.7,.25,1) var(--editorial-lead-delay, 460ms) both;
     }
     @keyframes editorial-lead {
-      0% { transform: translateY(25px); opacity: .92; clip-path: inset(88% -4px 0); }
-      62% { clip-path: inset(0 -4px); }
-      100% { transform: none; opacity: 1; clip-path: inset(0 -4px); }
+      from { transform: translateY(20px); opacity: .92; }
+      to { transform: none; opacity: 1; }
     }
 
     @keyframes career-recede {
@@ -209,8 +206,9 @@ export const CinemaStyles = createGlobalStyle`
       to { opacity: 1; }
     }
     @keyframes cinema-exit {
-      from { transform: none; }
-      to { transform: translateX(calc(-14px * var(--cinema-direction))); }
+      /* Keep the outgoing page covering the entire viewport until the incoming
+         page paints over it. Moving it away exposes the canvas behind the wipe. */
+      from, to { transform: none; opacity: 1; }
     }
     @keyframes cinema-destination {
       from { clip-path: var(--decision-closed); }

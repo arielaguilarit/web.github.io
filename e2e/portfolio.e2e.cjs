@@ -791,6 +791,11 @@ test("Continuidad de señal builds real scenes from home to career, lab, and bac
             incoming: getComputedStyle(root, "::view-transition-new(root)").animationName,
             clip: getComputedStyle(root, "::view-transition-new(root)").clipPath,
             outgoing: getComputedStyle(root, "::view-transition-old(root)").animationName,
+            outgoingFrames: document
+              .getAnimations()
+              .find((animation) => animation.animationName === "cinema-exit")
+              ?.effect?.getKeyframes()
+              .map(({ transform, opacity }) => ({ transform, opacity })),
           });
         })
         .catch(() => {});
@@ -833,6 +838,10 @@ test("Continuidad de señal builds real scenes from home to career, lab, and bac
     for (const scene of journey) {
       expect(scene.incoming).toBe("cinema-destination");
       expect(scene.outgoing).toBe("cinema-exit");
+      expect(scene.outgoingFrames).toEqual([
+        { transform: "none", opacity: "1" },
+        { transform: "none", opacity: "1" },
+      ]);
       expect(scene.clip).toContain("polygon(");
     }
   }
@@ -1210,6 +1219,7 @@ test("Career uses the real existing photo and independent scroll-linked depth pl
 test("editorial cards reveal progressively without becoming controls", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("evolucion-profesional");
+  await page.evaluate(() => document.fonts.ready);
   const card = page.locator('[data-card-reveal="info"]').last();
   await expect(card).toBeAttached();
   await expect(card.getByRole("link")).toHaveCount(0);
@@ -1220,15 +1230,42 @@ test("editorial cards reveal progressively without becoming controls", async ({ 
       window.scrollBy(0, el.getBoundingClientRect().top - window.innerHeight * edge);
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const style = getComputedStyle(el);
-      return { opacity: Number(style.opacity), effect: style.animationName };
+      const { height, width } = el.getBoundingClientRect();
+      return {
+        opacity: Number(style.opacity),
+        effect: style.animationName,
+        clip: style.clipPath,
+        transform: style.transform,
+        radius: style.borderRadius,
+        height,
+        width,
+      };
     }, edge);
   const enter = await sample(0.94);
   expect(enter.effect).toBe("decision-card-appear");
   expect(enter.opacity).toBeGreaterThanOrEqual(0.9);
   expect(enter.opacity).toBeLessThan(0.995);
-  await expect.poll(async () => (await sample(0.4)).opacity).toBe(1);
+  const geometry = {
+    clip: "none",
+    transform: "none",
+    radius: enter.radius,
+    height: enter.height,
+    width: enter.width,
+  };
+  expect(enter).toMatchObject(geometry);
+  await expect.poll(async () => await sample(0.4)).toMatchObject({ ...geometry, opacity: 1 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await sample(0.94)).effect).toBe("none");
+  const staticCard = await sample(0.94);
+  expect(staticCard).toMatchObject({
+    clip: "none",
+    transform: "none",
+    effect: "none",
+    opacity: 1,
+    radius: geometry.radius,
+    width: geometry.width,
+  });
+  expect(await sample(0.4)).toEqual(staticCard);
 });
 
 test("a featured case pays back touch or keyboard without moving its link", async ({
@@ -1394,13 +1431,15 @@ test("each main title types and its introduction rises independently", async ({
       if (event.animationName !== "editorial-lead") return;
       const title = event.target.parentElement.querySelector("[data-editorial-heading]");
       const glyphs = Array.from(title.querySelectorAll(".editorial-glyph"));
-      const { transform, clipPath } = getComputedStyle(event.target);
+      const { transform, clipPath, opacity } = getComputedStyle(event.target);
       window.leadArrivals.push({
         title: title.getAttribute("aria-label"),
         visible: glyphs.filter((glyph) => getComputedStyle(glyph).opacity === "1").length,
         total: glyphs.length,
         offset: new DOMMatrixReadOnly(transform).m42,
         clip: clipPath,
+        opacity: Number(opacity),
+        height: event.target.getBoundingClientRect().height,
       });
     });
   });
@@ -1435,7 +1474,18 @@ test("each main title types and its introduction rises independently", async ({
     expect(proof.visible).toBeGreaterThan(proof.total / 2);
     expect(proof.visible).toBeLessThan(proof.total);
     expect(proof.offset).toBeGreaterThan(0);
-    expect(Number.parseFloat(proof.clip.slice("inset(".length))).toBeGreaterThan(0);
+    expect(proof.clip).toBe("none");
+    expect(proof.opacity).toBeLessThan(0.94);
+    const paragraph = heading.locator("..").locator("[data-editorial-lead]");
+    await expect
+      .poll(() =>
+        paragraph.evaluate((el) => ({
+          opacity: Number(getComputedStyle(el).opacity),
+          height: el.getBoundingClientRect().height,
+          clip: getComputedStyle(el).clipPath,
+        })),
+      )
+      .toEqual({ opacity: 1, height: proof.height, clip: "none" });
     await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
     return heading;
   }
@@ -1513,7 +1563,11 @@ test("case images and selected reading blocks rise in the viewport without shift
     const entering = await sample(target, 0.94);
     expect(entering.mode).toBe(mode);
     expect(entering.dy).toBeGreaterThan(2);
-    expect(Number.parseFloat(entering.clipping.slice("inset(".length))).toBeGreaterThan(0);
+    if (mode === "decision-image-enter") {
+      expect(Number.parseFloat(entering.clipping.slice("inset(".length))).toBeGreaterThan(0);
+    } else {
+      expect(entering.clipping).toBe("none");
+    }
     expect(entering.parent).toBe("none");
     await expect.poll(async () => (await sample(target, 0.08)).dy).toBe(0);
     await expect(target).toBeVisible();
