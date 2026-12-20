@@ -1,0 +1,53 @@
+{
+  "title": "Por qué mi portafolio devolvía 404 aunque la página cargaba",
+  "slug": "probar-rutas-directas",
+  "summary": "El navegador mostraba Artículos, pero GitHub Pages respondía 404. La solución fue generar un HTML para cada ruta publicada.",
+  "category": "Arquitectura y calidad",
+  "intro": "Al recargar Artículos, la página se veía normal. La diferencia aparecía al revisar la primera respuesta del servidor: GitHub Pages devolvía 404 para una ruta que React sí reconocía. Este caso ocurrió en mi portafolio y quedó corregido en el PR #65.",
+  "sections": [
+    {
+      "heading": "Por qué el error no se veía",
+      "paragraphs": [
+        "Al entrar desde el menú, React Router cambiaba de vista sin pedir otro documento HTML. Al pegar la URL o recargar, el navegador sí pedía un documento a GitHub Pages. Como el sitio no publicaba un HTML propio para Artículos, el servidor devolvía 404. Un script recuperaba la ruta y terminaba mostrando Artículos. La pantalla podía verse bien aunque la primera respuesta fuera incorrecta."
+      ]
+    },
+    {
+      "heading": "Qué cambió",
+      "paragraphs": [
+        "El build ahora genera articulos/index.html a partir de la misma aplicación React. GitHub Pages redirige /articulos a /articulos/ y sirve ese archivo con HTTP 200. No hizo falta cambiar el menú ni agregar otro servidor. Si una ruta no existe, como /articulos/no-existe, Pages sigue respondiendo 404 y la aplicación muestra el mensaje sin pasar por Inicio."
+      ]
+    },
+    {
+      "heading": "Qué quedó comprobado",
+      "paragraphs": [
+        "En producción encontramos el resultado esperado en las ocho rutas publicadas. También abrimos una ruta inexistente: conservó el 404. La prueba no demuestra que las páginas ya estén indexadas; demuestra que el servidor responde correctamente al abrir un enlace compartido."
+      ],
+      "items": [
+        "Abrir y recargar una ruta válida: comprobar tanto el 200 final como el contenido que aparece.",
+        "Probar una URL del Lab con un experimento seleccionado: comprobar la consulta y el fragmento aparte.",
+        "Abrir una ruta inexistente: exigir 404, sin una redirección que esconda el error."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Cambio y pruebas del portafolio: PR #65",
+      "url": "https://github.com/arielaguilarit/web.github.io/pull/65"
+    },
+    {
+      "label": "GitHub Pages: páginas 404 personalizadas",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site"
+    },
+    {
+      "label": "RFC 9110: HTTP 404 Not Found",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-404-not-found"
+    }
+  ],
+  "figure": {
+    "file": "rutas-directas-antes-despues.svg",
+    "alt": "La pantalla de Artículos era la misma. Antes, el servidor devolvía HTTP 404 y JavaScript recuperaba la ruta. Después, GitHub Pages sirve articulos/index.html con HTTP 200.",
+    "caption": "Esquema del caso real: la pantalla no cambió; la respuesta del servidor sí.",
+    "width": 640,
+    "height": 650
+  }
+}

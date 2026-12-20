@@ -5,10 +5,11 @@ import { DecisionStyles } from "./app/decisionStyles";
 import { useCardAppearance } from "./app/useCardAppearance";
 import { useDecisionPointer } from "./app/useDecisionPointer";
 import { setPageLocationMetadata } from "./app/pageLocations";
-import { ROUTES } from "./app/routes";
+import { articleRoutes, ROUTES } from "./app/routes";
 import { observeRouteMotion } from "./app/useRouteMotion";
 import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
 import ContainerApp from "./components/templates";
+import { ArticlePage, ArticlesPage } from "./pages/ArticlesPage";
 import CareerPage from "./pages/CareerPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
 import ProjectsPage from "./pages/ProjectsPage";
@@ -53,7 +54,10 @@ const App = () => {
         <Route caseSensitive path={ROUTES.projects} element={<ProjectsPage />} />
         <Route caseSensitive path={ROUTES.lab} element={<SectionPage section="lab" />} />
         <Route caseSensitive path={ROUTES.ai} element={<SectionPage section="ai" />} />
-        <Route caseSensitive path={ROUTES.articles} element={<SectionPage section="articles" />} />
+        <Route caseSensitive path={ROUTES.articles} element={<ArticlesPage />} />
+        {articleRoutes.map(({ path, article }) => (
+          <Route key={path} caseSensitive path={path} element={<ArticlePage article={article} />} />
+        ))}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>

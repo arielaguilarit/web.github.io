@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="650" viewBox="0 0 640 650" role="img" aria-labelledby="title desc">
+  <title id="title">Misma pantalla, otro estado</title>
+  <desc id="desc">Antes el servidor devolvía HTTP 404 y JavaScript recuperaba Artículos. Después el servidor entrega articulos/index.html con HTTP 200. En ambos casos el visitante ve Artículos.</desc>
+  <rect width="640" height="650" rx="26" fill="#101f2d"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="30" y="43" fill="#f0fdfa" font-size="31" font-weight="700">Misma pantalla, otro estado</text>
+    <text x="30" y="79" fill="#b9d0d7" font-size="23">Al abrir Artículos desde un enlace</text>
+    <g transform="translate(0 97)">
+      <rect x="26" width="588" height="239" rx="22" fill="#172a38" stroke="#648890" stroke-width="2"/>
+      <text x="45" y="43" fill="#ffe0d7" font-size="30" font-weight="700">ANTES</text>
+      <text x="45" y="99" fill="#ffb29f" font-size="44" font-weight="700">HTTP 404</text>
+      <text x="45" y="151" fill="#f0fdfa" font-size="29">JavaScript</text>
+      <text x="45" y="186" fill="#f0fdfa" font-size="29">recupera la ruta.</text>
+      <rect x="340" y="42" width="250" height="156" rx="16" fill="#f0fdfa"/>
+      <path d="M340 74V58a16 16 0 0 1 16-16h218a16 16 0 0 1 16 16v16z" fill="#2a4959"/>
+      <g fill="#94dacf"><circle cx="359" cy="59" r="4"/><circle cx="374" cy="59" r="4"/><circle cx="389" cy="59" r="4"/></g>
+      <text x="362" y="119" fill="#102632" font-size="29" font-weight="700">Artículos</text>
+      <path d="M362 144h162m-162 21h119" stroke="#567781" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(0 350)">
+      <rect x="26" width="588" height="239" rx="22" fill="#172a38" stroke="#69cfbd" stroke-width="2"/>
+      <text x="45" y="43" fill="#c8fff2" font-size="30" font-weight="700">DESPUÉS</text>
+      <text x="45" y="99" fill="#98f2e0" font-size="44" font-weight="700">HTTP 200</text>
+      <text x="45" y="151" fill="#f0fdfa" font-size="29">HTML propio</text>
+      <text x="45" y="186" fill="#f0fdfa" font-size="29">para Artículos.</text>
+      <rect x="340" y="42" width="250" height="156" rx="16" fill="#f0fdfa"/>
+      <path d="M340 74V58a16 16 0 0 1 16-16h218a16 16 0 0 1 16 16v16z" fill="#2a4959"/>
+      <g fill="#94dacf"><circle cx="359" cy="59" r="4"/><circle cx="374" cy="59" r="4"/><circle cx="389" cy="59" r="4"/></g>
+      <text x="362" y="119" fill="#102632" font-size="29" font-weight="700">Artículos</text>
+      <path d="M362 144h162m-162 21h119" stroke="#567781" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <text x="30" y="626" fill="#b9d0d7" font-size="28">Ruta inexistente: HTTP 404.</text>
+  </g>
+</svg>

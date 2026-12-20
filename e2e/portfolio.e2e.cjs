@@ -250,6 +250,7 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     "engineering-lab",
     "ai-engineering",
     "articulos",
+    "articulos/probar-rutas-directas",
   ]) {
     const directory = route ? root + route + "/" : root;
     const htmlResponse = await request.get(directory, { maxRedirects: 0 });
@@ -274,7 +275,14 @@ test("static Pages entries resolve to a single directory redirect and serve rout
   expect(errorHtml).not.toContain('rel="canonical"');
   expect(errorHtml).toContain("<title>Página no encontrada | Ariel Aguilar</title>");
 
-  for (const suffix of ["desconocida", "casos/inexistente/", "assets/missing.js", "Proyectos"]) {
+  for (const suffix of [
+    "desconocida",
+    "casos/inexistente/",
+    "assets/missing.js",
+    "Proyectos",
+    "articulos/no-publicado/",
+    "articulos/no-publicado",
+  ]) {
     const response = await request.get(root + suffix + "?e2e=1", { maxRedirects: 0 });
     expect(response.status()).toBe(404);
     expect(response.headers()["location"]).toBeUndefined();
@@ -283,6 +291,229 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     expect(html).not.toContain('rel="canonical"');
     expect(html).toContain("<title>Página no encontrada | Ariel Aguilar</title>");
   }
+});
+
+const articleHeading = "Por qué mi portafolio devolvía 404 aunque la página cargaba";
+const articleSummary =
+  "El navegador mostraba Artículos, pero GitHub Pages respondía 404. La solución fue generar un HTML para cada ruta publicada.";
+const articlePath = root + "articulos/probar-rutas-directas";
+
+test("article metadata is available before JavaScript and from the first direct load", async ({
+  page,
+  request,
+}) => {
+  const html = await (await request.get(articlePath + "/")).text();
+  expect(html).toContain(`<title>${articleHeading} | Ariel Aguilar</title>`);
+  expect(html).toContain(`<meta name="description" content="${articleSummary}"`);
+  expect(html).toContain(`<meta property="og:description" content="${articleSummary}"`);
+  expect(html).toContain(`<meta name="twitter:title" content="${articleHeading} | Ariel Aguilar"`);
+  const imageResponse = await request.get(root + "images/rutas-directas-antes-despues.svg");
+  expect(imageResponse.status()).toBe(200);
+  expect(imageResponse.headers()["content-type"]).toContain("image/svg+xml");
+  const response = await page.goto(articlePath + "?origen=prueba#lectura");
+  expect(response.status()).toBe(200);
+  expect(response.request().redirectedFrom()?.url()).toContain(articlePath + "?origen=prueba");
+  expect(response.request().redirectedFrom()?.redirectedFrom()).toBeNull();
+  await expect(page.getByRole("heading", { name: articleHeading, level: 1 })).toBeVisible();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", articleSummary);
+  expect(new URL(page.url()).pathname).toBe(articlePath);
+  expect(new URL(page.url()).search + new URL(page.url()).hash).toBe("?origen=prueba#lectura");
+  expect((await page.reload()).status()).toBe(200);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://arielaguilarit.github.io" + articlePath + "/",
+  );
+});
+
+test("article index and reading work with keyboard and reduced motion at 320px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(root + "articulos");
+  // The tab order starts at the global skip link and reaches the normal article link.
+  const link = page.getByRole("link", { name: articleHeading });
+  for (
+    let attempt = 0;
+    attempt < 12 && !(await link.evaluate((element) => element === document.activeElement));
+    attempt++
+  ) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Enter");
+  const heading = page.getByRole("heading", { name: articleHeading, level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeVisible();
+  await expect(page).toHaveTitle(articleHeading + " | Ariel Aguilar");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", articleSummary);
+  const article = page.getByRole("article", { name: articleHeading });
+  await expect(article.getByRole("listitem")).toHaveCount(6);
+  const figure = article.getByRole("figure");
+  const image = figure.getByRole("img", {
+    name: /Antes, el servidor devolvía HTTP 404.*Después, GitHub Pages.*HTTP 200/,
+  });
+  await expect(figure.locator("figcaption")).toHaveText(
+    "Esquema del caso real: la pantalla no cambió; la respuesta del servidor sí.",
+  );
+  await expect(image).toHaveAttribute("width", "640");
+  await expect(image).toHaveAttribute("height", "650");
+  await expect.poll(() => image.evaluate((element) => element.naturalWidth)).toBe(640);
+  const figureBox = await image.boundingBox();
+  const sectionBox = await article
+    .getByRole("heading", { name: "Por qué el error no se veía" })
+    .boundingBox();
+  expect(figureBox.width).toBeGreaterThan(200);
+  expect(figureBox.width).toBeLessThan(320);
+  expect(figureBox.height / figureBox.width).toBeCloseTo(650 / 640, 2);
+  expect(figureBox.y + figureBox.height).toBeLessThan(sectionBox.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("link", { name: /Volver a Artículos/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Artículos", level: 1 })).toBeFocused();
+  await expect(page).toHaveTitle("Artículos | Ariel Aguilar");
+  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute(
+    "content",
+    articleSummary,
+  );
+});
+
+test("article text rises once on real scroll without changing its anchor geometry", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.articleArrivals = [];
+    document.addEventListener("animationstart", (event) => {
+      const block = event.target;
+      if (!block.matches?.("[data-article-reveal]")) return;
+      const animation = block
+        .getAnimations()
+        .find((item) => item.animationName === event.animationName);
+      const start = animation?.effect?.getKeyframes().find((frame) => frame.computedOffset === 0);
+      const end = animation?.effect?.getKeyframes().find((frame) => frame.computedOffset === 1);
+      window.articleArrivals.push({
+        id: block.parentElement.id,
+        fromOpacity: Number(start?.opacity),
+        toOpacity: Number(end?.opacity),
+        fromTransform: start?.transform,
+        toTransform: end?.transform,
+        duration: animation?.effect?.getTiming().duration,
+        easing: getComputedStyle(block).animationTimingFunction,
+        anchorTop: block.parentElement.getBoundingClientRect().top + scrollY,
+        anchorHeight: block.parentElement.offsetHeight,
+        clip: getComputedStyle(block).clipPath,
+      });
+    });
+  });
+  await page.goto(articlePath);
+  const section = page.locator("#por-que-el-error-no-se-veia");
+  const block = section.locator("[data-article-reveal]");
+  await expect(block).not.toHaveAttribute("data-article-arrival");
+  await expect(block).toHaveCSS("opacity", "1");
+  const geometry = await section.evaluate((element) => ({
+    top: element.getBoundingClientRect().top + scrollY,
+    height: element.offsetHeight,
+  }));
+  const viewport = page.viewportSize();
+  expect(geometry.top).toBeGreaterThan(viewport.height);
+  const cdp = isMobile ? await page.context().newCDPSession(page) : null;
+  const scroll = async (delta) => {
+    if (cdp) {
+      const x = Math.round(viewport.width / 2);
+      const y = Math.round(viewport.height / 2 + delta / 2);
+      const touch = (type, coordinate) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: coordinate === undefined ? [] : [{ x, y: coordinate }],
+        });
+      await touch("touchStart", y);
+      for (let step = 1; step <= 5; step++) {
+        await touch("touchMove", Math.round(y - (delta * step) / 5));
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+      }
+      await touch("touchEnd");
+    } else {
+      await page.mouse.move(viewport.width / 2, viewport.height / 2);
+      await page.mouse.wheel(0, delta);
+    }
+  };
+  for (
+    let attempt = 0;
+    attempt < 9 && (await block.getAttribute("data-article-arrival")) !== "entered";
+    attempt++
+  ) {
+    const before = await page.evaluate(() => scrollY);
+    await scroll(250);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+  }
+  await expect(block).toHaveAttribute("data-article-arrival", "entered");
+  const arrivals = () =>
+    page.evaluate(() =>
+      window.articleArrivals.filter(({ id }) => id === "por-que-el-error-no-se-veia"),
+    );
+  await expect.poll(arrivals).toHaveLength(1);
+  const [proof] = await arrivals();
+  expect(proof.fromOpacity).toBeCloseTo(0.84);
+  expect(proof.toOpacity).toBe(1);
+  expect(proof.fromTransform).toBe("translateY(28px)");
+  expect(proof.duration).toBe(590);
+  expect(proof.easing).toBe("cubic-bezier(0.28, 0.36, 0.35, 1)");
+
+  expect(proof.toTransform).toBe("none");
+  expect(proof.clip).toBe("none");
+  expect(proof.anchorTop).toBeCloseTo(geometry.top);
+  expect(proof.anchorHeight).toBe(geometry.height);
+  await expect(block).toHaveCSS("opacity", "1");
+  await expect(block).toHaveCSS("transform", "none");
+  const delivered = await page.evaluate(() => scrollY);
+  await scroll(-450);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(delivered);
+  const afterReturning = await page.evaluate(() => scrollY);
+  await scroll(500);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(afterReturning);
+  await expect(section).toBeInViewport();
+  await expect(block).toHaveCSS("transform", "none");
+  expect(await arrivals()).toHaveLength(1);
+  await expect(page.locator("h1[data-article-reveal], #fuentes [data-article-reveal]")).toHaveCount(
+    0,
+  );
+  await page.emulateMedia({ media: "print" });
+  await expect(block).toHaveCSS("animation-name", "none");
+  await expect(block).toHaveCSS("opacity", "1");
+});
+
+test("article fragment, reduced motion and missing observer keep the reading immediately available", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(articlePath + "#que-cambio");
+  const target = page.locator("#que-cambio");
+  const block = target.locator("[data-article-reveal]");
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+  await expect(block).toHaveCSS("animation-name", "none");
+  await expect(block).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: /Cambio y pruebas del portafolio/ })).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(articlePath + "#por-que-el-error-no-se-veia");
+  const reading = page.locator("#por-que-el-error-no-se-veia");
+  await expect(reading).toBeFocused();
+  await expect(reading.locator("[data-article-reveal]")).toHaveCSS("animation-name", "none");
+  await expect(page.locator("[data-article-arrival]")).toHaveCount(0);
+  await page.addInitScript(() => {
+    window.IntersectionObserver = undefined;
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload();
+  await expect(reading).toBeFocused();
+  await expect(reading.locator("[data-article-reveal]")).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-article-arrival]")).toHaveCount(0);
 });
 
 test("directory Lab entry preserves the experiment and fragment without bouncing through Home", async ({
@@ -1577,7 +1808,12 @@ test("each main title types and its introduction rises independently", async ({
       const title = event.target.parentElement.querySelector("[data-editorial-heading]");
       const glyphs = Array.from(title.querySelectorAll(".editorial-glyph"));
       const { transform, clipPath, opacity } = getComputedStyle(event.target);
+      const animation = event.target
+        .getAnimations()
+        .find((item) => item.animationName === event.animationName);
+      const initial = animation?.effect?.getKeyframes().find((frame) => frame.computedOffset === 0);
       window.leadArrivals.push({
+        startOpacity: Number(initial?.opacity),
         title: title.getAttribute("aria-label"),
         visible: glyphs.filter((glyph) => getComputedStyle(glyph).opacity === "1").length,
         total: glyphs.length,
@@ -1620,7 +1856,10 @@ test("each main title types and its introduction rises independently", async ({
     expect(proof.visible).toBeLessThan(proof.total);
     expect(proof.offset).toBeGreaterThan(0);
     expect(proof.clip).toBe("none");
-    expect(proof.opacity).toBeLessThan(0.94);
+    // The event can arrive after the first rendered frame. Assert the initial
+    // opacity on the actual animation, while the live sample still proves motion.
+    expect(proof.startOpacity).toBeLessThan(0.94);
+    expect(proof.opacity).toBeLessThan(1);
     const paragraph = heading.locator("..").locator("[data-editorial-lead]");
     await expect
       .poll(() =>

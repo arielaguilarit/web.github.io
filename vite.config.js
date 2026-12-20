@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, transformWithEsbuild } from "vite";
-import { notFoundPage, publicPageUrl, publicRoutes } from "./src/app/pageLocations";
+import {
+  getArticlePageMetadata,
+  notFoundPage,
+  publicPageUrl,
+  publicRoutes,
+} from "./src/app/pageLocations";
 import { ROUTES } from "./src/app/routes";
 
 const base = "/web.github.io/";
@@ -28,6 +33,23 @@ function releaseCheck() {
   };
 }
 
+function escapeHtml(text) {
+  return text.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
+}
+
+const htmlTitle = /<title>[^<]*<\/title>/;
+const htmlDescription = /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/;
+
 function publicPageEntries() {
   return {
     name: "portfolio-page-entries",
@@ -44,20 +66,43 @@ function publicPageEntries() {
         const ogUrl = /<meta property="og:url" content="[^"]*"\s*\/?>/;
         const robots = /<meta name="robots" content="[^"]*"\s*\/?>/;
         const source = index.source;
-        if (![canonical, ogUrl, robots].every((pattern) => pattern.test(source))) {
+        if (
+          ![canonical, ogUrl, robots, htmlTitle, htmlDescription].every((pattern) =>
+            pattern.test(source),
+          )
+        ) {
           this.error("Cannot generate static entries: the root page metadata is missing.");
+        }
+
+        if (
+          new Set(publicRoutes).size !== publicRoutes.length ||
+          publicRoutes.some((route) => !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/.test(route))
+        ) {
+          this.error("The public route manifest must contain unique static paths.");
         }
 
         for (const route of publicRoutes) {
           if (route === ROUTES.home) continue;
           const url = publicPageUrl(route, base);
-          this.emitFile({
-            type: "asset",
-            fileName: `${route.slice(1)}/index.html`,
-            source: source
-              .replace(canonical, `<link rel="canonical" href="${url}" />`)
-              .replace(ogUrl, `<meta property="og:url" content="${url}" />`),
-          });
+          let html = source
+            .replace(canonical, `<link rel="canonical" href="${url}" />`)
+            .replace(ogUrl, `<meta property="og:url" content="${url}" />`);
+          const metadata = getArticlePageMetadata(route);
+          if (metadata) {
+            const title = escapeHtml(`${metadata.title} | Ariel Aguilar`);
+            const description = escapeHtml(metadata.description);
+            html = html
+              .replace(htmlTitle, () => `<title>${title}</title>`)
+              .replace(
+                htmlDescription,
+                () => `<meta name="description" content="${description}" />`,
+              )
+              .replace(
+                /(<meta (?:property="og:|name="twitter:)(title|description)" content=")[^"]*/g,
+                (_tag, opening, kind) => opening + (kind === "title" ? title : description),
+              );
+          }
+          this.emitFile({ type: "asset", fileName: `${route.slice(1)}/index.html`, source: html });
         }
 
         // Pages serves this shell with status 404; React renders its existing

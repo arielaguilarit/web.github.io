@@ -1,6 +1,6 @@
-import { ROUTES } from "./routes";
+import { publicRoutes } from "./pageLocations";
 
-const titleRoutes: ReadonlySet<string> = new Set(Object.values(ROUTES));
+const titleRoutes: ReadonlySet<string> = new Set(publicRoutes);
 
 export function hasEditorialTitle(path: string | undefined) {
   return path !== undefined && titleRoutes.has(path);
