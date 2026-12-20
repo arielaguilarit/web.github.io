@@ -381,6 +381,75 @@ test("article index and reading work with keyboard and reduced motion at 320px",
   );
 });
 
+test("the entire article card opens the article and reuses stable edge and press feedback", async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize({ width: page.viewportSize().width, height: 480 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(root + "articulos");
+  const card = page.getByRole("link", { name: articleHeading, exact: true });
+  const surface = page.locator('section[data-card-reveal="action"]').filter({ has: card });
+  await expect(surface).toHaveAttribute("data-reveal-state", "pending");
+  await expect(card).toHaveAccessibleDescription(articleSummary);
+  await expect(surface.getByRole("link")).toHaveCount(1);
+  await expect(card.locator("a,button,input,[tabindex]")).toHaveCount(0);
+  const layoutBox = () =>
+    card.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x: x + scrollX, y: y + scrollY, width, height };
+    });
+  const before = await layoutBox();
+  await card.scrollIntoViewIfNeeded();
+  await expect(surface).toHaveAttribute("data-reveal-state", "entered");
+  const edge = await surface.evaluate((element) => {
+    const accent = getComputedStyle(element, "::after");
+    return { animation: accent.animationName, radius: accent.borderTopLeftRadius };
+  });
+  expect(edge).toEqual({ animation: "decision-card-edge", radius: "16px" });
+  expect(await layoutBox()).toEqual(before);
+
+  await card.evaluate((element) => {
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        const target = document.elementFromPoint(event.clientX, event.clientY);
+        if (target?.closest("a") !== element) return;
+        sessionStorage.setItem(
+          "e2e-article-card-press",
+          JSON.stringify({
+            padding: target === element,
+            type: event.pointerType,
+            active: element.hasAttribute("data-decision-pressed"),
+            animation: getComputedStyle(element, "::after").animationName,
+            width: element.getBoundingClientRect().width,
+            height: element.getBoundingClientRect().height,
+          }),
+        );
+      },
+      { once: true },
+    );
+  });
+  const box = await card.boundingBox();
+  const x = box.x + 10;
+  const y = box.y + box.height / 2;
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(page).toHaveURL(new RegExp(articlePath + "$"));
+  await expect(page.getByRole("heading", { level: 1, name: articleHeading })).toBeFocused();
+  const press = await page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("e2e-article-card-press")),
+  );
+  expect(press).toEqual({
+    padding: true,
+    type: isMobile ? "touch" : "mouse",
+    active: true,
+    animation: "decision-card-press",
+    width: before.width,
+    height: before.height,
+  });
+});
+
 test("article text rises once on real scroll without changing its anchor geometry", async ({
   page,
   isMobile,
