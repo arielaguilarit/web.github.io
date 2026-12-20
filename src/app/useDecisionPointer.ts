@@ -6,11 +6,12 @@ const pointerSelector = "[data-decision-pointer]";
 export function useDecisionPointer(pathname: string) {
   useEffect(() => {
     const fine = window.matchMedia?.("(hover: hover) and (pointer: fine)");
-    if (!fine) return;
     let active: HTMLElement | undefined;
     let animationFrame = 0;
     let pointerX = 0;
     let pointerY = 0;
+    let pressed: HTMLElement | undefined;
+    let pressTimer = 0;
 
     function paint() {
       animationFrame = 0;
@@ -56,14 +57,44 @@ export function useDecisionPointer(pathname: string) {
       track(event);
     }
 
-    document.addEventListener("pointerover", activate, { passive: true });
-    window.addEventListener("blur", reset);
-    const unobserve = observeMotionPreference(reset);
-    return () => {
+    function releasePress() {
+      window.clearTimeout(pressTimer);
+      if (pressed) delete pressed.dataset.decisionPressed;
+      pressed = undefined;
+    }
+
+    function press(event: MouseEvent) {
+      if (event.button !== 0 || !allowsMotion() || !(event.target instanceof Element)) return;
+      if (event.type === "click" && event.detail !== 0) return;
+      const control = event.target.closest<HTMLElement>(
+        'a[href][data-decision-pointer="card"], button:not(:disabled)[data-decision-pointer="card"]',
+      );
+      if (!control || control === pressed) return;
+      releasePress();
+      pressed = control;
+      control.dataset.decisionPressed = "";
+      pressTimer = window.setTimeout(releasePress, 250);
+    }
+
+    function clearMotion() {
       reset();
+      releasePress();
+    }
+
+    document.addEventListener("pointerover", activate, { passive: true });
+    document.addEventListener("pointerdown", press, { passive: true });
+    document.addEventListener("pointercancel", releasePress, { passive: true });
+    document.addEventListener("click", press);
+    window.addEventListener("blur", clearMotion);
+    const unobserve = observeMotionPreference(clearMotion);
+    return () => {
+      clearMotion();
       unobserve();
       document.removeEventListener("pointerover", activate);
-      window.removeEventListener("blur", reset);
+      document.removeEventListener("pointerdown", press);
+      document.removeEventListener("pointercancel", releasePress);
+      document.removeEventListener("click", press);
+      window.removeEventListener("blur", clearMotion);
     };
   }, [pathname]);
 }

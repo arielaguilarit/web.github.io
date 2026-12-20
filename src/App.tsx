@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { CinemaStyles } from "./app/cinemaStyles";
 import { DecisionStyles } from "./app/decisionStyles";
+import { useCardAppearance } from "./app/useCardAppearance";
 import { useDecisionPointer } from "./app/useDecisionPointer";
 import { ROUTES } from "./app/routes";
 import { observeRouteMotion } from "./app/useRouteMotion";
@@ -19,6 +20,7 @@ const App = () => {
 
   useEffect(observeRouteMotion, []);
   useDecisionPointer(pathname);
+  useCardAppearance(pathname);
 
   useLayoutEffect(() => {
     if (previousPath.current === pathname) return;

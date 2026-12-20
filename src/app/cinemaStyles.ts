@@ -189,8 +189,11 @@ export const CinemaStyles = createGlobalStyle`
       animation: career-field 108ms linear both;
     }
     [data-editorial-lead] {
-      animation: editorial-lead 510ms cubic-bezier(.23,.7,.25,1) var(--editorial-lead-delay, 460ms) both;
+      animation: editorial-lead 510ms cubic-bezier(.23,.7,.25,1) var(--editorial-lead-delay, 155ms) both;
     }
+    [data-editorial-return] { --editorial-lead-delay: 420ms; }
+    [data-editorial-lead][data-reveal-state="pending"] { animation: none; }
+    [data-editorial-lead][data-reveal-state="entered"] { --editorial-lead-delay: 0ms; }
     @keyframes editorial-lead {
       from { transform: translateY(20px); opacity: .92; }
       to { transform: none; opacity: 1; }
@@ -333,17 +336,12 @@ export const CinemaStyles = createGlobalStyle`
       [data-cinema-timeline] > li dl { animation-range: entry 14% entry 92%; }
       /* Readable even before the first scroll frame. Never move the section,
          its anchor target, or an interactive descendant. */
-      [data-section-rise] > h2,
-      [data-section-rise] > h2 + p:not(:has(a, button, input, select, textarea)) {
+      [data-section-rise] > h2 {
         animation: cinema-section-rise cubic-bezier(.28,.16,.18,1) both;
         animation-timeline: view(block);
         animation-range: cover 1% cover 36%;
       }
-      [data-section-rise] > h2 + p:not(:has(a, button, input, select, textarea)) {
-        --cinema-section-rise: 23px;
-        animation-range: cover 7% cover 43%;
-      }
-      [data-section-rise]:focus-within > :is(h2, h2 + p) { animation: none; }
+      [data-section-rise]:focus-within > h2 { animation: none; }
       @keyframes cinema-section-rise {
         from { transform: translateY(var(--cinema-section-rise, 32px)); opacity: .88; }
         to { transform: none; opacity: 1; }
@@ -385,7 +383,8 @@ export const CinemaStyles = createGlobalStyle`
   }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     [data-editorial-heading="writing"] .editorial-glyph {
-      animation: editorial-glyph 1ms steps(1, end) var(--editorial-delay) both;
+      opacity: 0;
+      animation: editorial-glyph 20ms linear var(--editorial-delay) forwards;
     }
     [data-editorial-chapter="decoding"] .editorial-chapter-final {
       animation: editorial-chapter-restored 260ms steps(1, end) both;
@@ -398,10 +397,11 @@ export const CinemaStyles = createGlobalStyle`
     }
     @keyframes editorial-chapter-restored { from { opacity: 0; } to { opacity: 1; } }
     @keyframes editorial-chapter-mask { from { opacity: 1; } to { opacity: 0; } }
+    /* Reveal at the start of each stagger, never at a floating-point end step. */
     @keyframes editorial-glyph {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      from, to { opacity: 1; }
     }
+
   }
   @media print {
     [data-editorial-heading] .editorial-glyph,

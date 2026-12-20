@@ -21,13 +21,6 @@ export function editorialGraphemes(text: string) {
   return Array.from(text.normalize("NFC"));
 }
 
-export function editorialTiming(text: string, path: string) {
-  const glyphs = editorialGraphemes(text).filter((part) => !/^\s$/.test(part)).length;
-  const duration = Math.min(1200, Math.max(650, (glyphs - 1) * 48));
-  const start = path === ROUTES.home ? 205 : 125;
-  return {
-    start,
-    pace: duration / Math.max(1, glyphs - 1),
-    leadDelay: Math.round(start + duration * 0.62),
-  };
+export function editorialPace(glyphs: number) {
+  return Math.min(54, 1200 / Math.max(1, glyphs - 1));
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Diagram } from "./Diagram";
+import { LabDisclosure } from "./LabDisclosure";
 import { Lab } from "./styles";
 import { modules, navigationCost } from "./navigation";
 import type { ModuleName } from "./navigation";
@@ -65,14 +66,13 @@ export function NavigationLab() {
           metrics={shared}
         />
       </div>
-      <details>
-        <summary>¿Qué queda fuera del modelo?</summary>
+      <LabDisclosure label="¿Qué queda fuera del modelo?">
         <p>
           Contamos dos consultas comunes por arranque y una de datos por visita, incluida la
           inicial. En producción influyen la caché, la descarga de código y la latencia. Menos
           solicitudes por sí solas no demuestran una navegación más rápida.
         </p>
-      </details>
+      </LabDisclosure>
     </Lab>
   );
 }
