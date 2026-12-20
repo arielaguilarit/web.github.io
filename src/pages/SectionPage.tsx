@@ -1,5 +1,6 @@
 import { Catalog } from "../features/labs/Catalog";
 import { RouteMotionLink } from "../components/shared/RouteMotionLink";
+import { notFoundPage } from "../app/pageLocations";
 import { ROUTES } from "../app/routes";
 import PageHeader from "../components/shared/PageHeader";
 import { DetailContent, DetailPage } from "../components/shared/styles";
@@ -45,11 +46,7 @@ export const SectionPage = ({ section }: { section: SectionKey }) => {
 
 export const NotFoundPage = () => (
   <DetailPage>
-    <PageHeader
-      eyebrow="404"
-      title="Página no encontrada"
-      description="La dirección no corresponde a una página del portafolio."
-    />
+    <PageHeader eyebrow="404" title={notFoundPage.title} description={notFoundPage.description} />
     <DetailContent>
       <p>Usa la navegación para explorar el sitio o vuelve a la página principal.</p>
     </DetailContent>

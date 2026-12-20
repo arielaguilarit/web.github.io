@@ -4,6 +4,7 @@ import { CinemaStyles } from "./app/cinemaStyles";
 import { DecisionStyles } from "./app/decisionStyles";
 import { useCardAppearance } from "./app/useCardAppearance";
 import { useDecisionPointer } from "./app/useDecisionPointer";
+import { setPageLocationMetadata } from "./app/pageLocations";
 import { ROUTES } from "./app/routes";
 import { observeRouteMotion } from "./app/useRouteMotion";
 import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
@@ -19,6 +20,7 @@ const App = () => {
   const navigationType = useNavigationType();
 
   useEffect(observeRouteMotion, []);
+  useEffect(() => setPageLocationMetadata(pathname, import.meta.env.BASE_URL), [pathname]);
   useDecisionPointer(pathname);
   useCardAppearance(pathname);
 
@@ -40,14 +42,18 @@ const App = () => {
       <DecisionStyles />
       <MenuButtonFloat />
       <Routes>
-        <Route path={ROUTES.home} element={<ContainerApp />} />
-        <Route path={ROUTES.career} element={<CareerPage />} />
-        <Route path={ROUTES.spaCase} element={<CaseStudyPage />} />
-        <Route path={ROUTES.architecture} element={<SectionPage section="architecture" />} />
-        <Route path={ROUTES.projects} element={<ProjectsPage />} />
-        <Route path={ROUTES.lab} element={<SectionPage section="lab" />} />
-        <Route path={ROUTES.ai} element={<SectionPage section="ai" />} />
-        <Route path={ROUTES.articles} element={<SectionPage section="articles" />} />
+        <Route caseSensitive path={ROUTES.home} element={<ContainerApp />} />
+        <Route caseSensitive path={ROUTES.career} element={<CareerPage />} />
+        <Route caseSensitive path={ROUTES.spaCase} element={<CaseStudyPage />} />
+        <Route
+          caseSensitive
+          path={ROUTES.architecture}
+          element={<SectionPage section="architecture" />}
+        />
+        <Route caseSensitive path={ROUTES.projects} element={<ProjectsPage />} />
+        <Route caseSensitive path={ROUTES.lab} element={<SectionPage section="lab" />} />
+        <Route caseSensitive path={ROUTES.ai} element={<SectionPage section="ai" />} />
+        <Route caseSensitive path={ROUTES.articles} element={<SectionPage section="articles" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>

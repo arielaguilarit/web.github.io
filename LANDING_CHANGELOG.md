@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-12 · Acceso directo por URL
+
+- El build publica un índice estático por ruta declarada, con el mismo código y versión. Los accesos directos válidos resuelven a 200; la página de error conserva HTTP 404 y no redirige a Inicio.
+- El canónico es el directorio con barra de cierre. Una vez cargada la página, el navegador conserva las URL internas de siempre sin recargar ni perder consulta o fragmento. No se cambia el contenido de Artículos.
+
 ## WEB-14 · Contornos de tarjetas
 
 - El acento de entrada sigue la curva real de cada tarjeta; en Lab se alinea con el marco del catálogo y no con un experimento que no esté seleccionado. Un toque en las tarjetas informativas enciende brevemente su contorno sin convertirlas en controles.

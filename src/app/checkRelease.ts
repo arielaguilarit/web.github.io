@@ -21,13 +21,9 @@
   }
 
   function refresh(version: string) {
-    // Reuse the Pages fallback to restore the SPA route after fetching fresh HTML.
-    try {
-      sessionStorage.setItem("spa-path", location.pathname + location.search + location.hash);
-    } catch {
-      return;
-    }
-    const next = new URL(root);
+    // Every public entry now serves its own document. Refreshing the current
+    // address keeps its fragment/query and lets an unknown address stay 404.
+    const next = new URL(location.href);
     next.searchParams.set("__release", version);
     location.replace(next);
   }

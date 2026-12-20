@@ -1,6 +1,6 @@
 # Browser regression tests · WEB-03A
 
-Playwright 1.66.0 runs Chromium without a visible window, on desktop and mobile viewports. The tests use a production build served at /web.github.io/ with the real generated 404.html, emulating direct-link recovery on GitHub Pages. No live site changes, third-party credentials or paid infrastructure.
+Playwright 1.66.0 runs Chromium without a visible window, on desktop and mobile viewports. The tests use a production build served at /web.github.io/ with real directory indexes and the generated 404.html, emulating static GitHub Pages resolution without an SPA rewrite. The first response may redirect a known slashless directory to its canonical URL; missing paths stay HTTP 404. No live site changes, third-party credentials or paid infrastructure.
 
 From the repository root:
 
