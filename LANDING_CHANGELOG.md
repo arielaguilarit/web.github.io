@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-02 · Corrección de seguridad de dependencias de desarrollo
+
+- jsdom 24.1.1 → 27.4.0 (parse5 7.3.0 → 8.1.1, [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)); semver 6.3.1 → 6.3.2 ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)). No existe versión 7.x de parse5 fuera del rango afectado; jsdom 27.4.0 admite Node 22.12 o superior de la rama 22 y parse5 8. No se fuerza auditoría ni se usan overrides. Las 26 entradas runtime y el lockfile E2E permanecen intactos.
+- Se actualiza el inventario de licencias. No se modifican producto, workflows ni controles de CI.
+
 ## WEB-06 · Revisión del caso SPA
 
 - Aclara qué se repetía al pasar de host y qué conservó el shell que implementó el equipo. El autor confirmó la implementación y la mejora percibida por los clientes. Se distinguen el Speed Index aproximado (12 s a 4 s) y la aparición del primer contenido tras el cambio (menos de 3 s). El informe original no acompaña el caso. El caso enlaza a la simulación existente del Lab, no a datos de producción.
