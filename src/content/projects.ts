@@ -29,11 +29,13 @@ export const projects: readonly Project[] = [
     title: "Monitoreo y control de flotas",
     category: "Aplicaciones",
     status: "Proyecto realizado",
-    description: "Seguimiento de vehículos mediante una aplicación web.",
-    technologies: "Geolocalización por GPS.",
-    contribution: "Participé en el desarrollo y coordiné proveedores y recursos.",
+    description:
+      "Control y monitoreo de vehículos mediante una plataforma web conectada a dispositivos GPS.",
+    technologies: "Aplicaciones web y geolocalización GPS.",
+    contribution:
+      "Lideré el diseño, desarrollo y puesta en marcha; coordiné alcance, estimaciones y recursos.",
     evidence:
-      "Fue mi primer proyecto completo, desde la definición del alcance hasta el desarrollo.",
+      "Solución implementada para apoyar la operación de flotas. La validación iterativa permitió incorporar mejoras.",
   },
   {
     id: "integrations",
@@ -41,30 +43,36 @@ export const projects: readonly Project[] = [
     category: "Integraciones",
     status: "Experiencia realizada",
     description:
-      "Intercambio de datos entre aplicaciones de gestión documental y sistemas empresariales.",
-    technologies: "ERP, gestores documentales, APIs y middleware.",
-    contribution: "Analicé y documenté dependencias entre procesos.",
-    evidence: "El análisis permitió identificar qué procesos dependían de cada interfaz.",
+      "Digitalización de procesos mediante firma electrónica e intercambio de datos entre aplicaciones y sistemas empresariales.",
+    technologies: "APIs REST, middleware, SAP, UML y C4.",
+    contribution: "Diseñé e implementé integraciones y documenté sus contratos y dependencias.",
+    evidence:
+      "Se habilitaron flujos digitales e interoperabilidad; no dispongo de indicadores históricos comparables.",
   },
   {
     id: "logistics",
     title: "Seguimiento y automatización logística",
     category: "Integraciones",
     status: "Experiencia realizada",
-    description: "Seguimiento logístico con notificaciones asíncronas.",
+    description:
+      "Integración del CRM con el seguimiento de encomiendas, además de notificaciones asíncronas.",
     technologies: "JavaScript, CRM, servicios en la nube y colas.",
-    contribution: "Trabajé en el envío concurrente de correos mediante colas.",
-    evidence: "Contribuí a estabilizar los envíos. No dispongo de cifras comparables.",
+    contribution:
+      "Diseñé la integración y colaboré en la estabilización del envío concurrente mediante colas.",
+    evidence:
+      "Información centralizada y mejor trazabilidad comercial y operacional. No dispongo de cifras comparables.",
   },
   {
     id: "authorizations",
     title: "Autorizaciones transversales",
     category: "Aplicaciones",
     status: "Desarrollo realizado",
-    description: "Autorizaciones compartidas por varios procesos con requisitos de auditoría.",
-    technologies: "Interfaz web y servicios de autorización.",
-    contribution: "Desarrollé el módulo junto con especialistas en servicios y operación.",
-    evidence: "El módulo se desarrolló con requisitos de trazabilidad y control.",
+    description: "Gestión de autorizaciones transversal para diferentes procesos de negocio.",
+    technologies: "Frontend, APIs y gestión de permisos.",
+    contribution:
+      "Participé en el rediseño junto con especialistas en frontend, servicios y operación.",
+    evidence:
+      "La solución incorporó una arquitectura de permisos más flexible y trazable para futuras capacidades.",
   },
   {
     id: "spa",
@@ -73,8 +81,10 @@ export const projects: readonly Project[] = [
     status: "Evolución implementada",
     description: "La navegación entre hosts repetía llamadas a servicios y recargaba la interfaz.",
     technologies: "SPA, módulos remotos y Lighthouse.",
-    contribution: "Propuse mantener la navegación y la sesión en un shell persistente.",
-    evidence: "El caso detalla el diagnóstico y lo observado en las pruebas del proyecto.",
+    contribution:
+      "Lideré el diseño, implementación junto al equipo y salida a producción de un shell persistente.",
+    evidence:
+      "Speed Index aproximado de 12 a 4 s; primer contenido después del cambio en menos de 3 s. El caso explica los límites de la medición.",
     route: ROUTES.spaCase,
     linkLabel: "Ver caso de evolución de plataforma",
   },
@@ -87,8 +97,9 @@ export const projects: readonly Project[] = [
       "Esta página personal en React evolucionó hasta incluir un laboratorio interactivo.",
     technologies: "React, TypeScript, Vite, Vitest, Playwright y GitHub Actions.",
     contribution: "Incorporé revisiones por PR, pruebas automáticas y desarrollo asistido por IA.",
-    evidence: "Engineering Lab permite reproducir fallos y reintentos en una cola simulada.",
-    route: ROUTES.home,
-    linkLabel: "Explorar portafolio",
+    evidence:
+      "El sitio incorpora CI, pruebas de regresión y un laboratorio de simulaciones de integración, navegación y agentes.",
+    route: ROUTES.lab,
+    linkLabel: "Explorar Engineering Lab",
   },
 ];

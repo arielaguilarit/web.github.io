@@ -20,12 +20,18 @@ export const SectionPage = ({ section }: { section: Exclude<SectionKey, "article
           <section>
             <h2>Casos de arquitectura</h2>
             <p>
-              En una plataforma con varios hosts, propuse mantener la navegación y la sesión en una
-              capa común.
+              Al cambiar de módulo en una plataforma distribuida, la aplicación volvía a cargar
+              información común. El reto fue decidir qué debía conservar el contenedor y qué
+              responsabilidad pertenecía a cada módulo.
             </p>
             <p>
               <RouteMotionLink to={ROUTES.spaCase}>
                 Ver caso de evolución de plataforma
+              </RouteMotionLink>
+            </p>
+            <p>
+              <RouteMotionLink to={`${ROUTES.lab}?demo=microfrontends`}>
+                Explorar la simulación de navegación
               </RouteMotionLink>
             </p>
           </section>
@@ -33,8 +39,18 @@ export const SectionPage = ({ section }: { section: Exclude<SectionKey, "article
           <section>
             <h2>Cómo reviso los cambios</h2>
             <p data-component-rise="highlight">
-              Antes de integrar una propuesta, reviso el diff y los resultados de las pruebas
-              unitarias y de navegación.
+              El flujo parte de un objetivo acotado y de instrucciones verificables. La IA puede
+              explorar dependencias, preparar un cambio y sugerir pruebas; antes de integrarlo,
+              reviso el diff, los resultados y el impacto sobre el sistema.
+            </p>
+            <p>
+              Un resultado de CI no reemplaza el juicio del equipo. Cuando una prueba falla,
+              verifico la causa, ajusto la propuesta y vuelvo a validar.
+            </p>
+            <p>
+              <RouteMotionLink to={`${ROUTES.lab}?demo=agentes`}>
+                Explorar la simulación del flujo de agentes
+              </RouteMotionLink>
             </p>
           </section>
         )}

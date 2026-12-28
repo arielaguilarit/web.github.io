@@ -7,8 +7,9 @@ const CareerPreview = () => (
     <p className="section-eyebrow">Del desarrollo al liderazgo</p>
     <h2>Mi evolución profesional</h2>
     <p>
-      Mi primer proyecto fue un sistema de seguimiento por GPS. Años después, me tocó liderar un
-      equipo que mantenía código en el que yo mismo había trabajado.
+      Pasé de diseñar una aplicación de principio a fin a conectar plataformas, crear capacidades
+      compartidas y liderar decisiones de arquitectura. Cada etapa explica qué aprendí y cómo cambió
+      mi responsabilidad.
     </p>
     <PreviewGrid>
       {careerStages.map((stage) => (

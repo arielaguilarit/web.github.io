@@ -6,8 +6,8 @@ const EngineeringPrinciples = () => (
     <p className="section-eyebrow">Criterios para decidir</p>
     <h2>Principios de ingeniería</h2>
     <p>
-      Antes de aprobar un cambio, reviso qué ganamos, qué riesgo asumimos y cómo sabremos si
-      funcionó.
+      Cuatro preguntas que uso para revisar una decisión técnica, ya sea una integración, una
+      refactorización o una propuesta generada por IA.
     </p>
     <PrincipleGrid>
       {principles.map(([title, description]) => (

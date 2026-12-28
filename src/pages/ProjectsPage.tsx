@@ -7,7 +7,7 @@ const ProjectsPage = () => (
     <PageHeader
       eyebrow="Portafolio"
       title="Proyectos"
-      description="Filtra los proyectos por área para explorar en qué trabajé, qué propuse y qué puedes consultar en este sitio."
+      description="Explora problemas concretos, tecnologías, responsabilidades y resultados de proyectos implementados. Los experimentos de este portafolio aparecen identificados como simulaciones."
     />
     <DetailContent>
       <ProjectCatalog />

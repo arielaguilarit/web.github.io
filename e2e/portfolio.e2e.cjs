@@ -539,12 +539,49 @@ test("article text rises once on real scroll without changing its anchor geometr
   expect(proof.anchorHeight).toBe(geometry.height);
   await expect(block).toHaveCSS("opacity", "1");
   await expect(block).toHaveCSS("transform", "none");
-  const delivered = await page.evaluate(() => scrollY);
-  await scroll(-450);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(delivered);
-  const afterReturning = await page.evaluate(() => scrollY);
-  await scroll(500);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(afterReturning);
+  // Mobile gestures can continue with inertia after touchEnd. Measure the actual
+  // anchor after scrolling settles, scroll back above the section, then
+  // re-enter it with trusted input rather than assuming a fixed delta lands there.
+  const settle = async () => {
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const initial = scrollY;
+          for (let frame = 0; frame < 8; frame++) {
+            await new Promise(requestAnimationFrame);
+            if (scrollY !== initial) return false;
+          }
+          return true;
+        }),
+      )
+      .toBe(true);
+  };
+  const bounds = () =>
+    section.evaluate((element) => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return { top, bottom };
+    });
+  const move = async (delta) => {
+    const before = await page.evaluate(() => scrollY);
+    await scroll(delta);
+    if (delta < 0) {
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(before);
+    } else {
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+    }
+    await settle();
+  };
+  await settle();
+  for (let attempt = 0; attempt < 12 && (await bounds()).top < viewport.height; attempt++) {
+    await move(-350);
+  }
+  expect((await bounds()).top).toBeGreaterThanOrEqual(viewport.height);
+  await expect(section).not.toBeInViewport();
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const { top, bottom } = await bounds();
+    if (top < viewport.height && bottom > 0) break;
+    await move(top >= viewport.height ? 180 : -180);
+  }
   await expect(section).toBeInViewport();
   await expect(block).toHaveCSS("transform", "none");
   expect(await arrivals()).toHaveLength(1);
@@ -1920,7 +1957,7 @@ test("each main title types and its introduction rises independently", async ({
       if (event.animationName !== "editorial-lead") return;
       const title = event.target.parentElement.querySelector("[data-editorial-heading]");
       const glyphs = Array.from(title.querySelectorAll(".editorial-glyph"));
-      const { transform, clipPath, opacity } = getComputedStyle(event.target);
+      const { transform, clipPath, opacity, height } = getComputedStyle(event.target);
       const animation = event.target
         .getAnimations()
         .find((item) => item.animationName === event.animationName);
@@ -1933,7 +1970,8 @@ test("each main title types and its introduction rises independently", async ({
         offset: new DOMMatrixReadOnly(transform).m42,
         clip: clipPath,
         opacity: Number(opacity),
-        height: event.target.getBoundingClientRect().height,
+        // Compare the exact layout height, not the floating-point transformed rectangle.
+        height,
       });
     });
   });
@@ -1978,7 +2016,7 @@ test("each main title types and its introduction rises independently", async ({
       .poll(() =>
         paragraph.evaluate((el) => ({
           opacity: Number(getComputedStyle(el).opacity),
-          height: el.getBoundingClientRect().height,
+          height: getComputedStyle(el).height,
           clip: getComputedStyle(el).clipPath,
         })),
       )

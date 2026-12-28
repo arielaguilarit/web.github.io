@@ -12,116 +12,116 @@ export type SkillGroup = readonly [category: string, skills: readonly string[]];
 export const careerStages: readonly CareerStage[] = [
   {
     stage: "Monitoreo y control de flotas",
-    title: "Mi primer proyecto de principio a fin",
-    context: "Participé en el desarrollo de una aplicación web para seguir flotas mediante GPS.",
-    challenge: "Tuve que definir el alcance, estimar el presupuesto y coordinar proveedores.",
-    learning: "Aprendí a estimar el trabajo que rodea al código.",
-    transition: "El siguiente reto fue coordinar entregas con otros equipos.",
+    title: "De una necesidad a una solución en operación",
+    context:
+      "Lideré el diseño y la implementación de una aplicación web de seguimiento de flotas mediante GPS.",
+    challenge:
+      "Definí el alcance, estimé plazos y presupuesto, coordiné recursos y validé las entregas con el cliente.",
+    learning:
+      "Aprendí que resolver un problema incluye entender la operación y acordar qué valor debe entregar cada iteración.",
+    transition: "Luego profundicé en cómo organizar la evolución de software existente.",
   },
   {
     stage: "Evolución de sistemas de software",
-    title: "Coordinar una entrega",
-    context: "Participé en el análisis, desarrollo y mantenimiento de sistemas.",
-    challenge: "Una corrección podía afectar tanto a las pruebas como al calendario de entrega.",
-    learning: "Aprendí a acordar responsabilidades antes de iniciar un cambio.",
-    transition: "Al integrar plataformas, también tuve que rastrear dependencias entre sistemas.",
+    title: "Hacer que los cambios sean repetibles",
+    context:
+      "Desarrollé y mantuve plataformas web; participé desde el levantamiento de requerimientos hasta las pruebas y el soporte.",
+    challenge:
+      "Una corrección debía preservar funcionalidades existentes y atender las necesidades de los usuarios.",
+    learning:
+      "La documentación del ciclo de software me ayudó a vincular decisiones, casos de uso y validaciones.",
+    transition: "Al integrar sistemas, ese mismo criterio pasó a abarcar procesos completos.",
   },
   {
     stage: "Integración de plataformas",
-    title: "Seguir un proceso entre sistemas",
-    context: "Trabajé en integraciones entre gestores documentales, ERP y APIs.",
+    title: "Seguir el dato más allá de una aplicación",
+    context:
+      "Diseñé APIs REST, middleware e integraciones con sistemas empresariales y una API de firma electrónica.",
     challenge:
-      "Necesitaba entender qué procesos dependían de cada interfaz y a quién afectaría un cambio.",
-    learning: "Seguir el recorrido de los datos me ayudó a identificar dependencias.",
-    transition: "En logística, ese recorrido incluía tareas asíncronas.",
+      "Entender qué procesos dependían de cada contrato y cómo sostener su continuidad operacional.",
+    learning:
+      "Usé UML y C4 para documentar arquitectura y Bash para automatizar tareas repetitivas.",
+    transition: "La integración se convirtió en una forma de construir capacidades transversales.",
   },
   {
     stage: "Seguimiento y automatización logística",
-    title: "Gestionar tareas concurrentes",
+    title: "Conectar información para mejorar la operación",
     context:
-      "Como desarrollador full stack, trabajé en integraciones de seguimiento logístico con JavaScript y un CRM.",
-    challenge: "Colaboré en la estabilización del envío concurrente de correos mediante colas.",
+      "Como desarrollador full stack, integré el CRM con una plataforma de seguimiento logístico y trabajé en notificaciones mediante colas.",
+    challenge:
+      "Centralizar información comercial y operacional sin perder trazabilidad ni estabilidad de los envíos.",
     learning:
-      "Aprendí a distinguir los ajustes operativos urgentes de las propuestas de modernización.",
-    transition: "Después, el reto pasó de coordinar envíos a hacer trazables las autorizaciones.",
+      "Entendí que una integración aporta valor cuando los distintos componentes trabajan como un proceso coordinado.",
+    transition: "Después apliqué esa visión a plataformas digitales de mayor criticidad.",
   },
   {
     stage: "Autorizaciones transversales",
-    title: "Hacer trazable una autorización",
-    context: "Desarrollé un módulo de autorizaciones compartido por distintos procesos.",
+    title: "Construir capacidades que otros equipos puedan reutilizar",
+    context:
+      "Participé en el rediseño del módulo de autorizaciones y en el desarrollo de componentes y librerías compartidos.",
     challenge:
-      "La interfaz y los servicios debían conservar la información necesaria para auditar cada decisión.",
+      "Hacer flexible la gestión de permisos, con contratos claros y trazabilidad entre interfaz y servicios.",
     learning:
-      "Trabajar con especialistas en backend, operaciones y bases de datos me enseñó a revisar el flujo completo.",
-    transition: "Empecé a aplicar esa mirada a la plataforma frontend.",
+      "Trabajar con desarrollo, arquitectura, QA y operación reforzó la importancia de diseñar más allá de un módulo.",
+    transition: "Esa mirada integral fue decisiva al modernizar la arquitectura frontend.",
   },
   {
     stage: "Evolución de arquitectura Frontend",
-    title: "Detectar el coste de una recarga",
-    context: "Además de desarrollar, revisaba código y participaba en despliegues y monitoreo.",
-    challenge: "Al navegar entre módulos, la plataforma repetía consultas y recargaba la interfaz.",
+    title: "Convertir una hipótesis de rendimiento en una mejora real",
+    context:
+      "Como Technical Lead, diseñé una evolución hacia una SPA modular y coordiné su implementación con el equipo.",
+    challenge:
+      "Al navegar entre hosts, la plataforma repetía consultas y recargaba elementos comunes.",
     learning:
-      "Relacioné las demoras con la separación entre hosts y propuse la SPA con shell persistente que el equipo implementó.",
-    transition: "Presentar el análisis me acercó al liderazgo técnico.",
+      "Medir el recorrido del usuario con Lighthouse permitió orientar la decisión y contrastar el resultado tras implementar y desplegar.",
+    transition: "El caso ilustra cómo conecto arquitectura, ejecución y experiencia del cliente.",
   },
   {
     stage: "Liderazgo técnico y calidad",
-    title: "Acompañar las decisiones del equipo",
+    title: "Elevar la capacidad de decisión del equipo",
     context:
-      "Asumí la responsabilidad técnica de un equipo y de repositorios que conocía como desarrollador.",
-    challenge: "Me correspondía equilibrar entregas, riesgo operativo y deuda técnica.",
+      "Hoy lidero la evolución técnica de plataformas y acompaño a los equipos desde la definición de arquitectura hasta producción.",
+    challenge:
+      "Equilibrar evolución del negocio, calidad, rendimiento, seguridad y capacidad de mantenimiento.",
     learning:
-      "Aprendí a explicar los criterios de una revisión para que el equipo pudiera aplicarlos en otros cambios.",
-    transition: "Hoy uso ese mismo criterio al revisar código generado con IA.",
+      "Acordar criterios de aceptación, revisar alternativas con distintas disciplinas y compartir aprendizajes ayuda a que el equipo decida con autonomía.",
+    transition:
+      "Exploro IA para potenciar esas capacidades, no para reemplazar el criterio técnico.",
   },
 ];
 
 export const contributions: readonly EditorialPair[] = [
   [
     "Evolución de plataformas",
-    "Divido una migración en entregas que puedan convivir con el sistema actual.",
+    "Diseño estrategias incrementales para modernizar sistemas en uso, considerando contratos, compatibilidad y recuperación.",
   ],
   [
-    "Arquitectura de soluciones",
-    "Reviso los contratos entre servicios y el impacto de cambiar una interfaz.",
-  ],
-  ["Arquitectura Frontend", "Evalúo qué debe persistir al navegar y qué puede cargar cada módulo."],
-  [
-    "Developer Experience",
-    "Automatizo comprobaciones repetitivas para que las revisiones se centren en el comportamiento.",
+    "Arquitectura y capacidades compartidas",
+    "Conecto frontend, backend e integraciones; promuevo componentes reutilizables, observabilidad y estándares de ingeniería.",
   ],
   [
-    "Liderazgo técnico",
-    "Coordino revisiones entre desarrollo y operaciones cuando un cambio afecta a ambos.",
+    "Liderazgo y colaboración",
+    "Alineo arquitectura, desarrollo, QA y negocio alrededor del problema, las alternativas y la evidencia de aceptación.",
   ],
   [
-    "AI Engineering",
-    "Uso asistentes para explorar repositorios, redactar documentación y proponer casos de prueba.",
+    "Ingeniería asistida por IA",
+    "Automatizo tareas repetitivas, exploro repositorios y propongo pruebas; el equipo conserva la revisión y la decisión.",
   ],
 ];
 
 export const principles: readonly EditorialPair[] = [
-  ["Comprender antes de cambiar", "¿Qué restricción explica el diseño actual?"],
-  ["Evolucionar antes que reescribir", "¿Podemos sustituir una pieza sin migrar todo el sistema?"],
-  ["Medir antes de asumir", "¿Qué dato refutaría nuestra hipótesis?"],
+  [
+    "Comprender antes de cambiar",
+    "¿Qué necesidad, restricción o dependencia explica el diseño actual?",
+  ],
+  [
+    "Evolucionar antes que reescribir",
+    "¿Podemos validar una mejora por etapas, preservar contratos y revertirla?",
+  ],
+  ["Medir antes de asumir", "¿Qué señal, prueba o dato demuestra que el cambio aporta valor?"],
   [
     "Diseñar para quienes mantienen",
-    "¿Podrá otro equipo diagnosticar un fallo con la información disponible?",
-  ],
-  ["Hacer explícitas las decisiones", "¿Dónde quedó registrado el motivo de esta elección?"],
-  ["Considerar la operación", "¿Cómo recuperamos la versión anterior?"],
-  [
-    "Automatizar cuando reduce riesgo",
-    "¿Qué error recurrente podría detectar la integración continua?",
-  ],
-  ["Elegir según el contexto", "¿Compensa la nueva dependencia el coste de mantenerla?"],
-  [
-    "Tratar la plataforma como producto interno",
-    "¿Qué paso de la entrega obliga al equipo a pedir ayuda?",
-  ],
-  [
-    "Verificar las sugerencias de la IA",
-    "¿Qué parte de la respuesta del asistente verificamos de forma independiente?",
+    "¿Dejamos decisiones, pruebas y responsabilidades claras para el próximo cambio, incluso si se propuso con IA?",
   ],
 ];
 
