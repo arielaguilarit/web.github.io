@@ -14,12 +14,6 @@ description: Validar pruebas, dependencias, secretos y seguridad de un sitio pú
 9. Mantener Prettier independiente de ESLint, eslint-config-prettier al final del flat config y format:check bloqueante en el check obligatorio Lint, test and build. No instalar plugins redundantes de formato ni formatear lockfiles o avisos de terceros.
 10. WEB-03D: Fast CI omite temporalmente comparaciones visuales; declarar pendiente, no aprobada. Ejecutar regresión visual Playwright en Full CI manual antes de releases importantes (e2e/README.md), comparar capturas y diffs de escritorio/móvil y revisar errores y layout. Referencias faltantes o diferencias inesperadas bloquean entrega. No regenerar referencias ni relajar tolerancia sin autorización explícita y evidencia. No declarar inspección visual sin haber abierto las imágenes.
 
-## Prevalidación local obligatoria
+## Prevalidación
 
-Antes de cada commit (incluido `--amend`), ejecutar desde la raíz y conservar evidencia de los resultados reales.
-
-```sh
-npm ci && npm run format && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
-```
-
-Revisar el diff tras el formato y completar las auditorías y Playwright funcional de AGENTS.md. Si falla algún control, corregir la causa y repetir la validación. No hacer commit ni push hasta que todos los controles locales aprueben sobre los cambios finales. Si hay un bloqueo, informarlo sin atribuir resultados sin evidencia.
+Aplicar AGENTS.md como única fuente de verdad para los controles locales y la ruta de navegador WEB-03E. Registrar evidencia real y conservar los requisitos de integración y revisión visual.

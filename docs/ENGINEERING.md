@@ -51,6 +51,10 @@ Prettier y eslint-config-prettier como devDependencies con versiones exactas; .p
 ## Regresión visual · WEB-03C
 Ver e2e/README.md y .agents/skills/visual-regression/SKILL.md. Ocho referencias iniciales tomadas de la versión desplegada 256ce7a, comparación originalmente en el check Playwright obligatorio, capturas y diferencias en artefactos por siete días. CI no actualiza referencias. Cambios visuales intencionales requieren aprobación del propietario y evidencia antes/después. No equivale a cobertura de todos los navegadores ni inspección visual sin abrir imágenes.
 
+## Prevalidación de navegador · WEB-03E
+
+AGENTS.md define la ruta local preferente y la contingencia CI canónica ante impedimento de infraestructura acreditado. El preflight ejecuta Chromium real con Playwright fijado; sus pruebas unitarias son sintéticas y no acreditan el producto. Los checks, la revisión de evidencia y las aprobaciones de integración mantienen su alcance. No se agrega infraestructura.
+
 ## Fast CI temporal · WEB-03D
 
 Decisión autorizada: PRs conservan calidad, seguridad, compilación y Playwright funcional en escritorio y móvil. El mismo check Playwright headless regression ejecuta solo portfolio.e2e.cjs en PRs; Full CI por workflow_dispatch conserva la suite completa y el control negativo. No se alteran pruebas, referencias, umbrales ni reglas de protección. Consultar e2e/README.md.

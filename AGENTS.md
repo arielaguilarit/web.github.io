@@ -10,7 +10,7 @@
 1. Leer ticket, dependencias, criterios y código afectado; declarar alcance, riesgos y plan. Registrar En curso en Trello si hay acceso.
 2. Crear rama `feature/WEB-NN-descripcion` desde master. Mantener cambios acotados; no escribir directamente a master.
 3. Implementar y probar; actualizar documentación, ADR y changelog cuando corresponda.
-4. Completar la prevalidación local obligatoria. Ejecutar `npm audit --audit-level=high` y `npm audit --omit=dev --audit-level=moderate`, revisar diff y secretos. Ejecutar `npm ci --prefix e2e --ignore-scripts --no-fund`, `npm audit --prefix e2e --audit-level=low`, `npm --prefix e2e run install:browsers` y `npm --prefix e2e run test:functional` en desarrollo y `npm --prefix e2e test` para Full CI cuando corresponda. Los checks CI y E2E del PR deben aprobarse antes de la integración. Ampliar regresiones para rutas directas, móvil y teclado según alcance. Reportar comandos y resultados reales; si no se pueden ejecutar, declarar bloqueo.
+4. Cumplir la prevalidación y la ruta de navegador de la sección siguiente. Los checks CI y E2E deben aprobarse sobre el candidato exacto antes de integrar. Ampliar regresiones para rutas directas, móvil y teclado según alcance; registrar evidencias y límites.
 5. Conventional Commits, un commit final por feature, historial lineal (rebase de rama local cuando proceda). PR con ID, criterios, cambios, riesgos, evidencias y rollback. Nunca autoaprobar ni fusionar PR propio. Usuario aprueba. Despliegue a Pages solo desde master mediante CI.
 6. Sincronizar estado y evidencia en Trello. Completado solo tras aceptación y verificación del despliegue si aplica; si falta acceso, reportar sin inventar sincronización.
 
@@ -22,7 +22,15 @@ Antes de cada commit (incluido `--amend`), ejecutar desde la raíz y conservar e
 npm ci && npm run format && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Revisar el diff tras el formato y completar las auditorías y Playwright funcional de AGENTS.md. Si falla algún control, corregir la causa y repetir la validación. No hacer commit ni push hasta que todos los controles locales aprueben sobre los cambios finales. Si hay un bloqueo, informarlo sin atribuir resultados sin evidencia.
+Revisar el diff y secretos; completar las auditorías `npm audit --audit-level=high`, `npm audit --omit=dev --audit-level=moderate`, `npm ci --prefix e2e --ignore-scripts --no-fund`, `npm audit --prefix e2e --audit-level=low` y `npm --prefix e2e run test:preflight`. Todos estos controles no-browser deben aprobarse antes de commit o push. No confundir una falla de prueba con un impedimento de entorno.
+
+### Ruta de navegador · WEB-03E
+
+- Ejecutar `npm --prefix e2e run check:browser` con el Playwright fijado por el lockfile. El preflight realiza un lanzamiento, navegación y cierre reales: AVAILABLE (0) permite continuar; UNAVAILABLE (2) acredita ejecutable o bibliotecas faltantes; ERROR (1) exige investigar. El preflight no es una prueba de producto.
+- Si el navegador está disponible, ejecutar localmente `npm --prefix e2e run test:functional` y la suite completa cuando corresponda. Cualquier fallo debe investigarse y corregirse; no cambiar de ruta para ocultarlo.
+- Si falta Chromium o sus bibliotecas, intentar la instalación oficial `npm --prefix e2e run install:browsers` una vez, salvo evidencia vigente del mismo entorno y versión fijada que acredita la imposibilidad. Volver a ejecutar el preflight si la instalación resulta exitosa. Con impedimento de infraestructura comprobado, registrar entorno, versión, comandos, resultado y ausencia de ejecución local. Un ERROR indeterminado no autoriza esta ruta.
+- Con los controles no-browser aprobados y el impedimento acreditado, usar la ruta CI canónica existente: un commit final por feature, PR en borrador, Fast CI funcional desktop/móvil y demás checks sobre su SHA vigente; sin excepciones individuales ni aprobación adicional para abrir el borrador. No marcar listo ni fusionar mientras los checks falten o fallen; aplicar Full CI y revisión de evidencia según WEB-03D, y mantener aprobación humana de integración. Al actualizar el SHA, revalidar. No modificar tests, tolerancias, snapshots, permisos ni workflows para obtener verde. No declarar aprobado el navegador local ni una inspección visual que no se realizó.
+- Si ni local ni CI pueden ejecutar las pruebas requeridas, bloquear la entrega. Volver a la ruta local cuando el preflight real lo permita. No introducir servicios, privilegios ni costos para resolver un bloqueo de plataforma sin aprobación.
 
 ## Seguridad, costos y privacidad
 - Repositorio público: no publicar secretos, tokens, PII, datos de clientes, configuraciones internas, nombres de sistemas privados ni detalles de seguridad corporativa. Usar datos sintéticos. No repetir secretos detectados; detener y solicitar rotación.

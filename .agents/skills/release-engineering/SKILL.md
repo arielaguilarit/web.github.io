@@ -10,12 +10,6 @@ description: Preparar PR, validar CI, despliegue GitHub Pages y trazabilidad con
 5. Si falla, informar estado y bloqueo; rollback por revert aprobado, no force push a master.
 6. Durante WEB-03D exigir pruebas funcionales desktop/móvil en cada PR y registrar visual diferida; solicitar Full CI manual sobre el SHA candidato antes de releases importantes con reporte, capturas y diferencias. Confirmar que CI no actualiza referencias. Tras deploy verificar rutas y apariencia cuando haya navegador disponible; distinguir comparación automatizada de inspección real y no delegar QA repetitivo al propietario.
 
-## Prevalidación local obligatoria
+## Prevalidación
 
-Antes de cada commit (incluido `--amend`), ejecutar desde la raíz y conservar evidencia de los resultados reales.
-
-```sh
-npm ci && npm run format && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
-```
-
-Revisar el diff tras el formato y completar las auditorías y Playwright funcional de AGENTS.md. Si falla algún control, corregir la causa y repetir la validación. No hacer commit ni push hasta que todos los controles locales aprueben sobre los cambios finales. Si hay un bloqueo, informarlo sin atribuir resultados sin evidencia.
+Aplicar AGENTS.md como única fuente de verdad para los controles locales y la ruta de navegador WEB-03E. Registrar evidencia real y conservar los requisitos de integración y revisión visual.
