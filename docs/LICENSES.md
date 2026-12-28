@@ -1,20 +1,21 @@
 # Inventario de licencias y atribuciones · WEB-02F
 
-Inventario original WEB-02F, actualizado por WEB-02G y WEB-04 sobre master 6cd6714 y lockfile regenerado con npm. El inventario refleja las entradas de los lockfiles, no paquetes únicos ni contenido exacto del bundle.
+Inventario original WEB-02F, actualizado por WEB-02G y WEB-04 sobre master 6cd6714; revisado en la corrección de seguridad sobre master 18545e7 con lockfile regenerado con npm. El inventario refleja las entradas de los lockfiles, no paquetes únicos ni contenido exacto del bundle.
 
 | Licencia declarada | Lockfile principal | Lockfile E2E |
 |---|---:|---:|
 | Apache-2.0 | 19 | 3 |
-| BlueOak-1.0.0 | 2 | 0 |
+| BlueOak-1.0.0 | 5 | 0 |
 | BSD-2-Clause | 8 | 0 |
 | BSD-3-Clause | 3 | 0 |
 | CC-BY-4.0 | 1 | 0 |
-| ISC | 14 | 0 |
-| MIT | 397 | 0 |
-| MIT-0 | 1 | 0 |
+| CC0-1.0 | 1 | 0 |
+| ISC | 13 | 0 |
+| MIT | 390 | 0 |
+| MIT-0 | 2 | 0 |
 | Sin metadata (react-icons) | 1 | 0 |
 | Python-2.0 | 1 | 0 |
-| Total | 447 | 3 |
+| Total | 444 | 3 |
 
 26 entradas del lockfile principal no están marcadas como dev. El paquete react-icons 5.1.0 declara licencia MIT del wrapper en su [LICENSE](https://github.com/react-icons/react-icons/blob/v5.1.0/LICENSE), pero los iconos mantienen las licencias de sus proyectos originales. El [README de esa versión](https://github.com/react-icons/react-icons/blob/v5.1.0/README.md) identifica las colecciones y versiones. caniuse-lite declara CC-BY-4.0 y pertenece a la cadena de desarrollo.
 
@@ -27,6 +28,8 @@ Inventario original WEB-02F, actualizado por WEB-02G y WEB-04 sobre master 6cd67
 | CgMenuGridO | css.gg 2.1.1 | MIT | [Licencia 2.1.1](https://github.com/astrit/css.gg/blob/2.1.1/LICENSE) |
 
 Copias de los avisos originales en docs/licenses/. El postbuild recoge los archivos LICENSE, LICENCE, NOTICE, COPYING y COPYRIGHT presentes en las dependencias de ejecución instaladas, con sus versiones; añade los avisos de iconos y sus fuentes, y publica un enlace accesible desde Contacto. La conversión a componentes React y el tamaño/color de los SVG se indican en la atribución. No se declara que todos los paquetes inventariados estén realmente en el bundle; la cobertura es conservadora. Cambios en iconos o versiones requieren revisar el inventario. WEB-04 agrega únicamente herramientas de desarrollo TypeScript, typescript-eslint, Prettier y eslint-config-prettier, con sus dependencias transitivas; no introduce dependencias de ejecución. Las dos nuevas entradas BlueOak-1.0.0 son dependencias de desarrollo (minimatch y nonrecursive-glob-match), no recursos distribuidos por el sitio.
+
+La corrección de seguridad actualiza jsdom y sus dependencias transitivas de desarrollo. Las nuevas entradas BlueOak-1.0.0 corresponden a lru-cache; mdn-data declara CC0-1.0 y @csstools/css-syntax-patches-for-csstree declara MIT-0. Las 26 entradas de ejecución permanecen idénticas. Los avisos publicados no cambian por esta actualización.
 
 ## Política de licencia del portafolio
 
