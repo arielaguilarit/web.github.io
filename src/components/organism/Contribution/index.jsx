@@ -6,8 +6,8 @@ const Contribution = () => (
     <p className="section-eyebrow">Trabajo con equipos</p>
     <h2>En qué puedo aportar</h2>
     <p>
-      El punto de partida puede ser una integración frágil, una entrega difícil de repetir o una
-      decisión de arquitectura pendiente.
+      Estas son las capacidades que aplico según la necesidad: desde resolver una integración hasta
+      acompañar una modernización y mejorar la forma en que el equipo entrega software.
     </p>
     <SkillGroups>
       {contributions.map(([title, description]) => (

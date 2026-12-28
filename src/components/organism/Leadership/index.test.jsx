@@ -7,7 +7,7 @@ describe("Leadership", () => {
     render(<Leadership />);
 
     expect(screen.getByRole("heading", { name: "Mi enfoque" })).toBeInTheDocument();
-    expect(screen.getAllByRole("article")).toHaveLength(6);
+    expect(screen.getAllByRole("article")).toHaveLength(3);
     expect(screen.getByText("Leer el sistema y sus restricciones")).toBeInTheDocument();
   });
 });

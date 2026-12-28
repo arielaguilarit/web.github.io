@@ -2,17 +2,17 @@ export const sections = {
   architecture: {
     title: "Arquitectura",
     description:
-      "¿Qué conviene compartir entre módulos y qué debería resolver cada uno por separado?",
+      "Las decisiones de arquitectura que conectan el problema con una solución sostenible: contratos, responsabilidades, rendimiento y operación.",
   },
   lab: {
     title: "Engineering Lab",
     description:
-      "Elige un experimento y sigue cada operación en el diagrama. Los contadores reflejan la simulación local, sin tráfico real.",
+      "Explora de forma controlada ideas que aparecen en los casos y artículos. Los diagramas y contadores muestran simulaciones locales, no tráfico real.",
   },
   ai: {
     title: "AI Engineering",
     description:
-      "En este portafolio uso IA para analizar código, proponer cambios y escribir pruebas. Las instrucciones del repositorio definen el alcance de cada tarea.",
+      "En este portafolio uso IA para analizar código, proponer cambios y escribir pruebas. El objetivo es mejorar el ciclo de ingeniería sin perder el control sobre decisiones, calidad y evidencia.",
   },
   articles: {
     title: "Artículos",

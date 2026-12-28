@@ -41,6 +41,7 @@ describe("rutas editoriales", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/el equipo la implementó/)).toBeInTheDocument();
+    expect(screen.getByText(/Como Technical Lead lideré el diseño/)).toBeInTheDocument();
     expect(
       screen.getByText(/Speed Index de Lighthouse bajó de unos 12 s a 4 s/),
     ).toBeInTheDocument();
@@ -56,6 +57,24 @@ describe("rutas editoriales", () => {
   it("explica cómo se utiliza la IA en el portafolio", () => {
     renderRoute("/ai-engineering");
     expect(screen.getByText(/uso IA para analizar código/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Explorar la simulación del flujo de agentes" }),
+    ).toHaveAttribute("href", "/engineering-lab?demo=agentes");
+  });
+
+  it("conecta trayectoria y arquitectura con los detalles y experimentos existentes", () => {
+    const { unmount } = renderRoute("/evolucion-profesional");
+    expect(
+      screen.getByRole("link", { name: "Explorar los proyectos de esta trayectoria" }),
+    ).toHaveAttribute("href", "/proyectos");
+    unmount();
+    renderRoute("/arquitectura");
+    expect(
+      screen.getByRole("link", { name: "Ver caso de evolución de plataforma" }),
+    ).toHaveAttribute("href", "/casos/evolucion-spa");
+    expect(
+      screen.getByRole("link", { name: "Explorar la simulación de navegación" }),
+    ).toHaveAttribute("href", "/engineering-lab?demo=microfrontends");
   });
 
   it("filtra los proyectos y conserva el acceso al caso de arquitectura", () => {

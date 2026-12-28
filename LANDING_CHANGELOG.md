@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-06 · Continuidad editorial
+
+- Distingue la función de Inicio, Trayectoria, Proyectos, Arquitectura, Engineering Lab y AI Engineering; conecta casos y simulaciones ya existentes. Reduce las tarjetas de enfoque, aportes y principios de 22 a 11, conserva siete etapas y seis proyectos.
+- Contrasta las contribuciones y tecnologías con la trayectoria confirmada por el titular; explicita el liderazgo técnico del caso SPA, preserva los límites de las métricas y distingue simulaciones de producción. No publica organizaciones ni datos privados.
+- Conserva componentes, estilos, movimiento, rutas y demos. La regresión de introducciones compara la altura de layout exacta (CSS calculado), no el rectángulo transformado, que introducía diferencia de redondeo de 0,00003 px en móvil. El titular aprobó las ocho referencias afectadas (inicio, trayectoria, caso SPA y menú, escritorio/móvil) tras revisar las capturas del Full CI. Se incorporan exactamente las capturas actuales generadas por el Chromium canónico del candidato; no se alteran tolerancias ni controles. La regresión de lectura de artículos verifica salida y reentrada reales según la geometría y el asentamiento del scroll, sin asumir la distancia de un gesto móvil. La integración requiere un nuevo Full CI sin actualizar referencias y control negativo.
+
 ## WEB-03E · Prevalidación de navegador resiliente
 
 - Centraliza el contrato de prevalidación en AGENTS.md. Añade un preflight real y pruebas unitarias de su clasificación; el CI existente verifica el lanzamiento de Chromium fijado. Si un impedimento de infraestructura impide el navegador local, la validación canónica sigue siendo obligatoria en un PR borrador. No se alteran las pruebas funcionales, referencias, umbrales, permisos ni aprobaciones de integración.

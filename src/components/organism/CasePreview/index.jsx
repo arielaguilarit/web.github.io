@@ -15,8 +15,9 @@ const CasePreview = () => (
       <p className="section-eyebrow">Caso destacado</p>
       <h2>De múltiples hosts a una experiencia integrada</h2>
       <p>
-        Al cambiar de módulo, los usuarios volvían a esperar por datos que la plataforma ya había
-        solicitado. ¿Qué podía permanecer cargado entre pantallas?
+        Cada cambio de módulo volvía a cargar una parte de la plataforma. Diseñé con el equipo una
+        alternativa que conservaba el contexto común, y la implementación redujo el Speed Index de
+        aproximadamente 12 a 4 segundos.
       </p>
       <Link
         className="section-cta editorial-card-link"

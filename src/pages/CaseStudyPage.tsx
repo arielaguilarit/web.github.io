@@ -52,7 +52,7 @@ const CaseStudyPage = () => {
       <PageHeader
         eyebrow="Caso de evolución de plataforma"
         title="De múltiples hosts a una experiencia integrada"
-        description="Cambiar de módulo volvía a iniciar la aplicación. Propuse un contenedor común y el equipo lo implementó."
+        description="Cambiar de módulo volvía a iniciar la aplicación. Como Technical Lead lideré el diseño de un contenedor común, la implementación junto al equipo y la salida a producción."
       />
       <DetailContent>
         <CaseFigure>
@@ -95,10 +95,9 @@ const CaseStudyPage = () => {
           <section data-card-reveal="info">
             <h2>Qué mantuvo el contenedor común</h2>
             <p data-case-copy>
-              Propuse una aplicación de página única (SPA) y el equipo la implementó. El shell, el
-              contenedor de la aplicación, mantenía la información común al cambiar de módulo. En el
-              diseño, la navegación y la sesión se compartían; la lógica de cada módulo debía quedar
-              en el propio módulo.
+              Diseñé una aplicación de página única (SPA) y el equipo la implementó conmigo. El
+              shell, la aplicación contenedora del sitio, conservaba la navegación, la sesión y la
+              información transversal al cambiar de módulo. Cada módulo mantenía su propia lógica.
             </p>
           </section>
           <section data-card-reveal="info">
@@ -120,17 +119,19 @@ const CaseStudyPage = () => {
           <section data-card-reveal="info">
             <h2>Qué significó para mi trayectoria</h2>
             <p data-case-copy>
-              Presentar este análisis me ayudó a asumir un papel de referente técnico y abrió el
-              camino hacia el rol de Technical Lead.
+              Como Technical Lead, coordiné la evolución desde el diagnóstico y las decisiones de
+              arquitectura hasta la implementación y el despliegue. El aprendizaje fue conectar la
+              evidencia técnica, el trabajo del equipo y una mejora que los clientes pudieran
+              percibir.
             </p>
           </section>
           <section data-card-reveal="info">
             <h2>El costo de compartir una capa</h2>
             <p data-case-copy>
               Conservar la información en el shell evita volver a cargarla al cambiar de módulo,
-              pero convierte el contenedor en una dependencia común. Un cambio en esa capa puede
-              afectar a varios módulos: por eso conviene probar la navegación, los permisos y la
-              apertura por URL directa.
+              pero introduce una dependencia común. Un cambio en esa capa puede afectar a varios
+              módulos: por eso conviene probar navegación, permisos y URL directa, además de medir
+              la experiencia de forma comparable tras cada evolución.
             </p>
           </section>
           <section className="todo" data-card-reveal="info">

@@ -1,3 +1,5 @@
+import { ROUTES } from "../app/routes";
+import { RouteMotionLink } from "../components/shared/RouteMotionLink";
 import PageHeader from "../components/shared/PageHeader";
 import { DetailContent, DetailPage, StoryGrid } from "../components/shared/styles";
 import { careerStages } from "../content/landing";
@@ -7,7 +9,7 @@ const CareerPage = () => (
     <PageHeader
       eyebrow="Trayectoria"
       title="Mi evolución profesional"
-      description="Cada proyecto cambió mi forma de tomar decisiones. Primero tuve que definir el alcance de una aplicación. Después, coordinar cambios entre sistemas y equipos."
+      description="Más de una década de ingeniería, desde construir y poner en marcha aplicaciones hasta liderar la evolución de plataformas. Este recorrido cuenta cómo fueron cambiando mis responsabilidades, mis decisiones y mi forma de trabajar."
     />
     <DetailContent>
       <StoryGrid>
@@ -34,6 +36,11 @@ const CareerPage = () => (
           </li>
         ))}
       </StoryGrid>
+      <p>
+        <RouteMotionLink to={ROUTES.projects}>
+          Explorar los proyectos de esta trayectoria
+        </RouteMotionLink>
+      </p>
     </DetailContent>
   </DetailPage>
 );

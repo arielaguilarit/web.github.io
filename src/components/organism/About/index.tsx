@@ -34,8 +34,9 @@ const About = () => {
               data-editorial-lead
               data-editorial-return={homeEntry ? "" : undefined}
             >
-              Trabajo con equipos que necesitan cambiar un sistema mientras sigue en producción. Mi
-              primera pregunta es qué parte del cambio podemos probar y revertir por separado.
+              Diseño y llevo a producción cambios en plataformas que no pueden detenerse. Conecto
+              arquitectura, ingeniería y negocio para que la evolución del sistema se traduzca en
+              una mejor experiencia.
             </p>
             <HeroActions className="hero-actions-cinema">
               <RouteMotionLink magnetic className="hero-primary" to={ROUTES.lab}>
@@ -58,9 +59,9 @@ const About = () => {
           </div>
           <Observatory />
           <p className="hero-context">
-            En este sitio aplico ese enfoque a mi propio trabajo. Empecé con una página personal en
-            React y fui incorporando TypeScript, pruebas automáticas y un laboratorio de
-            arquitectura. Hoy uso IA para preparar cambios que reviso antes de integrarlos.
+            Mi recorrido va desde construir aplicaciones e integrar sistemas hasta liderar su
+            evolución técnica. Este sitio conecta casos reales, decisiones de arquitectura y
+            experimentos que me permiten seguir aprendiendo.
           </p>
         </div>
         <ProfileStrip>
