@@ -14,12 +14,6 @@ description: Implementar cambios React/Vite en el portafolio estático, preserva
 
 9. Para motion design o evolución visual, aplicar `creative-frontend`: reutilizar el sistema de movimiento y validar sus casos MOTION sin reemplazar los checks existentes.
 
-## Prevalidación local obligatoria
+## Prevalidación
 
-Antes de cada commit (incluido `--amend`), ejecutar desde la raíz y conservar evidencia de los resultados reales.
-
-```sh
-npm ci && npm run format && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
-```
-
-Revisar el diff tras el formato y completar las auditorías y Playwright funcional de AGENTS.md. Si falla algún control, corregir la causa y repetir la validación. No hacer commit ni push hasta que todos los controles locales aprueben sobre los cambios finales. Si hay un bloqueo, informarlo sin atribuir resultados sin evidencia.
+Aplicar AGENTS.md como única fuente de verdad para los controles locales y la ruta de navegador WEB-03E. Registrar evidencia real y conservar los requisitos de integración y revisión visual.

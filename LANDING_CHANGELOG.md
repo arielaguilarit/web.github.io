@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-03E · Prevalidación de navegador resiliente
+
+- Centraliza el contrato de prevalidación en AGENTS.md. Añade un preflight real y pruebas unitarias de su clasificación; el CI existente verifica el lanzamiento de Chromium fijado. Si un impedimento de infraestructura impide el navegador local, la validación canónica sigue siendo obligatoria en un PR borrador. No se alteran las pruebas funcionales, referencias, umbrales, permisos ni aprobaciones de integración.
+
 ## WEB-02 · Corrección de seguridad de dependencias de desarrollo
 
 - jsdom 24.1.1 → 27.4.0 (parse5 7.3.0 → 8.1.1, [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)); semver 6.3.1 → 6.3.2 ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)). No existe versión 7.x de parse5 fuera del rango afectado; jsdom 27.4.0 admite Node 22.12 o superior de la rama 22 y parse5 8. No se fuerza auditoría ni se usan overrides. Las 26 entradas runtime y el lockfile E2E permanecen intactos.

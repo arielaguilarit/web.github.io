@@ -8,7 +8,10 @@ From the repository root:
 npm ci
 npm run build
 npm ci --prefix e2e --ignore-scripts --no-fund
-npm --prefix e2e run install:browsers
+npm --prefix e2e run test:preflight
+npm --prefix e2e run check:browser
+# If Chromium/dependencies are missing, follow the installation and fallback procedure in AGENTS.md.
+# When the browser preflight succeeds:
 npm --prefix e2e test
 ```
 
@@ -16,7 +19,7 @@ The isolated test package pins @playwright/test and commits its npm-generated lo
 
 ## Acceptance checks for motion and input
 
-- Run the required local quality, security and functional checks before opening a draft. Mark a PR ready only when Fast CI passes on its exact candidate SHA; Full CI remains a separate gate when required.
+- Follow AGENTS.md (WEB-03E) for mandatory local checks and the browser capability probe. If local Chromium is genuinely unavailable, the existing canonical GitHub Actions route is allowed with documented infrastructure evidence, on a draft PR. This is not a test pass or a waiver of the acceptance criteria. Mark the PR ready only after Fast CI passes on its exact candidate SHA and Full CI/evidence when required.
 - For gestures and motion, assert observable behavior against the position or state at actual input delivery. Runner speed, compositor timing and the delay between API calls are not correctness criteria. Use a controlled fixture to isolate a specific phase, paired with a real end-to-end run on unchanged page geometry.
 - When validating that a regression test detects a missing behavior, disable only that behavior in an isolated negative copy, confirm the intended assertion fails, and keep the submitted implementation unchanged.
 

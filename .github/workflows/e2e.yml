@@ -30,7 +30,11 @@ jobs:
         run: npm ci --prefix e2e --ignore-scripts --no-fund
       - name: Audit isolated browser test dependencies
         run: npm audit --prefix e2e --audit-level=low
+      - name: Test browser preflight contract
+        run: npm --prefix e2e run test:preflight
       - run: npm --prefix e2e run install:browsers
+      - name: Verify pinned browser can execute
+        run: npm --prefix e2e run check:browser
       - name: Fast CI — functional browser tests
         if: github.event_name != 'workflow_dispatch'
         run: npm --prefix e2e run test:functional
