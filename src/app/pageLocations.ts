@@ -1,3 +1,4 @@
+import { aiCase } from "../content/aiEngineering";
 import { sections } from "../content/sections";
 import { articleRoutes, ROUTES } from "./routes";
 import type { AppRoute } from "./routes";
@@ -19,7 +20,8 @@ const homePage = {
     "Ariel Aguilar, Technical Lead. Proyectos de integración, arquitectura frontend y experimentos de ingeniería de software con IA.",
 } as const;
 
-export function getArticlePageMetadata(route: AppRoute) {
+export function getEditorialPageMetadata(route: AppRoute) {
+  if (route === ROUTES.aiCase) return { title: aiCase.title, description: aiCase.summary };
   if (route === ROUTES.articles) return sections.articles;
   const entry = articleRoutes.find(({ path }) => path === route);
   return entry ? { title: entry.article.title, description: entry.article.summary } : undefined;

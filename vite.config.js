@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, transformWithEsbuild } from "vite";
 import {
-  getArticlePageMetadata,
+  getEditorialPageMetadata,
   notFoundPage,
   publicPageUrl,
   publicRoutes,
@@ -87,7 +87,7 @@ function publicPageEntries() {
           let html = source
             .replace(canonical, `<link rel="canonical" href="${url}" />`)
             .replace(ogUrl, `<meta property="og:url" content="${url}" />`);
-          const metadata = getArticlePageMetadata(route);
+          const metadata = getEditorialPageMetadata(route);
           if (metadata) {
             const title = escapeHtml(`${metadata.title} | Ariel Aguilar`);
             const description = escapeHtml(metadata.description);

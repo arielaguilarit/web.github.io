@@ -9,6 +9,7 @@ import { articleRoutes, ROUTES } from "./app/routes";
 import { observeRouteMotion } from "./app/useRouteMotion";
 import MenuButtonFloat from "./components/atoms/MenuButtonFloat";
 import ContainerApp from "./components/templates";
+import AICasePage from "./pages/AICasePage";
 import { ArticlePage, ArticlesPage } from "./pages/ArticlesPage";
 import CareerPage from "./pages/CareerPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
@@ -54,6 +55,7 @@ const App = () => {
         <Route caseSensitive path={ROUTES.projects} element={<ProjectsPage />} />
         <Route caseSensitive path={ROUTES.lab} element={<SectionPage section="lab" />} />
         <Route caseSensitive path={ROUTES.ai} element={<SectionPage section="ai" />} />
+        <Route caseSensitive path={ROUTES.aiCase} element={<AICasePage />} />
         <Route caseSensitive path={ROUTES.articles} element={<ArticlesPage />} />
         {articleRoutes.map(({ path, article }) => (
           <Route key={path} caseSensitive path={path} element={<ArticlePage article={article} />} />

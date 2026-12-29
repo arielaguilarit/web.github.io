@@ -9,6 +9,7 @@ export const ROUTES = {
   projects: "/proyectos",
   lab: "/engineering-lab",
   ai: "/ai-engineering",
+  aiCase: "/casos/ingenieria-asistida-por-ia",
   articles: "/articulos",
 } as const;
 

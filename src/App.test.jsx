@@ -62,6 +62,40 @@ describe("rutas editoriales", () => {
     ).toHaveAttribute("href", "/engineering-lab?demo=agentes");
   });
 
+  it("conecta AI Engineering con el caso real y preserva la simulación", () => {
+    renderRoute("/ai-engineering");
+    expect(screen.getByRole("link", { name: "Ver el caso real del portafolio" })).toHaveAttribute(
+      "href",
+      "/casos/ingenieria-asistida-por-ia",
+    );
+    expect(screen.getByText("IA como asistente")).toBeInTheDocument();
+    expect(screen.getByText("Agentes con responsabilidades")).toBeInTheDocument();
+    expect(screen.getByText("Orquestación y autonomía")).toBeInTheDocument();
+  });
+
+  it("muestra evidencia real, nueve etapas y el límite de autonomía", () => {
+    renderRoute("/casos/ingenieria-asistida-por-ia");
+    expect(
+      screen.getByRole("heading", {
+        name: "De asistente de código a equipo de ingeniería",
+        level: 1,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(9);
+    const optional = screen.getByText("Evidencia técnica y referencias (lectura opcional)");
+    expect(optional.closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(optional);
+    expect(optional.closest("details")).toHaveAttribute("open");
+    expect(screen.getByText("33 → 0 hallazgos")).toBeInTheDocument();
+    expect(screen.getByText("150/150 pruebas")).toBeInTheDocument();
+    expect(screen.getByText(/No miden por sí solos cuánto tiempo ahorro/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "PR #26 · Gobernanza" })).toHaveAttribute(
+      "href",
+      "https://github.com/arielaguilarit/web.github.io/pull/26",
+    );
+    expect(screen.getByRole("link", { name: /Volver al inicio/ })).toHaveAttribute("href", "/");
+  });
+
   it("conecta trayectoria y arquitectura con los detalles y experimentos existentes", () => {
     const { unmount } = renderRoute("/evolucion-profesional");
     expect(

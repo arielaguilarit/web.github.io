@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-10 · AI Engineering y caso real del portafolio
+
+- AI Engineering introduce asistencia, responsabilidades de agentes y orquestación desde la experiencia del autor, sin atribuir autonomía completa ni métricas de productividad no verificadas.
+- Nueva ruta editorial /casos/ingenieria-asistida-por-ia con acceso desde inicio y AI Engineering, metadatos propios y entrada estática Pages. Presenta flujo de nueve etapas, hitos públicos (PR 26–30, WEB-15) como lectura opcional, lecciones de fallos reales y revisión humana. Mantiene la simulación existente como ejemplo ficticio.
+- Se preservan las rutas, motion, controles y dependencias existentes. El enlace adicional en portada modifica el contenido visible; las referencias visuales quedan intactas hasta revisión explícita de la evidencia.
+
 ## WEB-15 · Fundamentos y experiencia de arquitectura
 
 - Arquitectura incorpora un recorrido conceptual de monolito modular, microservicios, microfrontends y SPA con shell persistente. Cada enfoque incluye límites, beneficios, compromisos, un esquema sintético y aprendizajes de la trayectoria confirmada. No se atribuye una arquitectura de microservicios o monolito a proyectos sin evidencia.
