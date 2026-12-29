@@ -1,3 +1,5 @@
+import { ROUTES } from "../../app/routes";
+import { RouteMotionLink } from "../shared/RouteMotionLink";
 import { Container, Main } from "./styles";
 import About from "../organism/About";
 import CareerPreview from "../organism/CareerPreview";
@@ -35,6 +37,9 @@ const ContainerApp = () => (
       </section>
       <section id="skills" data-section-rise>
         <Skills />
+        <RouteMotionLink to={ROUTES.aiCase} className="section-cta">
+          Ver el caso real del portafolio
+        </RouteMotionLink>
       </section>
       <section id="conversation" data-section-rise>
         <p className="section-eyebrow">El siguiente desafío</p>

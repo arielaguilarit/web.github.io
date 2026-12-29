@@ -218,6 +218,7 @@ for (const [route, heading] of [
   ["proyectos", "Proyectos"],
   ["engineering-lab", "Engineering Lab"],
   ["ai-engineering", "AI Engineering"],
+  ["casos/ingenieria-asistida-por-ia", "De asistente de código a equipo de ingeniería"],
   ["articulos", "Artículos"],
   ["ruta-inexistente", "Página no encontrada"],
 ]) {
@@ -249,6 +250,7 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     "proyectos",
     "engineering-lab",
     "ai-engineering",
+    "casos/ingenieria-asistida-por-ia",
     "articulos",
     "articulos/probar-rutas-directas",
   ]) {
@@ -739,6 +741,61 @@ test("architecture foundations are readable at narrow widths and connect to the 
   await expect(lab).toBeFocused();
   await lab.press("Enter");
   await expect(page).toHaveURL(/engineering-lab\?demo=microfrontends$/);
+  expect(errors).toEqual([]);
+});
+
+test("AI Engineering case links home, evidence and simulation without overflow", async ({
+  page,
+}, testInfo) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const homeLink = page.getByRole("link", { name: "Ver el caso real del portafolio" });
+  await homeLink.scrollIntoViewIfNeeded();
+  await expect(homeLink).toBeVisible();
+  await homeLink.focus();
+  await homeLink.press("Enter");
+  await expect(page).toHaveURL(/casos\/ingenieria-asistida-por-ia$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "De asistente de código a equipo de ingeniería" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Etapas del flujo de entrega" }).getByRole("listitem"),
+  ).toHaveCount(9);
+  const evidence = page.getByText("Evidencia técnica y referencias (lectura opcional)", {
+    exact: true,
+  });
+  await expect(page.getByText("33 → 0 hallazgos")).not.toBeVisible();
+  await evidence.focus();
+  await evidence.press("Enter");
+  await expect(page.getByText("33 → 0 hallazgos")).toBeVisible();
+  await expect(page.getByRole("link", { name: "PR #26 · Gobernanza" })).toHaveAttribute(
+    "href",
+    "https://github.com/arielaguilarit/web.github.io/pull/26",
+  );
+  await expect(page.getByRole("link", { name: "WEB-15 · Validación integral" })).toHaveAttribute(
+    "href",
+    "https://github.com/arielaguilarit/web.github.io/actions/runs/52629339486",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await evidence.press("Enter");
+  await expect(page.getByText("33 → 0 hallazgos")).not.toBeVisible();
+  await testInfo.attach("ai-engineering-case", {
+    body: await page.screenshot({ fullPage: true, animations: "disabled" }),
+    contentType: "image/png",
+  });
+  await page.getByRole("link", { name: "Volver a los fundamentos de AI Engineering" }).click();
+  await expect(page).toHaveURL(/ai-engineering$/);
+  await expect(page.getByRole("heading", { name: "Más allá de generar código" })).toBeVisible();
+  await testInfo.attach("ai-engineering-foundations", {
+    body: await page.screenshot({ fullPage: true, animations: "disabled" }),
+    contentType: "image/png",
+  });
+  await page.getByRole("link", { name: "Explorar la simulación del flujo de agentes" }).click();
+  await expect(page).toHaveURL(/engineering-lab\?demo=agentes$/);
   expect(errors).toEqual([]);
 });
 

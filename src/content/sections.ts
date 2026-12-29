@@ -12,7 +12,7 @@ export const sections = {
   ai: {
     title: "AI Engineering",
     description:
-      "En este portafolio uso IA para analizar código, proponer cambios y escribir pruebas. El objetivo es mejorar el ciclo de ingeniería sin perder el control sobre decisiones, calidad y evidencia.",
+      "En este portafolio uso IA para analizar código, proponer cambios y escribir pruebas. De la asistencia individual a la coordinación de agentes, exploro cómo mejorar las entregas sin perder el criterio técnico.",
   },
   articles: {
     title: "Artículos",

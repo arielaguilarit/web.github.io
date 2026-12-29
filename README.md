@@ -43,6 +43,8 @@ La migración incremental usa TypeScript estricto para archivos nuevos y migrado
 
 ## Engineering Lab
 
+El caso editorial [Ingeniería asistida por IA](https://arielaguilarit.github.io/web.github.io/casos/ingenieria-asistida-por-ia/) documenta la evolución real del portafolio y sus controles; las demos siguen siendo simulaciones locales.
+
 Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pulsa **Publicar evento** y avanza con **Siguiente paso**. Compara el registro con el recorrido del mensaje.
 
 | Escenario | Resultado simulado |
