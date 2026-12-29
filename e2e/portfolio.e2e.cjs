@@ -878,6 +878,64 @@ test("lab catalog keeps the selected experiment on reload", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
 });
 
+test("Gato separates classic games from lab demos and supports a complete local match", async ({
+  page,
+}, testInfo) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("engineering-lab?demo=eventos");
+  const games = page.getByRole("navigation", { name: "Juegos clásicos" });
+  await games.getByRole("link", { name: /Gato/ }).click();
+  await expect(page).toHaveURL(/engineering-lab\?juego=gato$/);
+  const board = page.getByRole("group", { name: "Tablero de Gato" });
+  const status = page.getByRole("status");
+  await expect(board.getByRole("button")).toHaveCount(9);
+  await board.getByRole("button", { name: "Fila 1, columna 1: vacía" }).click();
+  await expect(board.getByRole("button", { name: "Fila 1, columna 1: X" })).toBeVisible();
+  await expect(board.getByRole("button", { name: "Fila 2, columna 2: O" })).toBeVisible();
+  await page.getByRole("radio", { name: "Dos jugadores" }).check();
+  await expect(status).toContainText("Turno de X");
+  const moves = [
+    [1, 1],
+    [2, 1],
+    [1, 2],
+    [2, 2],
+    [1, 3],
+  ];
+  for (const [row, column] of moves)
+    await board.getByRole("button", { name: `Fila ${row}, columna ${column}: vacía` }).click();
+  await expect(status).toContainText("Ganó X.");
+  await expect(board.getByRole("button", { name: "Fila 3, columna 3: vacía" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await page.getByRole("button", { name: "Reiniciar partida" }).click();
+  const first = board.getByRole("button", { name: "Fila 1, columna 1: vacía" });
+  await first.focus();
+  await first.press("ArrowRight");
+  const second = board.getByRole("button", { name: "Fila 1, columna 2: vacía" });
+  await expect(second).toBeFocused();
+  await second.press("Enter");
+  await expect(board.getByRole("button", { name: "Fila 1, columna 2: X" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await testInfo.attach("gato-jugable", {
+    body: await page.screenshot({ fullPage: true, animations: "disabled" }),
+    contentType: "image/png",
+  });
+  await page.reload();
+  await expect(games.getByRole("link", { name: /Gato/ })).toHaveAttribute("aria-current", "page");
+  await expect(board.getByRole("button", { name: /vacía/ })).toHaveCount(9);
+  await page
+    .getByRole("navigation", { name: "Experimentos" })
+    .getByRole("link", { name: /Entrega de eventos/ })
+    .click();
+  await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("the SPA case links to the microfrontends simulation without losing query or focus", async ({
   page,
   isMobile,
