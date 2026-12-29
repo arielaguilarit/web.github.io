@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-17 · Snake
+
+- Segundo juego clásico (`?juego=snake`), tablero 12 × 12, desplazamiento por pasos, comida, crecimiento, puntaje, colisión con paredes/cuerpo y victoria al llenar el tablero. Inicio voluntario, pausa, reinicio, teclado y controles táctiles. Detiene reloj al ocultar la pestaña, pausar, terminar o salir de la vista. Estado local, sin servicios, audio ni dependencias nuevas. Gato, demos y referencias existentes se conservan; Buscaminas permanece fuera de alcance.
+
 ## WEB-16 · Juegos clásicos: base y Gato
 
 - Engineering Lab conserva las cuatro simulaciones y añade una sección independiente de juegos clásicos. Primer juego: Gato, contra computador o dos jugadores, estado, victoria/empate y reinicio; táctil y teclado. Query `?juego=gato`, estado local sin backend, audio ni dependencias nuevas. Pruebas de reglas y navegador. Snake y Buscaminas quedan fuera de esta entrega.
