@@ -1,3 +1,4 @@
+import { ArchitectureFoundations } from "./ArchitectureFoundations";
 import { Catalog } from "../features/labs/Catalog";
 import { RouteMotionLink } from "../components/shared/RouteMotionLink";
 import { notFoundPage } from "../app/pageLocations";
@@ -17,24 +18,7 @@ export const SectionPage = ({ section }: { section: Exclude<SectionKey, "article
         {section === "lab" ? (
           <Catalog />
         ) : section === "architecture" ? (
-          <section>
-            <h2>Casos de arquitectura</h2>
-            <p>
-              Al cambiar de módulo en una plataforma distribuida, la aplicación volvía a cargar
-              información común. El reto fue decidir qué debía conservar el contenedor y qué
-              responsabilidad pertenecía a cada módulo.
-            </p>
-            <p>
-              <RouteMotionLink to={ROUTES.spaCase}>
-                Ver caso de evolución de plataforma
-              </RouteMotionLink>
-            </p>
-            <p>
-              <RouteMotionLink to={`${ROUTES.lab}?demo=microfrontends`}>
-                Explorar la simulación de navegación
-              </RouteMotionLink>
-            </p>
-          </section>
+          <ArchitectureFoundations />
         ) : (
           <section>
             <h2>Cómo reviso los cambios</h2>

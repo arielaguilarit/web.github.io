@@ -706,6 +706,42 @@ test("architecture index links to the existing SPA case", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: study })).toBeVisible();
 });
 
+test("architecture foundations are readable at narrow widths and connect to the lab", async ({
+  page,
+}, testInfo) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("arquitectura");
+  await expect(page.getByRole("heading", { name: "Diseñar para evolucionar" })).toBeVisible();
+  const titles = [
+    "Monolito y monolito modular",
+    "Microservicios",
+    "Microfrontends",
+    "SPA y shell persistente",
+  ];
+  for (const title of titles) {
+    const heading = page.getByRole("heading", { name: title, exact: true });
+    await heading.scrollIntoViewIfNeeded();
+    await expect(heading).toBeVisible();
+  }
+  await expect(page.getByRole("figure")).toHaveCount(4);
+  await expect(page.getByText("Desde mi experiencia", { exact: true })).toHaveCount(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await testInfo.attach("architecture-foundations", {
+    body: await page.screenshot({ fullPage: true, animations: "disabled" }),
+    contentType: "image/png",
+  });
+  const lab = page.getByRole("link", { name: "Explorar la simulación de navegación" });
+  await lab.focus();
+  await expect(lab).toBeFocused();
+  await lab.press("Enter");
+  await expect(page).toHaveURL(/engineering-lab\?demo=microfrontends$/);
+  expect(errors).toEqual([]);
+});
+
 test("career presents projects and responsibilities on home and detail", async ({ page }) => {
   const labels = [
     "Monitoreo y control de flotas",

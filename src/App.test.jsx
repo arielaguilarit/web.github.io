@@ -77,6 +77,29 @@ describe("rutas editoriales", () => {
     ).toHaveAttribute("href", "/engineering-lab?demo=microfrontends");
   });
 
+  it("presenta los cuatro enfoques, distingue su alcance y conecta teoría con experiencia", () => {
+    renderRoute("/arquitectura");
+    const topics = [
+      "Monolito y monolito modular",
+      "Microservicios",
+      "Microfrontends",
+      "SPA y shell persistente",
+    ];
+    expect(
+      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
+    ).toEqual(topics);
+    expect(screen.getAllByText("Desde mi experiencia", { exact: true })).toHaveLength(4);
+    expect(screen.getAllByRole("figure")).toHaveLength(4);
+    expect(screen.getByText(/No son etapas obligatorias de madurez/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/una SPA puede ser monolítica o integrar microfrontends/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Micro Frontends — Cam Jackson" })).toHaveAttribute(
+      "href",
+      "https://martinfowler.com/articles/micro-frontends.html",
+    );
+  });
+
   it("filtra los proyectos y conserva el acceso al caso de arquitectura", () => {
     renderRoute("/proyectos");
 
