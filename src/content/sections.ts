@@ -2,7 +2,7 @@ export const sections = {
   architecture: {
     title: "Arquitectura",
     description:
-      "Las decisiones de arquitectura que conectan el problema con una solución sostenible: contratos, responsabilidades, rendimiento y operación.",
+      "Del monolito a los servicios, microfrontends y SPA: fundamentos, decisiones y aprendizajes que conectan arquitectura con la experiencia real del usuario.",
   },
   lab: {
     title: "Engineering Lab",

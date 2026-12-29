@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-15 · Fundamentos y experiencia de arquitectura
+
+- Arquitectura incorpora un recorrido conceptual de monolito modular, microservicios, microfrontends y SPA con shell persistente. Cada enfoque incluye límites, beneficios, compromisos, un esquema sintético y aprendizajes de la trayectoria confirmada. No se atribuye una arquitectura de microservicios o monolito a proyectos sin evidencia.
+- Conecta con el caso implementado y la simulación existente; separa teoría de resultados y mantiene las rutas y el movimiento aprobados. No modifica dependencias, workflows ni referencias visuales.
+
 ## WEB-06 · Continuidad editorial
 
 - Distingue la función de Inicio, Trayectoria, Proyectos, Arquitectura, Engineering Lab y AI Engineering; conecta casos y simulaciones ya existentes. Reduce las tarjetas de enfoque, aportes y principios de 22 a 11, conserva siete etapas y seis proyectos.
