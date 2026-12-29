@@ -57,7 +57,7 @@ Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pu
 
 ## Catálogo de Engineering Lab
 
-Juegos clásicos: `?juego=gato` permite jugar tres en línea contra el computador o localmente a dos. El estado vive en memoria y se reinicia al cambiar de modo o recargar. Navegación por teclado y táctil, sin servicios externos. Los experimentos mantienen sus parámetros `?demo=`.
+Juegos clásicos: `?juego=gato` permite jugar tres en línea contra el computador o localmente a dos. El estado vive en memoria y se reinicia al cambiar de modo o recargar. Navegación por teclado y táctil, sin servicios externos. Snake (`?juego=snake`) comienza al pulsar Comenzar: 12 × 12, comida, puntuación, colisiones con muros/cuerpo, flechas o WASD y controles táctiles. Pausa manual o al ocultar la pestaña; reinicio o navegación descartan la partida y detienen el reloj. Los experimentos mantienen sus parámetros `?demo=`.
 
 En `/web.github.io/engineering-lab`, selecciona un experimento. El parámetro `?demo=eventos` identifica la demo inicial. Recargar o cambiar de experimento descarta el estado local. Los diagramas marcan la etapa actual y respetan la preferencia de movimiento reducido.
 

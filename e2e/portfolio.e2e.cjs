@@ -936,6 +936,68 @@ test("Gato separates classic games from lab demos and supports a complete local 
   expect(errors).toEqual([]);
 });
 
+test("Snake grows, pauses, accepts directional input, restarts and preserves the lab", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const response = await page.goto("engineering-lab?juego=snake");
+  expect(response.status()).toBe(200);
+  const games = page.getByRole("navigation", { name: "Juegos clásicos" });
+  const game = page.getByRole("region", { name: "Snake" });
+  const board = game.getByRole("group", { name: "Tablero de Snake" });
+  const status = game.getByRole("status");
+  const score = game.getByText(/^Puntaje:/);
+  const press = async (locator) => (isMobile ? locator.tap() : locator.click());
+  await expect(games.getByRole("link", { name: /Snake/ })).toHaveAttribute("aria-current", "page");
+  await expect(status).toHaveText("Listo para jugar.");
+  await expect(board).toHaveAttribute("data-head", "5,6");
+  await expect(score).toHaveText("Puntaje: 0");
+  await press(game.getByRole("button", { name: "Comenzar" }));
+  await expect(score).toHaveText(/^Puntaje: [1-9]\d*$/);
+  if (isMobile) await press(game.getByRole("button", { name: "Pausar" }));
+  else await board.press("Space");
+  await expect(status).toHaveText("En pausa.");
+  const pausedHead = await board.getAttribute("data-head");
+  await page.waitForTimeout(750);
+  await expect(board).toHaveAttribute("data-head", pausedHead);
+  await testInfo.attach("snake-jugable", {
+    body: await game.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await press(game.getByRole("button", { name: "Continuar" }));
+  if (isMobile) await press(game.getByRole("button", { name: "Arriba" }));
+  else await board.press("ArrowUp");
+  await expect(board).toHaveAttribute("data-direction", "up");
+  await expect(status).toHaveText("Partida terminada.", { timeout: 7000 });
+  const ended = await board.getAttribute("data-head");
+  await page.waitForTimeout(750);
+  await expect(board).toHaveAttribute("data-head", ended);
+  await press(game.getByRole("button", { name: "Reiniciar partida" }));
+  await expect(status).toHaveText("Listo para jugar.");
+  await expect(score).toHaveText("Puntaje: 0");
+  await press(game.getByRole("button", { name: "Comenzar" }));
+  await press(games.getByRole("link", { name: /Gato/ }));
+  await expect(page.getByRole("group", { name: "Tablero de Gato" })).toBeVisible();
+  await press(games.getByRole("link", { name: /Snake/ }));
+  await expect(status).toHaveText("Listo para jugar.");
+  await page.reload();
+  await expect(status).toHaveText("Listo para jugar.");
+  await expect(board).toHaveAttribute("data-head", "5,6");
+  await press(
+    page
+      .getByRole("navigation", { name: "Experimentos" })
+      .getByRole("link", { name: /Entrega de eventos/ }),
+  );
+  await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("the SPA case links to the microfrontends simulation without losing query or focus", async ({
   page,
   isMobile,
