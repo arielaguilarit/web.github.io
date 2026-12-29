@@ -57,6 +57,8 @@ Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pu
 
 ## Catálogo de Engineering Lab
 
+Juegos clásicos: `?juego=gato` permite jugar tres en línea contra el computador o localmente a dos. El estado vive en memoria y se reinicia al cambiar de modo o recargar. Navegación por teclado y táctil, sin servicios externos. Los experimentos mantienen sus parámetros `?demo=`.
+
 En `/web.github.io/engineering-lab`, selecciona un experimento. El parámetro `?demo=eventos` identifica la demo inicial. Recargar o cambiar de experimento descarta el estado local. Los diagramas marcan la etapa actual y respetan la preferencia de movimiento reducido.
 
 ### Microfrontends · ?demo=microfrontends

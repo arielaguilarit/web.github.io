@@ -1,5 +1,9 @@
 # Evolución integral de la landing
 
+## WEB-16 · Juegos clásicos: base y Gato
+
+- Engineering Lab conserva las cuatro simulaciones y añade una sección independiente de juegos clásicos. Primer juego: Gato, contra computador o dos jugadores, estado, victoria/empate y reinicio; táctil y teclado. Query `?juego=gato`, estado local sin backend, audio ni dependencias nuevas. Pruebas de reglas y navegador. Snake y Buscaminas quedan fuera de esta entrega.
+
 ## WEB-10 · AI Engineering y caso real del portafolio
 
 - AI Engineering introduce asistencia, responsabilidades de agentes y orquestación desde la experiencia del autor, sin atribuir autonomía completa ni métricas de productividad no verificadas.
