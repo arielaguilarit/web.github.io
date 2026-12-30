@@ -3828,3 +3828,76 @@ test("SPA navigation keeps metadata synchronized with the screen and recovers fu
   await page.getByRole("link", { name: /Volver al inicio/ }).click();
   await assertRoute("", "Ariel Aguilar");
 });
+
+// WEB-31: production builds are disabled by default. The optional preview build
+// exercises the same UI without adding any third-party collector.
+const consentStorageKey = "portfolio.analytics-consent";
+const analyticsHost = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|doubleclick\.net)$/;
+function interceptAnalytics(page) {
+  const requests = [];
+  page.on("request", (request) => {
+    if (analyticsHost.test(new URL(request.url()).hostname)) requests.push(request.url());
+  });
+  return requests;
+}
+
+if (process.env.VITE_ANALYTICS_ENABLED === "true") {
+  test("analytics consent preview persists choice across SPA and reload, then revokes", async ({
+    page,
+    context,
+  }) => {
+    const requests = interceptAnalytics(page);
+    await page.goto("./");
+    const panel = page.getByRole("region", { name: "Privacidad y preferencias" });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Aceptar analítica" })).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Rechazar analítica" })).toBeVisible();
+    expect(await page.evaluate((key) => localStorage.getItem(key), consentStorageKey)).toBeNull();
+    await panel.getByRole("button", { name: "Rechazar analítica" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toContainText("Preferencia guardada: rechazada.");
+    await expect(panel.getByRole("button", { name: "Cambiar preferencias" })).toBeFocused();
+    await page
+      .getByRole("link", { name: /Conocer mi evolución profesional/ })
+      .first()
+      .click();
+    await expect(panel).toContainText("Preferencia guardada: rechazada.");
+    await page.reload();
+    await expect(panel).toContainText("Preferencia guardada: rechazada.");
+    await panel.getByRole("button", { name: "Cambiar preferencias" }).click();
+    await panel.getByRole("button", { name: "Aceptar analítica" }).click();
+    await expect(panel).toContainText("Preferencia guardada: aceptada.");
+    await panel.getByRole("button", { name: "Cambiar preferencias" }).click();
+    await panel.getByRole("button", { name: "Rechazar analítica" }).click();
+    await expect(panel).toContainText("Preferencia guardada: rechazada.");
+    expect(
+      await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), consentStorageKey),
+    ).toEqual({ version: 1, decision: "rejected" });
+    expect(requests).toEqual([]);
+    expect((await context.cookies()).filter((cookie) => /^_ga/.test(cookie.name))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+  });
+} else {
+  test("analytics consent remains inactive by default, even with a forged preview grant", async ({
+    page,
+    context,
+  }) => {
+    const requests = interceptAnalytics(page);
+    await page.addInitScript(
+      (key) => localStorage.setItem(key, '{"version":1,"decision":"accepted"}'),
+      consentStorageKey,
+    );
+    await page.goto("./");
+    await expect(page.getByRole("heading", { name: "Ariel Aguilar", level: 1 })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Privacidad y preferencias" })).toHaveCount(0);
+    await page
+      .getByRole("link", { name: /Conocer mi evolución profesional/ })
+      .first()
+      .click();
+    await expect(page.getByRole("heading", { name: career, level: 1 })).toBeVisible();
+    expect(requests).toEqual([]);
+    expect((await context.cookies()).filter((cookie) => /^_ga/.test(cookie.name))).toEqual([]);
+  });
+}
