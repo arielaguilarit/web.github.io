@@ -8,7 +8,7 @@ React 18 + Vite, TypeScript/TSX estricto con JavaScript/JSX legado, React Router
 ## Decisiones
 - Mantener SPA y despliegue estático gratuito; proyecto independiente del laboratorio AWS. No backend ni servicios pagos sin aprobación.
 - Evolución incremental, componentes reutilizables, separación de contenido y presentación. Migración TS estricta bajo WEB-04: obligatoria en código nuevo o migrado; JS legado se mantiene hasta su ticket.
-- PR con validaciones independientes del despliegue (WEB-03 y WEB-03A), incluida auditoría del paquete E2E. Revisar permisos por job y pinning de acciones. No modificar CI para saltar controles; aplicar únicamente la frecuencia visual temporal autorizada en WEB-03D; confirmar checks exitosos sobre el HEAD vigente.
+- PR con validaciones independientes del despliegue (WEB-03 y WEB-03A), incluida auditoría del paquete E2E. Revisar permisos por job y pinning de acciones. No modificar CI para saltar controles; aplicar la [política Full CI vigente (WEB-22)](../e2e/README.md#full-ci-automático--web-22); confirmar checks exitosos sobre el HEAD vigente.
 - Auditar dependencias, licencias, secretos, accesibilidad, rutas directas y rendimiento bajo WEB-02/12. No presentar puntajes ni pruebas sin evidencia.
 - Fuente editorial: README, CAREER_STORY.md, BRAND_CONTEXT.md y LANDING_CHANGELOG.md cuando existan; BRAND_CONTEXT.md devolvió 404. Confirmar fechas, alcance y resultados con el autor.
 
@@ -55,11 +55,9 @@ Ver e2e/README.md y .agents/skills/visual-regression/SKILL.md. Ocho referencias 
 
 AGENTS.md define la ruta local preferente y la contingencia CI canónica ante impedimento de infraestructura acreditado. El preflight ejecuta Chromium real con Playwright fijado; sus pruebas unitarias son sintéticas y no acreditan el producto. Los checks, la revisión de evidencia y las aprobaciones de integración mantienen su alcance. No se agrega infraestructura.
 
-## Fast CI temporal · WEB-03D
+## Full CI automático · WEB-22
 
-Decisión autorizada: PRs conservan calidad, seguridad, compilación y Playwright funcional en escritorio y móvil. El mismo check Playwright headless regression ejecuta solo portfolio.e2e.cjs en PRs; Full CI por workflow_dispatch conserva la suite completa y el control negativo. No se alteran pruebas, referencias, umbrales ni reglas de protección. Consultar e2e/README.md.
-
-DoD en desarrollo: checks Fast aprobados y revisión de diff; declarar regresión visual diferida, no aprobada. Antes de un release importante, ejecutar Full CI manual sobre el SHA candidato, inspeccionar evidencia y resolver diferencias con aprobación de referencias. Este requisito es procedimental; no bloquea automáticamente el workflow de publicación. Restaurar regresión automática en PR cuando se estabilice el diseño con autorización del propietario. Comparar tiempos medidos en CI antes de afirmar ahorro.
+Se restaura la regresión visual automática en cada PR con autorización del propietario, dando por terminada la excepción temporal de WEB-03D. El check Playwright headless regression conserva su identidad y reúne las pruebas funcionales, visuales y el control negativo; Fast conserva utilidad local, no un job duplicado en cada PR. La ejecución manual queda como contingencia explícita. La política de comandos, evidencia y aceptación se mantiene en [e2e/README.md](../e2e/README.md#full-ci-automático--web-22). No se modifican las protecciones administrativas ni la aprobación humana de integración.
 
 ## WEB-08F · Actualización en GitHub Pages
 

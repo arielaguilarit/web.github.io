@@ -23,7 +23,7 @@ npm audit --omit=dev --audit-level=moderate
 
 Las dependencias que usa la aplicación se declaran en `dependencies`; las herramientas de desarrollo y pruebas en `devDependencies`. Regenerar el lockfile con npm y conservarlo en Git. ESLint 9 utiliza exclusivamente `eslint.config.js`; `.vite/` es caché local y no se versiona.
 
-Para las pruebas de navegador, consultar `e2e/README.md`.
+Para la prevalidación local obligatoria, seguir [AGENTS.md](AGENTS.md). La regresión Full CI se ejecuta automáticamente en cada PR; consultar la [política y comandos de navegador](e2e/README.md) (WEB-22).
 
 La narrativa se mantiene en `src/content/landing.ts`. Las fuentes editoriales son `BRAND_CONTEXT.md` y `CAREER_STORY.md`; la dirección visual está en `IMAGE_PROMPTS.md`.
 
