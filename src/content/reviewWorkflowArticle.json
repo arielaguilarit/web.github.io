@@ -1,0 +1,99 @@
+{
+  "title": "Del ticket a producción: cómo trabajo con agentes de IA",
+  "slug": "del-ticket-a-produccion-con-ia",
+  "summary": "Cómo organizo el desarrollo asistido por IA, distribuyo responsabilidades y verifico cada entrega, desde una historia de usuario hasta la publicación del cambio.",
+  "category": "Ingeniería asistida por IA",
+  "intro": "Una respuesta convincente de la IA no significa que el software esté listo para producción. Como Technical Lead, me interesa organizar un proceso en el que las propuestas puedan contrastarse con el objetivo y la evidencia. En mi portafolio puse ese enfoque en práctica: delegar trabajo, revisar resultados y conservar la responsabilidad sobre cada entrega.",
+  "sections": [
+    {
+      "heading": "Definir el problema antes de repartir el trabajo",
+      "paragraphs": [
+        "Cuando quiero introducir un cambio, empiezo por una historia de usuario. Defino qué experiencia queremos mejorar, hasta dónde llega la tarea y cómo sabremos que quedó bien. Por ejemplo, si el objetivo es orientar mejor la portada a quien la visita por primera vez, no tiene sentido rediseñar todo el sitio ni modificar otras secciones sin necesidad.",
+        "Estos criterios permiten que los agentes trabajen con mayor independencia. También me ayudan a evaluar una propuesta por el resultado que debe producir, y no por la cantidad de código o explicaciones que entrega."
+      ]
+    },
+    {
+      "heading": "Distribuir responsabilidades con un resultado esperado",
+      "paragraphs": [
+        "No todas las tareas necesitan el mismo equipo. Cuando hay responsabilidades independientes, organizo el trabajo en paralelo y acuerdo qué debe entregar cada especialista. Estos son algunos de los roles que utilizo en el portafolio:"
+      ],
+      "items": [
+        "Orquestador: traduce el objetivo en trabajo coordinado, resuelve dependencias e integra resultados con evidencia.",
+        "UX y edición: entrega una propuesta razonada de jerarquía, contenido o interacción, con criterios para evaluarla sin perder la identidad del sitio.",
+        "Desarrollo: implementa el alcance acordado y entrega el código y las pruebas asociadas en la rama de trabajo.",
+        "QA: prepara y ejecuta pruebas de los escenarios funcionales y visuales, y entrega los escenarios, resultados y evidencias de las diferencias o fallos.",
+        "Auditor independiente: revisa el resultado, sus evidencias y el cumplimiento de las condiciones, distingue los límites de lo comprobado y no se limita al relato del agente que lo implementó."
+      ]
+    },
+    {
+      "heading": "Integrar los cambios antes de comprobarlos",
+      "paragraphs": [
+        "Asignar un nombre a un agente no demuestra que ese trabajo se haya realizado. Necesito una entrega concreta: una propuesta de contenido, cambios en una rama, pruebas ejecutadas o hallazgos documentados. Incorporo otros especialistas solo cuando su participación aporta algo al objetivo.",
+        "El orquestador reúne las entregas y prepara el cambio integrado. Antes de compartirlo, compruebo los estándares del repositorio, las pruebas unitarias, la compilación y los resultados de las auditorías de seguridad. La cobertura de líneas y ramas de decisión ayuda a localizar áreas que requieren más pruebas, pero no mide la calidad absoluta. Si un entorno no permite ejecutar una prueba, esa limitación queda explícita y se utiliza la validación del proyecto que sí puede hacerlo. No atribuyo un resultado aprobado a una prueba que no se ejecutó."
+      ]
+    },
+    {
+      "heading": "Una propuesta que pueda revisarse con evidencia",
+      "paragraphs": [
+        "El cambio llega a GitHub mediante un pull request (PR), que reúne la propuesta, las modificaciones y la evidencia. Cada PR dirigido a la rama principal activa automáticamente la validación completa del navegador, además de los controles de calidad y seguridad. La suite de Playwright incluye pruebas funcionales y comparaciones visuales para escritorio y móvil emulado. También verifica que una alteración visual deliberada sea detectada. Las ejecuciones manuales quedan para investigar o repetir una validación cuando existe una razón concreta.",
+        "Mantengo el PR en borrador hasta comprobar los controles de la revisión exacta del código (su SHA). Una diferencia visual no debe convertirse automáticamente en una nueva referencia. Primero necesito saber si representa una regresión o un cambio de diseño que decidí aceptar. Esa decisión es distinta de que las pruebas terminen correctamente."
+      ]
+    },
+    {
+      "heading": "Un ejemplo: mejorar la primera impresión del sitio",
+      "paragraphs": [
+        "En el PR #87 cambiamos el titular de la portada para transmitir mejor mi rol de Technical Lead y priorizamos el caso real de evolución de plataformas. La primera validación mostró dos fallos funcionales y cuatro diferencias visuales esperadas. Los fallos funcionales venían de un selector de prueba que encontraba más de un elemento; acotamos la búsqueda al contenido del encabezado sin eliminar ni debilitar la comprobación.",
+        "Las cuatro diferencias visuales correspondían a la portada y al menú en escritorio y móvil. Revisé las comparativas, aprobé solo los cambios intencionados y se actualizaron únicamente esas cuatro referencias. En la validación final se aprobaron las 172 pruebas: 164 funcionales y ocho visuales. Las ocho capturas coincidieron exactamente con sus referencias y el control negativo detectó la alteración deliberada.",
+        "La evidencia me permitió decidir sobre el cambio. Era importante que el nuevo contenido transmitiera mejor mi aporte profesional, pero también que siguiera funcionando lo que ya tenía el sitio."
+      ]
+    },
+    {
+      "heading": "De una aprobación a un cambio publicado",
+      "paragraphs": [
+        "Con los controles aprobados y las diferencias visuales revisadas, decido si corresponde integrar el PR mediante rebase, con un commit final por funcionalidad. La publicación se realiza desde la rama principal mediante GitHub Pages. Después compruebo la versión publicada y el cumplimiento del objetivo, y registro la aceptación y la evidencia en el tablero antes de cerrar la historia. En el ejemplo de la portada, la integración y el despliegue quedaron registrados públicamente. Apliqué el mismo proceso al revisar el relato del caso de arquitectura SPA, en el PR #88.",
+        "Esta experiencia me sirve para evaluar una manera de liderar el desarrollo con IA sin confundir coordinación con autonomía total. Las pruebas y el despliegue son verificables, pero no demuestran un ahorro de tiempo respecto de otro método, ni una validación completa en dispositivos físicos. Para mí, incorporar agentes tiene sentido cuando ayuda a construir soluciones que puedo entender, revisar y sostener. La responsabilidad de decidir y comprobar la entrega sigue siendo mía."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Restauración de la validación completa automática: PR #84",
+      "url": "https://github.com/arielaguilarit/web.github.io/pull/84"
+    },
+    {
+      "label": "Evolución de la portada profesional: PR #87",
+      "url": "https://github.com/arielaguilarit/web.github.io/pull/87"
+    },
+    {
+      "label": "Primera validación de la portada: fallos y diferencias visuales",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/52661901876"
+    },
+    {
+      "label": "Validación completa corregida: 172 pruebas aprobadas",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/52663056366"
+    },
+    {
+      "label": "Publicación de la nueva portada en GitHub Pages",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/52663804458"
+    },
+    {
+      "label": "Narrativa del caso de arquitectura SPA: PR #88",
+      "url": "https://github.com/arielaguilarit/web.github.io/pull/88"
+    },
+    {
+      "label": "Validación completa del caso de arquitectura SPA",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/52666859217"
+    },
+    {
+      "label": "Publicación del caso de arquitectura SPA",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/52667927249"
+    }
+  ],
+  "figure": {
+    "file": "flujo-revision-agentes.svg",
+    "alt": "Flujo de seis etapas: historia de usuario y criterios; agentes que trabajan en paralelo cuando corresponde; integración y prevalidación; pull request e integración continua (CI); aprobación humana; publicación en GitHub Pages y verificación de cierre.",
+    "caption": "Un flujo de trabajo donde cada etapa deja evidencia para decidir si el cambio puede avanzar. La aprobación humana y la verificación posterior a la publicación forman parte de la entrega.",
+    "width": 640,
+    "height": 720
+  }
+}
