@@ -113,7 +113,7 @@ Retirar permiso cierra sincrónicamente el gate, activa `ga-disable-ID`, elimina
 
 ```sh
 VITE_ANALYTICS_ENABLED=true VITE_GA_MEASUREMENT_ID=G-TEST000001 npm run build
-WEB29_FAKE_ANALYTICS=1 VITE_ANALYTICS_ENABLED=true VITE_GA_MEASUREMENT_ID=G-TEST000001 npm --prefix e2e run test:functional -- --grep "analytics mocked Pages"
+WEB33_SYNTHETIC=1 VITE_ANALYTICS_ENABLED=true VITE_GA_MEASUREMENT_ID=G-TEST000001 npm --prefix e2e run test:analytics
 npm run build
 ```
 
@@ -149,3 +149,29 @@ Solo un listener delegado de `click` (fase capture), con gesto confiable, botón
 WEB-33/32 registrarán dimensiones de evento `route_id`, `destination`, `placement`, `channel`, `category`, `content_id` para análisis; no se modifica la propiedad aquí. La medida de engagement es la métrica estándar de GA4 (sesiones con interacción / sesiones medidas; tiempo activo), no un temporizador propio; no inferir que una visita es lectura efectiva. Mantener enhanced measurement desactivada para no duplicar clics, navegación o scroll.
 
 Pruebas: Vitest de contrato, enum adversarial, click SVG y contexto/gate; Full CI predeterminado confirma no actividad aun con grant válido. El procedimiento de Pages simulado WEB-29 incluye clicks confiables por teclado, mouse y touch, un único evento por acción, cambio de ruta y revocación, exclusivamente ID sintético e interceptación sin Google real. La evidencia de SDK real sigue siendo requisito WEB-33. Fuentes oficiales: [parámetros de eventos](https://developers.google.com/analytics/devguides/collection/ga4/event-parameters), [PII](https://support.google.com/analytics/answer/6366371), [sesiones](https://support.google.com/analytics/answer/9191807), [engagement](https://support.google.com/analytics/answer/12195621).
+
+## WEB-33 · Gate QA previo a medición (sin activar producción)
+
+La puerta de preactivación conserva los controles no-browser, Full CI funcional/visual y control negativo ya obligatorios; se agrega una fase independiente al mismo check de regresión, después del build habitual y las capturas. No cambia la referencia visual, permisos, tolerancias, workflow de publicación ni dependencias. Compila con ID **sintético no configurado** G-TEST000001 y flag únicamente en el runner de pruebas; el trap restaura el build habitual y no se publica ningún artefacto de Pages. El informe de la suite se conserva separado en `e2e/test-results-analytics/`. La reproducción local entrega el índice de los directorios con y sin barra final, sin reproducir el 301 del hosting: la SPA normaliza la URL sin barra y Playwright solo intercepta el primer salto de una redirección. Así se conserva el reload real de consentimiento dentro del proxy cerrado; el comportamiento de hosting se verifica por separado en el flujo habitual.
+
+### Matriz reproducible de browser
+
+Se usa Chromium fijado por lockfile en escritorio y móvil. El contexto bloquea service workers y WebSockets; todas las peticiones son interceptadas, Pages se sirve mediante archivos del build local y cualquier tráfico externo no permitido se aborta; un proxy sin servidor bloquea salidas incluso fuera del interceptor. Únicamente el endpoint HTTPS primario de collect con ID sintético exacto recibe un HTTP 204 generado dentro del interceptor, después de registrar el intento (sin reenviar ninguna petición). Con abort se observó el mismo page_view inicial en dos hosts, compatible con el mecanismo de reintento del SDK; se preserva la aserción estricta de secuencia sin deduplicar intentos y se deja una ventana acotada de batching antes de revocar. Los demás hosts y solicitudes se abortan. Los enlaces externos del fixture se cancelan en la fase de burbuja sin afectar el listener de intención. Jamás se usa el ID del propietario, ni se permite tráfico de collect/publicidad. Los casos son:
+
+| Área | Evidencia requerida |
+|---|---|
+| Default / origen | Full CI habitual: grant v2 existente no habilita Analytics en localhost; interacción marcada no produce solicitud/cookie. |
+| Consentimiento | Estado inicial, v1 obsoleto, denegar, recargar, aceptar, revocar y volver a aceptar; cero peticiones antes de aceptar y tras revocar. Fallo de almacenamiento con grant anterior no recarga ni reabre SDK. |
+| SPA | Carga directa, atrás, cambio de query/hash sin duplicado, destino único de redirección Lab→Playground, 404 desconocido sin medición y regreso a ruta válida; contexto canónico y route_id. |
+| Eventos | Mouse, teclado y touch sobre marcadores, nested SVG, solo un evento por gesto; sin replay, privacidad y campos sintéticos. |
+| Fallos | SDK pausado, revocación antes de onload, callback invalidado, reaceptación en documento limpio, adblock sin reintento ni navegación rota. |
+| Cookies | Cookie propia sembrada sintéticamente en path correcto se limpia al revocar incluso en otra pestaña; cookie de otro prefijo/path se conserva. No acredita nombres/flags reales del SDK. |
+| SDK auténtico | Obtener solo JS oficial para ID sintético (HTTP/huella/tamaño, no versionar bytes); servirlo desde disco dentro del mismo contexto bloqueado. Capturar intentos de collect GET/POST y sus campos, auto-eventos por separado de flags de sesión/primera visita, PII sintética y cookies efectivas; bloquear cualquier recurso adicional no admitido. Ningún hit llega a Google. |
+
+El informe `genuine-sdk-diagnostic` distingue `NE` (SDK no disponible o ID sin configuración, resultados insuficientes), `OBSERVED_PARTIAL` (se observaron elementos reales del SDK en contexto sintético, no equivalentes a la propiedad) y `FAIL` (prueba incompleta/fallida; cualquier fuga/solicitud tras revocación detectada bloquea la fase). El runner puede aprobar la matriz mock aunque el diagnóstico sea NE; **no equivale a aprobar activación**. Sólo se adjuntan diagnósticos agregados (host/path/método, conteos, secuencia numérica y categorías canónicas predefinidas de eventos/comandos, hash/tamaño de SDK), no cuerpos de red ni IDs de cookies. Falta del SDK o bloqueo de recursos adicionales requiere decisión explícita y no autoriza emitir tráfico real. Las ventanas de observación acotadas no prueban ausencia absoluta de eventos posteriores. Se parsean registros batch por separado y se usa la hora del clic confiable de revocación frente al inicio de cada petición; trabajo iniciado antes no equivale a un nuevo hit posterior.
+
+### Puerta adicional de producción
+
+La fase no activa el flujo, ni modifica propiedad o variables de despliegue. El titular confirmó medición mejorada OFF y retención dos meses, reinicio al realizar nueva actividad OFF; conservar evidencia de la confirmación y contrastar Signals/Ads/user-provided/compartición y URL. Antes de habilitar flag/ID se necesita resultado QA completo y evidencia de privacidad; un diagnóstico inconcluso impide afirmar conformidad y exige prueba específica autorizada, resolución de fugas o alternativa segura. Después de un PR de activación aprobado, únicamente una sesión DebugView/Network autorizada, con filtro developer traffic y verificación de rechazo/revocación; distinguir latencia de informes y GSC. Rollback: desactivar flag/ID y redeploy autorizado, o revert aprobado. No inferir aceptación del propietario por un CI verde.
+
+Rendimiento: usar la línea base histórica WEB-12 sólo como referencia de su SHA, y mediciones comparables del candidato con desktop/móvil, tres corridas por escenario/preset y mediana/rango; el estado deny/default es comparable si el bundle y recursos son iguales; accepted mock no equivale a SDK real. Reportar FCP/LCP/TBT/CLS/Speed Index, peso/requests, versiones y límites; no equiparar TBT con INP. Criterios propuestos LCP≤2.5s, CLS≤0.1 y revisar deterioro repetido >10%; exigir aprobación para regresión material. No afirmar resultados no medidos.
