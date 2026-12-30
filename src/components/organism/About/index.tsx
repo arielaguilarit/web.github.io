@@ -9,7 +9,7 @@ import { RouteMotionLink } from "../../shared/RouteMotionLink";
 import { useSectionJump } from "../../../app/useSectionJump";
 import { Hero, HeroActions, ProfileStrip } from "./styles";
 
-const heroTitle = "Cómo modernizar una plataforma en uso";
+const heroTitle = "Lidero la evolución de plataformas digitales";
 const About = () => {
   const [homeEntry] = useState(() => getActiveTitleEntry(ROUTES.home));
   const jump = useSectionJump();
@@ -19,7 +19,7 @@ const About = () => {
       <div className="hero-shell">
         <div className="hero-grid">
           <div className="hero-copy">
-            <EditorialChapter className="hero-kicker" label="Ingeniería de software" />
+            <EditorialChapter className="hero-kicker" label="Technical Lead · IA" />
             <h1 className="hero-identity">Ariel Aguilar</h1>
             <EditorialHeading
               as="h2"
@@ -39,8 +39,8 @@ const About = () => {
               una mejor experiencia.
             </p>
             <HeroActions className="hero-actions-cinema">
-              <RouteMotionLink magnetic className="hero-primary" to={ROUTES.lab}>
-                Engineering Lab <span aria-hidden="true">→</span>
+              <RouteMotionLink magnetic className="hero-primary" to={ROUTES.spaCase}>
+                Ver caso real <span aria-hidden="true">→</span>
               </RouteMotionLink>
               <a
                 href="#lab-preview-title"
@@ -52,9 +52,7 @@ const About = () => {
               <RouteMotionLink magnetic to={ROUTES.career}>
                 Conocer mi evolución profesional
               </RouteMotionLink>
-              <RouteMotionLink to={ROUTES.spaCase}>
-                Ver caso de evolución de plataforma
-              </RouteMotionLink>
+              <RouteMotionLink to={ROUTES.lab}>Engineering Lab</RouteMotionLink>
             </HeroActions>
           </div>
           <Observatory />

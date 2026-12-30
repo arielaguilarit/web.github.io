@@ -65,6 +65,12 @@ function scrollToSection(section: HTMLElement) {
   section.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
+export function focusSection(section: HTMLElement) {
+  section.tabIndex = -1;
+  section.focus({ preventScroll: true });
+  scrollToSection(section);
+}
+
 export function useSectionJump() {
   const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
@@ -82,8 +88,6 @@ export function useSectionJump() {
     event.preventDefault();
     cancelPendingRoute();
     if (hash !== href) void navigate({ pathname, search, hash: href });
-    section.tabIndex = -1;
-    section.focus({ preventScroll: true });
-    scrollToSection(section);
+    focusSection(section);
   };
 }

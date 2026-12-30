@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CgMenuGridO } from "react-icons/cg";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { RouteMotionLink } from "../../shared/RouteMotionLink";
 import { isOrdinaryLinkClick, useRouteMotion } from "../../../app/useRouteMotion";
-import { useSectionJump } from "../../../app/useSectionJump";
+import { focusSection, useSectionJump } from "../../../app/useSectionJump";
 import { NAVIGATION, ROUTES } from "../../../app/routes";
 import { Header, Menu, MenuButton, MenuItem } from "./styles";
 
 const featured = [ROUTES.home, ROUTES.career, ROUTES.lab];
+const conversationHash = "#conversation";
+const conversationRoute = `${ROUTES.home}${conversationHash}`;
 
 const homeSections = [
   ["#about", "Presentación"],
@@ -17,13 +19,13 @@ const homeSections = [
   ["#career", "Evolución profesional"],
   ["#case-study", "Caso destacado"],
   ["#skills", "Capacidades técnicas"],
-  ["#conversation", "Conversemos"],
 ] as const;
 
 const MenuButtonFloat = () => {
   const [isVisible, setIsVisible] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const pendingConversation = useRef(false);
   const { pathname, search, hash } = useLocation();
   const animateRoute = useRouteMotion();
   const jump = useSectionJump();
@@ -58,6 +60,14 @@ const MenuButtonFloat = () => {
   useEffect(() => {
     setIsVisible(false);
   }, [pathname, search, hash]);
+
+  useLayoutEffect(() => {
+    if (!pendingConversation.current) return;
+    pendingConversation.current = false;
+    if (pathname !== ROUTES.home || hash !== conversationHash) return;
+    const section = document.getElementById(conversationHash.slice(1));
+    if (section) focusSection(section);
+  }, [pathname, hash]);
 
   const closeMenu = () => {
     setIsVisible(false);
@@ -126,6 +136,26 @@ const MenuButtonFloat = () => {
                 {label}
               </MenuItem>
             ))}
+            <MenuItem
+              as={Link}
+              to={
+                pathname === ROUTES.home
+                  ? { pathname, search, hash: conversationHash }
+                  : conversationRoute
+              }
+              onClick={(event) => {
+                if (!isOrdinaryLinkClick(event)) return;
+                if (pathname === ROUTES.home) {
+                  jump(event, conversationHash, () => setIsVisible(false));
+                  return;
+                }
+                animateRoute(event, conversationRoute);
+                pendingConversation.current = true;
+                setIsVisible(false);
+              }}
+            >
+              Conversemos
+            </MenuItem>
             {pathname === ROUTES.home && (
               <>
                 <p className="menu-section">En esta página</p>
