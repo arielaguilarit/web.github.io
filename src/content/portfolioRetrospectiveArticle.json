@@ -37,6 +37,8 @@
       "heading": "Qué números tengo para respaldar la evolución",
       "paragraphs": [
         "En el primer corte de pruebas del 13 de diciembre de 2026 había tres rutas del cliente, seis pruebas unitarias y diez pruebas de extremo a extremo. En el corte del 29 de diciembre, el sitio tenía once entradas HTML estáticas verificadas con HTTP 200, 74 pruebas unitarias y 164 pruebas de navegador aprobadas: 156 funcionales y ocho visuales. También se verificó un control negativo, que debía fallar frente a una alteración deliberada. Las auditorías no detectaron vulnerabilidades en las dependencias revisadas.",
+        "El número de pruebas no dice cuánto código se ejecuta. En una primera medición de cobertura realizada el 29 de diciembre con las 74 pruebas unitarias y de componentes de Vitest 5.1.2, sobre 79 archivos fuente, obtuve 50,52 % de líneas (575 de 1.138), 44,07 % de ramas de decisión (372 de 844), 52,55 % de funciones (175 de 333) y 48,67 % de instrucciones (645 de 1.325). El informe incluye archivos sin pruebas y se genera en la validación de cada PR. Es mi línea base para orientar las próximas mejoras, no una medición de las pruebas de navegador ni una garantía de calidad. No tengo un corte anterior comparable de cobertura.",
+        "Al revisar estos resultados, decidí tomar el 85 % como una meta progresiva, no como una condición inmediata para aprobar cambios. Quiero empezar por las decisiones del código que pueden afectar más la experiencia, como la navegación, la recuperación ante errores y las reglas de los juegos. A medida que incorpore pruebas útiles, podré elevar los mínimos de cobertura en la integración continua. Llegar a un número no tiene sentido si las pruebas no ayudan a detectar un problema real.",
         "El tamaño del JavaScript generado por Vite aumentó de 248,76 a 395,74 kB. No quiero ocultar ese crecimiento ni atribuirlo exclusivamente a la IA o a una sola funcionalidad. El 29 de diciembre PageSpeed Insights reportó 100 puntos en rendimiento, accesibilidad, buenas prácticas y SEO para la portada, tanto en móvil como en escritorio, con un LCP de 0,8 y 0,2 segundos respectivamente. Es una medición de laboratorio con Lighthouse 13.9.0, sin datos de campo CrUX ni una medición anterior equivalente. No demuestra una mejora histórica del rendimiento ni que el resto de las páginas obtenga esos mismos resultados."
       ]
     },
@@ -80,6 +82,10 @@
     {
       "label": "PageSpeed Insights: medición de laboratorio de escritorio (29/12/2026)",
       "url": "https://pagespeed.web.dev/analysis/https-arielaguilarit-github-io-web-github-io/pjc7kyujtb34zvl9i82z0d?form_factor=desktop"
+    },
+    {
+      "label": "Informes de cobertura de Vitest (validación CI, artefacto de cobertura)",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/workflows/pr-ci.yml"
     }
   ],
   "figure": {

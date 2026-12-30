@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-24 · Medición de cobertura Vitest
+
+- El check existente Lint, test and build mide cobertura de la misma suite Vitest, sin una segunda ejecución local al medir. El reporte HTML y resumen JSON se conservan como artefacto CI durante siete días; no se publican en Pages ni se versionan.
+- Se mantiene la separación de cobertura de código y regresión funcional/visual Playwright. No se fija un umbral porcentual inicial ni se sustituyen criterios obligatorios; documentar porcentajes reales y su alcance según WEB-24.
+
 ## WEB-22 · Restauración de Full CI automático
 
 - Finaliza la excepción temporal WEB-03D: cada PR ejecuta la suite funcional y visual completa de Playwright y su control negativo en el mismo check Playwright headless regression, sin repetir una corrida Fast separada. Fast se conserva como realimentación local; el dispatch manual queda para contingencias.

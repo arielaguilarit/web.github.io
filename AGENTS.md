@@ -22,6 +22,8 @@ Antes de cada commit (incluido `--amend`), ejecutar desde la raíz y conservar e
 npm ci && npm run format && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
+La cobertura Vitest se mide según [WEB-24](docs/ENGINEERING.md#cobertura-vitest--web-24); cuando se requiere medirla localmente, sustituir `npm test` por `npm run test:coverage` para ejecutar esa misma suite una sola vez.
+
 Revisar el diff y secretos; completar las auditorías `npm audit --audit-level=high`, `npm audit --omit=dev --audit-level=moderate`, `npm ci --prefix e2e --ignore-scripts --no-fund`, `npm audit --prefix e2e --audit-level=low` y `npm --prefix e2e run test:preflight`. Todos estos controles no-browser deben aprobarse antes de commit o push. No confundir una falla de prueba con un impedimento de entorno.
 
 ### Ruta de navegador · WEB-03E

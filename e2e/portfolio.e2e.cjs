@@ -3197,6 +3197,19 @@ test("retrospective card and article are accessible by keyboard and touch withou
     2,
   );
 
+  const coverageParagraph = article.getByText(/En una primera medición de cobertura/);
+  await expect(coverageParagraph).toBeVisible();
+  for (const reported of [
+    "50,52 % de líneas",
+    "44,07 % de ramas",
+    "52,55 % de funciones",
+    "48,67 % de instrucciones",
+  ]) {
+    await expect(coverageParagraph).toContainText(reported);
+  }
+  await expect(coverageParagraph).toContainText("No tengo un corte anterior comparable");
+  await expect(article.getByText(/decidí tomar el 85 % como una meta progresiva/)).toBeVisible();
+
   const sources = article.locator("#fuentes");
   await expect(sources.getByRole("heading", { name: "Fuentes" })).toBeVisible();
   expect(entry.sources.length).toBeGreaterThan(0);
@@ -3208,7 +3221,7 @@ test("retrospective card and article are accessible by keyboard and touch withou
     expect(["github.com", "pagespeed.web.dev"]).toContain(url.host);
     if (url.host === "github.com") {
       expect(url.pathname).toMatch(
-        /^\/arielaguilarit\/web\.github\.io\/(?:actions\/runs|pull)\/\d+$/,
+        /^\/arielaguilarit\/web\.github\.io\/(?:actions\/runs\/\d+|pull\/\d+|actions\/workflows\/pr-ci\.yml)$/,
       );
     } else {
       expect(url.pathname).toMatch(/^\/analysis\/https-arielaguilarit-github-io-web-github-io\//);

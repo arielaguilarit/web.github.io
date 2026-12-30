@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 export default [
-  { ignores: ["dist/**", "e2e/**", ".vite/**", "eslint.config.js"] },
+  { ignores: ["dist/**", "coverage/**", "e2e/**", ".vite/**", "eslint.config.js"] },
   {
     files: ["**/*.{js,jsx}"],
     languageOptions: {
