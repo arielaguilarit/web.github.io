@@ -40,7 +40,24 @@ jobs:
       - name: Run lint
         run: npm run lint
       - name: Build portfolio
-        run: npm run build
+        env:
+          PAGES_REF: ${{ github.ref }}
+          PAGES_EVENT: ${{ github.event_name }}
+          PORTFOLIO_ANALYTICS_ENABLED: ${{ vars.PORTFOLIO_ANALYTICS_ENABLED }}
+        run: |
+          export VITE_ANALYTICS_ENABLED=false
+          unset VITE_GA_MEASUREMENT_ID
+          # Opt in only for a real master Pages build. The approved default is
+          # enabled; the optional repository variable can stop it immediately
+          # on a rebuild. Compare exact strings, not Actions' case-insensitive
+          # expression comparisons; every other nonempty value disables it.
+          if [[ "$PAGES_REF" == 'refs/heads/master' &&
+                ( "$PAGES_EVENT" == 'push' || "$PAGES_EVENT" == 'workflow_dispatch' ) &&
+                ( -z "$PORTFOLIO_ANALYTICS_ENABLED" || "$PORTFOLIO_ANALYTICS_ENABLED" == 'true' ) ]]; then
+            export VITE_ANALYTICS_ENABLED=true
+            export VITE_GA_MEASUREMENT_ID=G-X1YCX9V5SR
+          fi
+          npm run build
       - name: Configure GitHub Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Upload GitHub Pages artifact

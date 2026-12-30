@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-33 · Activación controlada (candidato)
+
+- La activación autorizada se limita al build de publicación de master; CI, PR y desarrollo mantienen el modo desactivado. Interruptor de reconstrucción por variable de repositorio, sin nuevas dependencias ni cambios de controles visuales.
+- Conserva consentimiento opcional y todos los límites de privacidad. El diagnóstico de SDK sintético tiene `user_engagement` no observado; la recepción en propiedad, las dimensiones y el rendimiento real deben verificarse después del despliegue.
+
 ## WEB-33 · QA integral preactivación (candidato)
 
 - Conserva Full CI habitual y control negativo; matriz browser separada con ID sintético, aislamiento total de red, servicio Pages desde archivos locales y restauración de build desactivado. No cambia publicación ni referencias.
