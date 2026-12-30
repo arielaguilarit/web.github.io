@@ -25,7 +25,7 @@ const PageHeader = ({ eyebrow, title, description, back }: PageHeaderProps) => {
           <div
             className="decision-scene-media"
             style={{
-              backgroundImage: `url(${import.meta.env.BASE_URL}images/career-evolution-hero.jpg)`,
+              backgroundImage: `url(${import.meta.env.BASE_URL}images/career-evolution-hero.webp)`,
             }}
           />
         )}

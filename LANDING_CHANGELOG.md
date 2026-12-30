@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-34 · Optimización de imágenes (candidato)
+
+- Las dos ilustraciones originales se sirven en WebP con dimensiones intrínsecas idénticas; se conserva el JPEG de trayectoria como imagen Open Graph y Twitter. La ilustración del caso conserva sus proporciones y encuadre mediante los estilos que ya existían. No se altera el contenido, el diseño, el consentimiento ni las dependencias.
+- La comparación de activos registra 176.469 → 88.362 bytes (trayectoria) y 192.574 → 81.610 bytes (caso); el ahorro de transferencia común es 199.071 bytes (53,9 %). No equivale a una mejora de Lighthouse medida. El JPEG social permanece publicado.
+- Pruebas de rutas, tipo MIME, decodificación y metadatos sociales; se conservan las referencias visuales hasta revisión explícita.
+
 ## WEB-33 · Estabilidad visual de consentimiento (candidato)
 
 - Montaje síncrono del panel con el contenido inicial, sin cambiar texto, lugar, controles ni consentimiento; colector lazy sin DOM.

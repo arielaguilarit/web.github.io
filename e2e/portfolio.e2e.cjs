@@ -308,6 +308,20 @@ test("static Pages entries resolve to a single directory redirect and serve rout
   }
 
   expect(new Set(descriptions).size).toBe(Object.keys(seoTitles).length);
+  for (const [filename, mime] of [
+    ["career-evolution-hero.jpg", "image/jpeg"],
+    ["career-evolution-hero.webp", "image/webp"],
+    ["case-study-multi-host-to-spa.webp", "image/webp"],
+  ]) {
+    const response = await request.get(root + "images/" + filename, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain(mime);
+  }
+  const homeHtml = await (await request.get(root)).text();
+  const socialImage =
+    "https://arielaguilarit.github.io" + root + "images/career-evolution-hero.jpg";
+  expect(seoMetaValues(homeHtml, 'property="og:image"')).toEqual([socialImage]);
+  expect(seoMetaValues(homeHtml, 'name="twitter:image"')).toEqual([socialImage]);
   const errorFile = await request.get(root + "404.html", { maxRedirects: 0 });
   expect(errorFile.status()).toBe(200);
   const errorHtml = await errorFile.text();
@@ -2067,8 +2081,10 @@ test("Career uses the real existing photo and independent scroll-linked depth pl
   const media = page.locator(".decision-scene-media");
   await expect(media).toBeVisible();
   const mediaSource = await media.evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(mediaSource).toContain("career-evolution-hero.jpg");
-  expect((await request.get(root + "images/career-evolution-hero.jpg")).ok()).toBe(true);
+  expect(mediaSource).toContain("career-evolution-hero.webp");
+  const imageResponse = await request.get(root + "images/career-evolution-hero.webp");
+  expect(imageResponse.status()).toBe(200);
+  expect(imageResponse.headers()["content-type"]).toContain("image/webp");
   const stage = page.locator("[data-cinema-scene='career']");
   const transforms = () =>
     stage.evaluate((el) => {
@@ -2187,7 +2203,12 @@ test("a featured case pays back touch or keyboard without moving its link", asyn
   await page.goto("./");
   const card = page.locator("#case-study").getByRole("link", { name: /Ver caso de evolución/ });
   await card.scrollIntoViewIfNeeded();
-  await page.locator("#case-study img").evaluate((image) => image.decode());
+  const previewImage = page.locator("#case-study img");
+  await expect(previewImage).toHaveAttribute(
+    "src",
+    root + "images/case-study-multi-host-to-spa.webp",
+  );
+  await previewImage.evaluate((image) => image.decode());
   const layoutBox = () =>
     card.evaluate((element) => {
       const { x, y, width, height } = element.getBoundingClientRect();
@@ -2205,6 +2226,11 @@ test("a featured case pays back touch or keyboard without moving its link", asyn
     await page.keyboard.press("Enter");
   }
   await expect(page).toHaveURL(/casos\/evolucion-spa$/);
+  const caseImage = page.getByRole("img", {
+    name: "Comparación entre múltiples hosts y una SPA con Shell persistente",
+  });
+  await expect(caseImage).toHaveAttribute("src", root + "images/case-study-multi-host-to-spa.webp");
+  await caseImage.evaluate((image) => image.decode());
 });
 
 test("editorial section copy rises without hiding text or moving section anchors", async ({
