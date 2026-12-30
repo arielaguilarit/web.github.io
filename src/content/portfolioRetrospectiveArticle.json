@@ -1,0 +1,92 @@
+{
+  "title": "Lo que aprendí al construir mi portafolio con IA",
+  "slug": "evolucionar-portafolio-con-ia",
+  "summary": "De una primera página profesional a un sitio que cuenta decisiones, experiencias y aprendizajes. Qué aportó la IA, qué comprobé y qué todavía no puedo afirmar.",
+  "category": "Ingeniería asistida por IA",
+  "intro": "Este proyecto comenzó con una inquietud sencilla: quería compartir lo que había aprendido construyendo software, pero no quería otro currículum en internet. Terminé usando mi propio portafolio para experimentar con una manera distinta de desarrollar software junto a la IA.",
+  "sections": [
+    {
+      "heading": "Contar una trayectoria sin repetir el currículum",
+      "paragraphs": [
+        "Enumerar cargos y tecnologías no explica cómo pienso al resolver un problema. Por eso decidí que el sitio debía conectar mi experiencia con las decisiones tomadas durante el desarrollo de plataformas: qué problema existía, qué alternativas consideramos y qué consecuencias tuvo el camino elegido.",
+        "El apartado de arquitectura fue una oportunidad para llevar esa idea a la práctica. Organicé el monolito, los microservicios, los microfrontends y la SPA como enfoques que responden a necesidades distintas. Los vinculé con experiencias que puedo describir sin dar a entender que todas las soluciones siguieron una misma evolución. Quería que alguien pudiera entender el razonamiento, no solo reconocer los conceptos."
+      ]
+    },
+    {
+      "heading": "De pedir ayuda a organizar el desarrollo",
+      "paragraphs": [
+        "Al principio le pedía cambios a la IA y revisaba el resultado. Al crecer el portafolio, quedó claro que una buena propuesta no garantizaba una entrega completa. Había que distinguir lo que estaba funcionando de lo que todavía faltaba probar, y conservar la evidencia para retomar el trabajo sin comenzar de nuevo.",
+        "Empecé a trabajar con tareas acotadas, criterios de aceptación, ramas de desarrollo y revisiones antes de integrar. Incorporé agentes para trabajar en paralelo cuando existían responsabilidades independientes. El objetivo dejó de ser recibir una respuesta rápida y pasó a ser obtener un cambio verificable. Yo seguí decidiendo qué contenido representaba mi experiencia y qué cambios aceptaba en el sitio."
+      ]
+    },
+    {
+      "heading": "Lo que una prueba no puede decidir por mí",
+      "paragraphs": [
+        "En una mejora de interfaz quisimos incorporar un acceso a Playground en el menú. Las pruebas visuales detectaron que dos capturas cambiaban. No se trataba de un error del navegador: la nueva opción tenía que aparecer y, por tanto, el menú ya no debía verse exactamente igual. Revisé el cambio y solo entonces se actualizaron las dos referencias afectadas. Las otras seis quedaron intactas.",
+        "Una prueba automatizada detecta diferencias, pero no puede decidir por mí si son deseables. El criterio de calidad también consiste en saber cuándo una falla representa un problema y cuándo señala un cambio que debemos aceptar de manera explícita."
+      ]
+    },
+    {
+      "heading": "Un espacio para experimentar y jugar",
+      "paragraphs": [
+        "Quise recuperar algunos ejercicios de programación de mis inicios: Gato, Snake y Buscaminas. Primero convivieron con las simulaciones profesionales en Engineering Lab. Al probarlo, sentí que esa combinación no contaba bien las dos historias. Los separé en Playground, manteniendo los enlaces anteriores para no romper la navegación.",
+        "Buscaminas permitió experimentar con una forma de trabajo más organizada. Un agente se encargó de las reglas y otro de la interfaz; en paralelo se revisaron los criterios y después se integró el resultado. Entre la activación de la tarea y la creación del PR transcurrieron 3 minutos y 20 segundos. Un auditor comprobó además 720 escenarios sintéticos del motor. Son dos observaciones concretas, no una demostración de que el equipo ahorre tiempo frente a otra forma de trabajar."
+      ]
+    },
+    {
+      "heading": "Qué números tengo para respaldar la evolución",
+      "paragraphs": [
+        "En el primer corte de pruebas del 13 de diciembre de 2026 había tres rutas del cliente, seis pruebas unitarias y diez pruebas de extremo a extremo. En el corte del 29 de diciembre, el sitio tenía once entradas HTML estáticas verificadas con HTTP 200, 74 pruebas unitarias y 164 pruebas de navegador aprobadas: 156 funcionales y ocho visuales. También se verificó un control negativo, que debía fallar frente a una alteración deliberada. Las auditorías no detectaron vulnerabilidades en las dependencias revisadas.",
+        "El tamaño del JavaScript generado por Vite aumentó de 248,76 a 395,74 kB. No quiero ocultar ese crecimiento ni atribuirlo exclusivamente a la IA o a una sola funcionalidad. El 29 de diciembre PageSpeed Insights reportó 100 puntos en rendimiento, accesibilidad, buenas prácticas y SEO para la portada, tanto en móvil como en escritorio, con un LCP de 0,8 y 0,2 segundos respectivamente. Es una medición de laboratorio con Lighthouse 13.9.0, sin datos de campo CrUX ni una medición anterior equivalente. No demuestra una mejora histórica del rendimiento ni que el resto de las páginas obtenga esos mismos resultados."
+      ]
+    },
+    {
+      "heading": "Lo que me queda por aprender",
+      "paragraphs": [
+        "Queda trabajo por delante: medir el comportamiento en dispositivos reales y con lectores de pantalla, seguir cuidando el crecimiento del sitio y medir cuánto esfuerzo requiere cada entrega. Tampoco he acreditado el consumo de tokens ni el ahorro causal del trabajo multiagente. Quiero observar esas variables antes de extraer conclusiones.",
+        "Aprendí que la IA no me libera del criterio técnico. Me permite explorar alternativas y organizar el trabajo, pero soy yo quien define el problema y qué significa resolverlo bien. Más que un portafolio publicado, es una experiencia que me ayuda a decidir qué prácticas conservar en mis próximos proyectos."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Validación inicial de calidad y seguridad (13/12/2026)",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/49168438482"
+    },
+    {
+      "label": "Pruebas iniciales de navegador (13/12/2026)",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/49168438480"
+    },
+    {
+      "label": "Referencias visuales del menú: PR #81",
+      "url": "https://github.com/arielaguilarit/web.github.io/pull/81"
+    },
+    {
+      "label": "Implementación de Buscaminas: PR #82",
+      "url": "https://github.com/arielaguilarit/web.github.io/pull/82"
+    },
+    {
+      "label": "Validación de calidad de la versión del 29/12/2026",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/52649483695"
+    },
+    {
+      "label": "Regresión funcional y visual completa (29/12/2026)",
+      "url": "https://github.com/arielaguilarit/web.github.io/actions/runs/52650311504"
+    },
+    {
+      "label": "PageSpeed Insights: medición de laboratorio móvil (29/12/2026)",
+      "url": "https://pagespeed.web.dev/analysis/https-arielaguilarit-github-io-web-github-io/pjc7kyujtb34zvl9i82z0d?form_factor=mobile"
+    },
+    {
+      "label": "PageSpeed Insights: medición de laboratorio de escritorio (29/12/2026)",
+      "url": "https://pagespeed.web.dev/analysis/https-arielaguilarit-github-io-web-github-io/pjc7kyujtb34zvl9i82z0d?form_factor=desktop"
+    }
+  ],
+  "figure": {
+    "file": "portafolio-ia-evolucion.svg",
+    "alt": "Evolución entre el 13 y el 29 de diciembre de 2026: tres rutas del cliente frente a once entradas HTML estáticas HTTP 200; seis frente a 74 pruebas unitarias; diez pruebas E2E frente a 164 de navegador (156 funcionales y ocho visuales); JavaScript Vite de 248,76 a 395,74 kB.",
+    "caption": "Dos cortes verificables del portafolio. El alcance de las rutas y las pruebas creció junto al JavaScript generado; estas cifras no miden la productividad del equipo.",
+    "width": 640,
+    "height": 720
+  }
+}
