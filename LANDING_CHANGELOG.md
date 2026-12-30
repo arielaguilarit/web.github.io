@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-36 · Narrativa profesional de inicio (candidato)
+
+- Conecta la propuesta del Technical Lead con un caso real desde la apertura, y diferencia método, áreas de aporte, criterios, trayectoria, caso, herramientas y contacto profesional. Lenguaje breve en primera persona, sin métricas nuevas ni promesas de disponibilidad.
+- Conserva la estructura, navegación, identidad visual, ilustraciones, animaciones, metadatos SEO, marcadores de analítica y páginas de detalle. Ajusta únicamente las expectativas semánticas afectadas; las referencias visuales se mantienen hasta la revisión explícita del propietario.
+
 ## WEB-34 · Optimización de imágenes (candidato)
 
 - Las dos ilustraciones originales se sirven en WebP con dimensiones intrínsecas idénticas; se conserva el JPEG de trayectoria como imagen Open Graph y Twitter. La ilustración del caso conserva sus proporciones y encuadre mediante los estilos que ya existían. No se altera el contenido, el diseño, el consentimiento ni las dependencias.

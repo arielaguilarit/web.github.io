@@ -6,8 +6,8 @@ const Contribution = () => (
     <p className="section-eyebrow">Trabajo con equipos</p>
     <h2>En qué puedo aportar</h2>
     <p>
-      Estas son las capacidades que aplico según la necesidad: desde resolver una integración hasta
-      acompañar una modernización y mejorar la forma en que el equipo entrega software.
+      Ese enfoque cobra sentido cuando una plataforma crece: necesita integrar lo que ya existe, dar
+      independencia a sus módulos y ayudar al equipo a entregar con confianza.
     </p>
     <SkillGroups>
       {contributions.map(([title, description]) => (

@@ -6,8 +6,9 @@ const Skills = () => (
     <p className="section-eyebrow">Herramientas y prácticas</p>
     <h2>Capacidades técnicas</h2>
     <p>
-      En este portafolio combino React y TypeScript con pruebas de navegación en Playwright. GitHub
-      Actions ejecuta los controles en cada propuesta de cambio.
+      Las herramientas permiten llevar esas decisiones a la práctica. En este mismo portafolio uso
+      React, TypeScript, Playwright y GitHub Actions para implementar, probar y revisar los cambios,
+      incluso cuando interviene IA.
     </p>
     <SkillGroups>
       {skillGroups.map(([title, skills]) => (
