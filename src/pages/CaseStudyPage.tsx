@@ -52,7 +52,7 @@ const CaseStudyPage = () => {
       <PageHeader
         eyebrow="Caso de evolución de plataforma"
         title="De múltiples hosts a una experiencia integrada"
-        description="Cambiar de módulo volvía a iniciar la aplicación. Como Technical Lead lideré el diseño de un contenedor común, la implementación junto al equipo y la salida a producción."
+        description="Al cambiar de módulo, la plataforma repetía parte del arranque. Como Technical Lead lideré el diseño de una solución con una capa común y coordiné su implementación y despliegue junto al equipo."
       />
       <DetailContent>
         <CaseFigure>
@@ -77,39 +77,42 @@ const CaseStudyPage = () => {
         </CaseFigure>
         <CaseReading ref={reading}>
           <section data-card-reveal="info">
-            <h2>Qué ocurría al cambiar de módulo</h2>
+            <h2>El problema al cambiar de módulo</h2>
             <p data-case-copy>
-              Los módulos funcionaban en hosts separados. Al pasar a otro, se cargaba otra
-              aplicación: la cabecera y el menú se volvían a montar, se cargaban otra vez los
-              permisos y la configuración, y se repetían solicitudes a servicios.
+              Los módulos funcionaban en hosts separados. Al pasar de uno a otro, el navegador
+              iniciaba una nueva aplicación: reconstruía la cabecera y el menú, volvía a cargar los
+              permisos y la configuración y repetía solicitudes a servicios. Cada cambio de módulo
+              volvía a realizar trabajo que la plataforma ya había hecho.
             </p>
           </section>
           <section data-card-reveal="info">
-            <h2>Cómo hice el diagnóstico</h2>
+            <h2>Diagnóstico: qué se repetía y por qué</h2>
             <p data-case-copy>
-              Usé Lighthouse como parte de la revisión de rendimiento, accesibilidad y buenas
-              prácticas. El diagnóstico se centró en distinguir qué trabajo correspondía al módulo
-              que se abría y qué parte del arranque ya se había hecho en el anterior.
+              Usé Lighthouse para orientar la revisión de rendimiento. Distinguí el trabajo
+              necesario para abrir un módulo de las tareas de arranque que todos comparten. Esa
+              distinción me permitió centrar el diagnóstico en lo que podía conservarse durante la
+              navegación, en lugar de abordar cada recarga de forma aislada.
             </p>
           </section>
           <section data-card-reveal="info">
-            <h2>Qué mantuvo el contenedor común</h2>
+            <h2>La decisión: un shell persistente</h2>
             <p data-case-copy>
-              Diseñé una aplicación de página única (SPA) y el equipo la implementó conmigo. El
-              shell, la aplicación contenedora del sitio, conservaba la navegación, la sesión y la
-              información transversal al cambiar de módulo. Cada módulo mantenía su propia lógica.
+              Diseñé una aplicación de página única (SPA) con un shell, una aplicación contenedora
+              que permanece activa al cambiar de módulo. Conserva la navegación, la sesión y la
+              información transversal, mientras cada módulo mantiene su propia lógica. Con ese
+              objetivo, el equipo la implementó y coordiné su despliegue a producción.
             </p>
           </section>
           <section data-card-reveal="info">
-            <h2>Qué vimos en las pruebas</h2>
+            <h2>Una mejora que los clientes percibieron</h2>
             <p data-case-copy>
               Más del 90 % de los clientes usaba la plataforma desde un computador de escritorio.
-              Por eso, el cambio entre módulos era un recorrido importante.
+              Por eso era especialmente relevante mejorar la experiencia al cambiar de módulo.
             </p>
             <p data-case-copy>
-              Al cambiar de módulo, el Speed Index de Lighthouse bajó de unos 12 s a 4 s. Este
-              índice refleja qué tan rápido aparece el contenido en pantalla, no cuánto tarda en
-              terminar toda la carga.
+              En las pruebas al cambiar de módulo, el Speed Index de Lighthouse bajó de unos 12 s a
+              4 s. Este indicador refleja la velocidad con que aparece el contenido en pantalla, no
+              el tiempo que tarda en completarse toda la carga.
             </p>
             <p data-case-copy>
               Después del cambio, el primer contenido aparecía en menos de 3 s. Los clientes notaron
@@ -117,29 +120,29 @@ const CaseStudyPage = () => {
             </p>
           </section>
           <section data-card-reveal="info">
-            <h2>Qué significó para mi trayectoria</h2>
+            <h2>Del diagnóstico a producción</h2>
             <p data-case-copy>
-              Como Technical Lead, coordiné la evolución desde el diagnóstico y las decisiones de
-              arquitectura hasta la implementación y el despliegue. El aprendizaje fue conectar la
-              evidencia técnica, el trabajo del equipo y una mejora que los clientes pudieran
-              percibir.
+              Mi responsabilidad como Technical Lead fue conectar el problema, la decisión de
+              arquitectura y el trabajo de implementación del equipo. Aprendí que una mejora no
+              termina cuando funciona técnicamente: debe llegar a producción y generar un cambio
+              concreto en la experiencia de los usuarios.
             </p>
           </section>
           <section data-card-reveal="info">
-            <h2>El costo de compartir una capa</h2>
+            <h2>El compromiso de una capa compartida</h2>
             <p data-case-copy>
-              Conservar la información en el shell evita volver a cargarla al cambiar de módulo,
-              pero introduce una dependencia común. Un cambio en esa capa puede afectar a varios
-              módulos: por eso conviene probar navegación, permisos y URL directa, además de medir
-              la experiencia de forma comparable tras cada evolución.
+              Mantener la información en el shell reduce el trabajo repetido, pero introduce una
+              dependencia común. Un cambio en esa capa puede repercutir en varios módulos. Por eso
+              es importante probar la navegación, los permisos y el acceso directo por URL, y seguir
+              midiendo el rendimiento con criterios comparables.
             </p>
           </section>
           <section className="todo" data-card-reveal="info">
-            <h2>Qué puedo afirmar de la medición</h2>
+            <h2>Alcance de las mediciones</h2>
             <p data-case-copy>
               Los tiempos son aproximados y corresponden a las pruebas del proyecto. El informe
-              original de Lighthouse no acompaña este caso, por lo que no detallo las condiciones de
-              prueba.
+              original de Lighthouse no acompaña este caso, por lo que no puedo presentar aquí una
+              comparación reproducible ni detallar las condiciones de medición.
             </p>
           </section>
         </CaseReading>
