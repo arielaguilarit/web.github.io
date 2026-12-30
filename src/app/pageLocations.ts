@@ -23,6 +23,7 @@ const homePage = {
 export function getEditorialPageMetadata(route: AppRoute) {
   if (route === ROUTES.aiCase) return { title: aiCase.title, description: aiCase.summary };
   if (route === ROUTES.articles) return sections.articles;
+  if (route === ROUTES.playground) return sections.playground;
   const entry = articleRoutes.find(({ path }) => path === route);
   return entry ? { title: entry.article.title, description: entry.article.summary } : undefined;
 }

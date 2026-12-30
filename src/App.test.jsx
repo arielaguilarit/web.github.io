@@ -149,10 +149,19 @@ describe("rutas editoriales", () => {
     expect(screen.getAllByRole("article")).toHaveLength(6);
   });
 
+  it("separa el Playground de las demos y recupera los enlaces antiguos", () => {
+    renderRoute("/engineering-lab?demo=eventos&juego=snake");
+    expect(screen.getByRole("heading", { name: "Playground", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Juegos clásicos" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Experimentos" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Snake" })).toBeInTheDocument();
+  });
+
   it.each([
     ["/arquitectura", "Arquitectura"],
     ["/proyectos", "Proyectos"],
     ["/engineering-lab", "Engineering Lab"],
+    ["/playground", "Playground"],
     ["/ai-engineering", "AI Engineering"],
     ["/articulos", "Artículos"],
     ["/ruta-inexistente", "Página no encontrada"],

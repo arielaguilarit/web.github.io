@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-19 · Playground independiente
+
+- Separa juegos clásicos de las simulaciones de Engineering Lab. Nueva ruta estática con navegación propia, catálogo lúdico y los motores previos sin cambios. Los enlaces antiguos de juegos redirigen mediante reemplazo al nuevo destino; las demos conservan sus rutas y parámetros.
+- Sin dependencias, servicios, almacenamiento ni cambios de CI. Se conservan referencias visuales hasta revisar y aprobar las diferencias intencionales del menú.
+
 ## WEB-17 · Snake
 
 - Segundo juego clásico (`?juego=snake`), tablero 12 × 12, desplazamiento por pasos, comida, crecimiento, puntaje, colisión con paredes/cuerpo y victoria al llenar el tablero. Inicio voluntario, pausa, reinicio, teclado y controles táctiles. Detiene reloj al ocultar la pestaña, pausar, terminar o salir de la vista. Estado local, sin servicios, audio ni dependencias nuevas. Gato, demos y referencias existentes se conservan; Buscaminas permanece fuera de alcance.

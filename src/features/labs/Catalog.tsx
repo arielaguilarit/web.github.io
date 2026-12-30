@@ -1,5 +1,3 @@
-import { ClassicGames } from "../games/ClassicGames";
-import { findClassicGame } from "../games/gameCatalog";
 import { AgentsLab } from "./AgentsLab";
 import { BreakerLab } from "./BreakerLab";
 import { NavigationLab } from "./NavigationLab";
@@ -31,9 +29,8 @@ const Menu = styled.nav`
 
 export function Catalog() {
   const [params] = useSearchParams();
-  const game = findClassicGame(params.get("juego"));
   const active = experiments.find((item) => item.id === params.get("demo")) ?? experiments[0];
-  const { View } = game ?? active;
+  const { View } = active;
   return (
     <>
       <Menu aria-label="Experimentos" data-decision-shelf>
@@ -43,7 +40,7 @@ export function Catalog() {
             data-decision-pointer="card"
             key={id}
             to={"?demo=" + id}
-            aria-current={!game && id === active.id ? "page" : undefined}
+            aria-current={id === active.id ? "page" : undefined}
           >
             <div className="decision-hit-art">
               <small>
@@ -54,7 +51,6 @@ export function Catalog() {
           </Link>
         ))}
       </Menu>
-      <ClassicGames active={game?.id} />
       <View />
     </>
   );
