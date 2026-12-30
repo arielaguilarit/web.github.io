@@ -217,6 +217,7 @@ for (const [route, heading] of [
   ["arquitectura", "Arquitectura"],
   ["proyectos", "Proyectos"],
   ["engineering-lab", "Engineering Lab"],
+  ["playground", "Playground"],
   ["ai-engineering", "AI Engineering"],
   ["casos/ingenieria-asistida-por-ia", "De asistente de código a equipo de ingeniería"],
   ["articulos", "Artículos"],
@@ -249,6 +250,7 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     "casos/evolucion-spa",
     "proyectos",
     "engineering-lab",
+    "playground",
     "ai-engineering",
     "casos/ingenieria-asistida-por-ia",
     "articulos",
@@ -878,16 +880,83 @@ test("lab catalog keeps the selected experiment on reload", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
 });
 
+test("Playground preserves old game links without mixing the lab and game catalogs", async ({
+  page,
+}) => {
+  await page.goto("engineering-lab?demo=microfrontends");
+  for (const [game, label] of [
+    ["gato", "Gato"],
+    ["snake", "Snake"],
+  ]) {
+    expect(
+      (
+        await page.goto("engineering-lab/?demo=eventos&juego=" + game + "&e2e=1#main-content")
+      ).status(),
+    ).toBe(200);
+    const destination = new RegExp("/playground\\?juego=" + game + "&e2e=1#main-content$");
+    await expect(page).toHaveURL(destination);
+    await expect(page.getByRole("heading", { name: "Playground", level: 1 })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Experimentos" })).toHaveCount(0);
+    const current = page
+      .getByRole("navigation", { name: "Juegos clásicos" })
+      .getByRole("link", { name: new RegExp(label) });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("group", { name: "Tablero de " + label })).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://arielaguilarit.github.io" + root + "playground/",
+    );
+    expect((await page.reload()).status()).toBe(200);
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await page.goBack();
+    await expect(page).toHaveURL(/engineering-lab\?demo=microfrontends$/);
+    await expect(page.getByRole("navigation", { name: "Experimentos" })).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL(destination);
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await page.goBack();
+  }
+  await page.goto("playground?juego=inexistente");
+  await expect(page.getByRole("navigation", { name: "Juegos clásicos" })).toBeVisible();
+  await expect(page.getByRole("group", { name: /Tablero de/ })).toHaveCount(0);
+  await page.goto("engineering-lab?demo=microfrontends&juego=inexistente");
+  await expect(page.getByRole("navigation", { name: "Experimentos" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Juegos clásicos" })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Experimentos" })
+      .getByRole("link", { name: /Microfrontends/ }),
+  ).toHaveAttribute("aria-current", "page");
+});
+
 test("Gato separates classic games from lab demos and supports a complete local match", async ({
   page,
+  isMobile,
 }, testInfo) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("engineering-lab?demo=eventos");
+  await expect(page.getByRole("navigation", { name: "Juegos clásicos" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Abrir navegación" }).click();
+  await page
+    .getByRole("navigation", { name: "Navegación principal" })
+    .getByRole("link", { name: "Playground" })
+    .click();
+  await expect(page).toHaveURL(/playground$/);
+  await expect(page.getByRole("navigation", { name: "Experimentos" })).toHaveCount(0);
   const games = page.getByRole("navigation", { name: "Juegos clásicos" });
-  await games.getByRole("link", { name: /Gato/ }).click();
-  await expect(page).toHaveURL(/engineering-lab\?juego=gato$/);
+  await testInfo.attach("playground-catalogo", {
+    body: await page.screenshot({ fullPage: true, animations: "disabled" }),
+    contentType: "image/png",
+  });
+  const gatoLink = games.getByRole("link", { name: /Gato/ });
+  if (isMobile) await gatoLink.tap();
+  else await gatoLink.press("Enter");
+  await expect(page).toHaveURL(/playground\?juego=gato$/);
+  const gameHeading = page.locator("[data-arcade-game] h2");
+  await expect(gameHeading).toBeFocused();
+  await expect(gameHeading).toBeInViewport();
   const board = page.getByRole("group", { name: "Tablero de Gato" });
   const status = page.getByRole("status");
   await expect(board.getByRole("button")).toHaveCount(9);
@@ -928,9 +997,10 @@ test("Gato separates classic games from lab demos and supports a complete local 
   await page.reload();
   await expect(games.getByRole("link", { name: /Gato/ })).toHaveAttribute("aria-current", "page");
   await expect(board.getByRole("button", { name: /vacía/ })).toHaveCount(9);
+  await page.getByRole("button", { name: "Abrir navegación" }).click();
   await page
-    .getByRole("navigation", { name: "Experimentos" })
-    .getByRole("link", { name: /Entrega de eventos/ })
+    .getByRole("navigation", { name: "Navegación principal" })
+    .getByRole("link", { name: "Engineering Lab" })
     .click();
   await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
   expect(errors).toEqual([]);
@@ -943,7 +1013,7 @@ test("Snake grows, pauses, accepts directional input, restarts and preserves the
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const response = await page.goto("engineering-lab?juego=snake");
+  const response = await page.goto("playground?juego=snake");
   expect(response.status()).toBe(200);
   const games = page.getByRole("navigation", { name: "Juegos clásicos" });
   const game = page.getByRole("region", { name: "Snake" });
@@ -989,10 +1059,11 @@ test("Snake grows, pauses, accepts directional input, restarts and preserves the
   await page.reload();
   await expect(status).toHaveText("Listo para jugar.");
   await expect(board).toHaveAttribute("data-head", "5,6");
+  await press(page.getByRole("button", { name: "Abrir navegación" }));
   await press(
     page
-      .getByRole("navigation", { name: "Experimentos" })
-      .getByRole("link", { name: /Entrega de eventos/ }),
+      .getByRole("navigation", { name: "Navegación principal" })
+      .getByRole("link", { name: "Engineering Lab" }),
   );
   await expect(page.getByRole("heading", { name: "El recorrido de un evento" })).toBeVisible();
   expect(errors).toEqual([]);
@@ -1627,6 +1698,7 @@ test("editorial titles write once on all direct routes and keep wrapped geometry
     ["arquitectura", "Arquitectura", 1],
     ["proyectos", "Proyectos", 1],
     ["engineering-lab", "Engineering Lab", 1],
+    ["playground", "Playground", 1],
     ["ai-engineering", "AI Engineering", 1],
     ["articulos", "Artículos", 1],
     ["pagina-sin-ruta", "Página no encontrada", 1],
@@ -2243,6 +2315,7 @@ test("each main title types and its introduction rises independently", async ({
     ["arquitectura", "Arquitectura"],
     ["proyectos", "Proyectos"],
     ["engineering-lab", "Engineering Lab"],
+    ["playground", "Playground"],
     ["ai-engineering", "AI Engineering"],
     ["articulos", "Artículos"],
   ]) {

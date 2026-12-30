@@ -8,6 +8,7 @@ export const ROUTES = {
   spaCase: "/casos/evolucion-spa",
   projects: "/proyectos",
   lab: "/engineering-lab",
+  playground: "/playground",
   ai: "/ai-engineering",
   aiCase: "/casos/ingenieria-asistida-por-ia",
   articles: "/articulos",
@@ -28,4 +29,5 @@ export const NAVIGATION = [
   { to: ROUTES.lab, label: "Engineering Lab" },
   { to: ROUTES.ai, label: "AI Engineering" },
   { to: ROUTES.articles, label: "Artículos" },
+  { to: ROUTES.playground, label: "Playground" },
 ] as const;

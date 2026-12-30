@@ -9,6 +9,11 @@ export const sections = {
     description:
       "Explora de forma controlada ideas que aparecen en los casos y artículos. Los diagramas y contadores muestran simulaciones locales, no tráfico real.",
   },
+  playground: {
+    title: "Playground",
+    description:
+      "Una vuelta a los clásicos que conocí como ejercicios de programación en la universidad. Elige un juego y disfruta del desafío.",
+  },
   ai: {
     title: "AI Engineering",
     description:

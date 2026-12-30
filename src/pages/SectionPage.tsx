@@ -1,3 +1,6 @@
+import { Navigate, useLocation } from "react-router-dom";
+import { findClassicGame } from "../features/games/gameCatalog";
+import { ROUTES } from "../app/routes";
 import { AIEngineeringFoundations } from "./AIEngineeringFoundations";
 import { ArchitectureFoundations } from "./ArchitectureFoundations";
 import { Catalog } from "../features/labs/Catalog";
@@ -7,7 +10,19 @@ import { DetailContent, DetailPage } from "../components/shared/styles";
 import { sections } from "../content/sections";
 import type { SectionKey } from "../content/sections";
 
-export const SectionPage = ({ section }: { section: Exclude<SectionKey, "articles"> }) => {
+export const SectionPage = ({
+  section,
+}: {
+  section: Exclude<SectionKey, "articles" | "playground">;
+}) => {
+  const { search, hash } = useLocation();
+  const params = new URLSearchParams(search);
+  if (section === "lab" && findClassicGame(params.get("juego"))) {
+    params.delete("demo");
+    return (
+      <Navigate replace to={{ pathname: ROUTES.playground, search: params.toString(), hash }} />
+    );
+  }
   const { title, description } = sections[section];
 
   return (

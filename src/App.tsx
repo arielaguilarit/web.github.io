@@ -14,6 +14,7 @@ import { ArticlePage, ArticlesPage } from "./pages/ArticlesPage";
 import CareerPage from "./pages/CareerPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
 import ProjectsPage from "./pages/ProjectsPage";
+import PlaygroundPage from "./pages/PlaygroundPage";
 import { NotFoundPage, SectionPage } from "./pages/SectionPage";
 
 const App = () => {
@@ -54,6 +55,7 @@ const App = () => {
         />
         <Route caseSensitive path={ROUTES.projects} element={<ProjectsPage />} />
         <Route caseSensitive path={ROUTES.lab} element={<SectionPage section="lab" />} />
+        <Route caseSensitive path={ROUTES.playground} element={<PlaygroundPage />} />
         <Route caseSensitive path={ROUTES.ai} element={<SectionPage section="ai" />} />
         <Route caseSensitive path={ROUTES.aiCase} element={<AICasePage />} />
         <Route caseSensitive path={ROUTES.articles} element={<ArticlesPage />} />

@@ -55,9 +55,11 @@ Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pu
 
 `src/features/events/simulation.ts` genera una secuencia determinista para un único evento sintético. La interfaz revela un paso por interacción, lo que permite examinar las esperas sin temporizadores. Reiniciar conserva el escenario y borra el registro. Todo el estado vive en memoria. La demo no realiza reservas reales ni implementa un intermediario de mensajes, persistencia o deduplicación.
 
-## Catálogo de Engineering Lab
+## Playground
 
-Juegos clásicos: `?juego=gato` permite jugar tres en línea contra el computador o localmente a dos. El estado vive en memoria y se reinicia al cambiar de modo o recargar. Navegación por teclado y táctil, sin servicios externos. Snake (`?juego=snake`) comienza al pulsar Comenzar: 12 × 12, comida, puntuación, colisiones con muros/cuerpo, flechas o WASD y controles táctiles. Pausa manual o al ocultar la pestaña; reinicio o navegación descartan la partida y detienen el reloj. Los experimentos mantienen sus parámetros `?demo=`.
+Ruta independiente `/web.github.io/playground`. Gato (`?juego=gato`) permite jugar tres en línea contra el computador o localmente a dos. Snake (`?juego=snake`) comienza al pulsar Comenzar: 12 × 12, comida, puntuación, colisiones con muros/cuerpo, flechas o WASD y controles táctiles. Pausa manual o al ocultar la pestaña; reinicio o navegación descartan la partida y detienen el reloj. Ambas partidas viven en memoria. Los enlaces anteriores con un juego reconocido en Engineering Lab redirigen a Playground, conservando el juego y los parámetros ajenos a la demo.
+
+## Catálogo de Engineering Lab
 
 En `/web.github.io/engineering-lab`, selecciona un experimento. El parámetro `?demo=eventos` identifica la demo inicial. Recargar o cambiar de experimento descarta el estado local. Los diagramas marcan la etapa actual y respetan la preferencia de movimiento reducido.
 
