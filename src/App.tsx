@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { CinemaStyles } from "./app/cinemaStyles";
 import { DecisionStyles } from "./app/decisionStyles";
@@ -16,6 +16,16 @@ import CaseStudyPage from "./pages/CaseStudyPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import PlaygroundPage from "./pages/PlaygroundPage";
 import { NotFoundPage, SectionPage } from "./pages/SectionPage";
+
+// The preview has no collector. Do not load it or its styles in default builds.
+const PrivacyPreferences =
+  import.meta.env.VITE_ANALYTICS_ENABLED === "true"
+    ? lazy(() =>
+        import("./features/privacy/PrivacyPreferences").then(({ PrivacyPreferences }) => ({
+          default: PrivacyPreferences,
+        })),
+      )
+    : null;
 
 const App = () => {
   const { pathname, hash } = useLocation();
@@ -44,6 +54,11 @@ const App = () => {
       <CinemaStyles />
       <DecisionStyles />
       <MenuButtonFloat />
+      {PrivacyPreferences && (
+        <Suspense fallback={null}>
+          <PrivacyPreferences />
+        </Suspense>
+      )}
       <Routes>
         <Route caseSensitive path={ROUTES.home} element={<ContainerApp />} />
         <Route caseSensitive path={ROUTES.career} element={<CareerPage />} />

@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-31 · Privacidad y consentimiento de analítica (candidato)
+
+- Preferencia opcional con persistencia local versionada, rechazo y revocación; decisión ausente, inválida u obsoleta no habilita medición. La versión preliminar no permite cargar un colector, aunque se acepte.
+- Componente accesible de vista previa bajo flag explícito, desactivado por defecto; no instala etiquetas, recopila datos ni cambia workflows o dependencias. Aviso definitivo y configuración de conservación/privacidad pendientes de aprobar antes de WEB-29/30/33. Se conservan referencias visuales.
+- Pruebas del contrato de consentimiento, controles del build desactivado y vista previa separada sin peticiones de Analytics. No equivale a validar una medición GA4 activa.
+
 ## WEB-25 · SEO técnico e indexación
 
 - Centraliza título y descripción de todas las rutas públicas en el manifiesto existente, con metadatos HTML, canonical, Open Graph y Twitter coherentes tanto al acceder directamente como al navegar por la SPA. La ruta desconocida conserva el estado 404/noindex y no anuncia URL canónica ni título o descripción social de otra página.
