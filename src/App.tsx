@@ -15,17 +15,22 @@ import CareerPage from "./pages/CareerPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import PlaygroundPage from "./pages/PlaygroundPage";
+import { analyticsConfigForLocation } from "./features/analytics/config";
+import { PrivacyPreferences } from "./features/privacy/PrivacyPreferences";
 import { NotFoundPage, SectionPage } from "./pages/SectionPage";
 
-// Drop the entire analytics module and its styles from disabled builds.
-const AnalyticsBridge =
-  import.meta.env.PROD && import.meta.env.VITE_ANALYTICS_ENABLED === "true"
-    ? lazy(() =>
-        import("./features/analytics/AnalyticsBridge").then(({ AnalyticsBridge }) => ({
-          default: AnalyticsBridge,
-        })),
-      )
-    : null;
+// Mount consent UI synchronously with the first page frame; the asynchronous
+// collector must never insert a normal-flow region above painted content.
+// Drop both branches (and their styles) from disabled builds.
+const analyticsEnabled = import.meta.env.PROD && import.meta.env.VITE_ANALYTICS_ENABLED === "true";
+const PrivacyPanel = analyticsEnabled ? PrivacyPreferences : null;
+const AnalyticsBridge = analyticsEnabled
+  ? lazy(() =>
+      import("./features/analytics/AnalyticsBridge").then(({ AnalyticsBridge }) => ({
+        default: AnalyticsBridge,
+      })),
+    )
+  : null;
 
 const App = () => {
   const { pathname, hash } = useLocation();
@@ -54,6 +59,7 @@ const App = () => {
       <CinemaStyles />
       <DecisionStyles />
       <MenuButtonFloat />
+      {PrivacyPanel && analyticsConfigForLocation() && <PrivacyPanel />}
       {AnalyticsBridge && (
         <Suspense fallback={null}>
           <AnalyticsBridge />

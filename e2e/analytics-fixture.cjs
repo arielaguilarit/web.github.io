@@ -66,7 +66,7 @@ function isSyntheticCollect(url, method) {
   );
 }
 
-async function isolatedFixture(context, { mode = "fake", sdkFile } = {}) {
+async function isolatedFixture(context, { mode = "fake", sdkFile, holdBridge = false } = {}) {
   expect(process.env.VITE_GA_MEASUREMENT_ID).toBe(syntheticId);
   expect(process.env.VITE_ANALYTICS_ENABLED).toBe("true");
   let currentMode = mode;
@@ -77,6 +77,11 @@ async function isolatedFixture(context, { mode = "fake", sdkFile } = {}) {
   const hold = new Promise((resolve) => {
     releaseHold = resolve;
   });
+  let releaseBridge;
+  const bridgeHold = new Promise((resolve) => {
+    releaseBridge = resolve;
+  });
+  const bridgeRequests = [];
   const tags = [];
   const external = [];
   const sockets = [];
@@ -99,7 +104,16 @@ async function isolatedFixture(context, { mode = "fake", sdkFile } = {}) {
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin === origin && url.pathname.startsWith(root)) return fulfillPages(route, url);
+    if (url.origin === origin && url.pathname.startsWith(root)) {
+      if (
+        holdBridge &&
+        /^\/web\.github\.io\/assets\/AnalyticsBridge-[^/]+\.js$/.test(url.pathname)
+      ) {
+        bridgeRequests.push(url.href);
+        await bridgeHold;
+      }
+      return fulfillPages(route, url);
+    }
     if (url.href === sdkUrl) {
       tags.push({ phase, url: url.href });
       if (currentMode === "blocked") return route.abort();
@@ -161,6 +175,8 @@ async function isolatedFixture(context, { mode = "fake", sdkFile } = {}) {
   });
   return {
     tags,
+    bridgeRequests,
+    releaseBridge,
     external,
     sockets,
     setPhase(value) {

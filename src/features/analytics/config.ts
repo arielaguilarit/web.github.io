@@ -27,3 +27,15 @@ export function resolveAnalyticsConfig(input: Inputs): AnalyticsConfig | null {
   }
   return { measurementId: input.measurementId };
 }
+
+/** One eligibility gate shared by the synchronous consent UI and lazy collector. */
+export function analyticsConfigForLocation(): AnalyticsConfig | null {
+  return resolveAnalyticsConfig({
+    production: import.meta.env.PROD,
+    enabled: import.meta.env.VITE_ANALYTICS_ENABLED,
+    measurementId: import.meta.env.VITE_GA_MEASUREMENT_ID,
+    origin: window.location.origin,
+    pathname: window.location.pathname,
+    base: import.meta.env.BASE_URL,
+  });
+}

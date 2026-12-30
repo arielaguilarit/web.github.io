@@ -1,33 +1,22 @@
 import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { PrivacyPreferences } from "../privacy/PrivacyPreferences";
 import {
   hasAnalyticsConsent,
   hasDurableAnalyticsDenial,
   subscribeConsent,
 } from "../privacy/consent";
-import { resolveAnalyticsConfig } from "./config";
+import { analyticsConfigForLocation } from "./config";
 import { AnalyticsController } from "./controller";
 import { createGtagTransport } from "./gtagTransport";
 import { interestActionFromTarget } from "./interest";
 
-const configForLocation = () =>
-  resolveAnalyticsConfig({
-    production: import.meta.env.PROD,
-    enabled: import.meta.env.VITE_ANALYTICS_ENABLED,
-    measurementId: import.meta.env.VITE_GA_MEASUREMENT_ID,
-    origin: window.location.origin,
-    pathname: window.location.pathname,
-    base: import.meta.env.BASE_URL,
-  });
-
 let controller: AnalyticsController | undefined;
 
 function getController(): AnalyticsController | undefined {
-  const config = configForLocation();
+  const config = analyticsConfigForLocation();
   if (!config) return undefined;
   if (!controller) {
-    const allowed = () => Boolean(configForLocation()) && hasAnalyticsConsent();
+    const allowed = () => Boolean(analyticsConfigForLocation()) && hasAnalyticsConsent();
     controller = new AnalyticsController({
       allowed,
       durableDenial: hasDurableAnalyticsDenial,
@@ -73,5 +62,5 @@ export function AnalyticsBridge() {
     };
   }, [current]);
 
-  return current ? <PrivacyPreferences /> : null;
+  return null;
 }

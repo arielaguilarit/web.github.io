@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-33 · Estabilidad visual de consentimiento (candidato)
+
+- Montaje síncrono del panel con el contenido inicial, sin cambiar texto, lugar, controles ni consentimiento; colector lazy sin DOM.
+- Regresión sintética con carga del puente retrasada y medición de estabilidad. No cambiar snapshots de referencia ni desactivar protección; repetir PSI posdespliegue.
+
 ## WEB-33 · Activación controlada (candidato)
 
 - La activación autorizada se limita al build de publicación de master; CI, PR y desarrollo mantienen el modo desactivado. Interruptor de reconstrucción por variable de repositorio, sin nuevas dependencias ni cambios de controles visuales.
