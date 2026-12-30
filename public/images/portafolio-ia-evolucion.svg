@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="720" viewBox="0 0 640 720" role="img" aria-labelledby="title desc">
+  <title id="title">Evolución verificable del portafolio</title>
+  <desc id="desc">El 13 de diciembre de 2026 había tres rutas del cliente, seis pruebas unitarias, diez pruebas de extremo a extremo y 248,76 kB de JavaScript generado por Vite. El 29 de diciembre de 2026 había once entradas HTML estáticas con HTTP 200, 74 unitarias, 164 pruebas de navegador (156 funcionales más ocho visuales) y 395,74 kB de JavaScript.</desc>
+  <rect width="640" height="720" rx="26" fill="#101f2d"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="24" y="44" fill="#f0fdfa" font-size="32" font-weight="700">Evolución del portafolio</text>
+    <text x="24" y="78" fill="#b9d0d7" font-size="23">Dos cortes de diciembre de 2026</text>
+    <g font-size="23" font-weight="700">
+      <text x="44" y="125" fill="#b9d0d7">13 DIC</text>
+      <text x="338" y="125" fill="#99f6e4">29 DIC</text>
+    </g>
+    <g transform="translate(0 139)">
+      <rect x="24" width="592" height="129" rx="15" fill="#172a38" stroke="#648890"/>
+      <text x="44" y="30" fill="#f0fdfa" font-size="23" font-weight="700">RUTAS Y ENTRADAS</text>
+      <text x="44" y="76" fill="#f0fdfa" font-size="40" font-weight="700">3</text>
+      <text x="44" y="109" fill="#b9d0d7" font-size="22">Rutas del cliente</text>
+      <text x="338" y="76" fill="#99f6e4" font-size="40" font-weight="700">11</text>
+      <text x="338" y="109" fill="#f0fdfa" font-size="22">HTML · HTTP 200</text>
+      <path d="M320 47v66" stroke="#648890" stroke-width="1"/>
+    </g>
+    <g transform="translate(0 280)">
+      <rect x="24" width="592" height="104" rx="15" fill="#172a38" stroke="#648890"/>
+      <text x="44" y="31" fill="#f0fdfa" font-size="23" font-weight="700">PRUEBAS UNITARIAS</text>
+      <text x="44" y="79" fill="#f0fdfa" font-size="40" font-weight="700">6</text>
+      <text x="338" y="79" fill="#99f6e4" font-size="40" font-weight="700">74</text>
+      <path d="M320 44v44" stroke="#648890" stroke-width="1"/>
+    </g>
+    <g transform="translate(0 396)">
+      <rect x="24" width="592" height="129" rx="15" fill="#172a38" stroke="#648890"/>
+      <text x="44" y="30" fill="#f0fdfa" font-size="23" font-weight="700">PRUEBAS DE NAVEGADOR</text>
+      <text x="44" y="76" fill="#f0fdfa" font-size="40" font-weight="700">10</text>
+      <text x="44" y="109" fill="#b9d0d7" font-size="22">E2E</text>
+      <text x="338" y="76" fill="#99f6e4" font-size="40" font-weight="700">164</text>
+      <text x="338" y="109" fill="#f0fdfa" font-size="21">156 func. + 8 visuales</text>
+      <path d="M320 47v66" stroke="#648890" stroke-width="1"/>
+    </g>
+    <g transform="translate(0 537)">
+      <rect x="24" width="592" height="104" rx="15" fill="#172a38" stroke="#648890"/>
+      <text x="44" y="31" fill="#f0fdfa" font-size="23" font-weight="700">JAVASCRIPT VITE</text>
+      <text x="44" y="79" fill="#f0fdfa" font-size="34" font-weight="700">248,76 kB</text>
+      <text x="338" y="79" fill="#f0fdfa" font-size="34" font-weight="700">395,74 kB</text>
+      <path d="M320 44v44" stroke="#648890" stroke-width="1"/>
+    </g>
+    <text x="24" y="676" fill="#b9d0d7" font-size="22">Cambios de alcance y controles,</text>
+    <text x="24" y="701" fill="#b9d0d7" font-size="22">no una medida de productividad.</text>
+  </g>
+</svg>

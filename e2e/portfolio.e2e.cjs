@@ -255,6 +255,7 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     "casos/ingenieria-asistida-por-ia",
     "articulos",
     "articulos/probar-rutas-directas",
+    "articulos/evolucionar-portafolio-con-ia",
   ]) {
     const directory = route ? root + route + "/" : root;
     const htmlResponse = await request.get(directory, { maxRedirects: 0 });
@@ -3065,5 +3066,189 @@ test("Buscaminas has a safe opening, supports flags and keyboard/touch, and hand
   await openFirst();
   await page.reload();
   await assertReady();
+  expect(errors).toEqual([]);
+});
+
+const retrospectiveHeading = "Lo que aprendí al construir mi portafolio con IA";
+const retrospectivePath = root + "articulos/evolucionar-portafolio-con-ia";
+const retrospectiveCanonical = "https://arielaguilarit.github.io" + retrospectivePath + "/";
+
+test("portfolio retrospective is directly accessible with its own static and hydrated metadata", async ({
+  page,
+  request,
+}) => {
+  const entry = require("../src/content/portfolioRetrospectiveArticle.json");
+  expect(entry.title).toBe(retrospectiveHeading);
+  expect(entry.slug).toBe("evolucionar-portafolio-con-ia");
+  const title = retrospectiveHeading + " | Ariel Aguilar";
+  const description = entry.summary;
+  const htmlResponse = await request.get(retrospectivePath + "/", { maxRedirects: 0 });
+  expect(htmlResponse.status()).toBe(200);
+  expect(htmlResponse.headers()["content-type"]).toContain("text/html");
+  const html = await htmlResponse.text();
+  expect(html).toContain(`<title>${title}</title>`);
+  expect(html).toContain(`<link rel="canonical" href="${retrospectiveCanonical}"`);
+  expect(html).toContain(`<meta property="og:url" content="${retrospectiveCanonical}"`);
+  expect(html).toContain(`<meta property="og:title" content="${title}"`);
+  expect(html).toContain(`<meta name="twitter:title" content="${title}"`);
+  expect(html).toContain(`<meta name="description" content="${description}"`);
+  expect(html).toContain(`<meta property="og:description" content="${description}"`);
+  expect(html).toContain(`<meta name="twitter:description" content="${description}"`);
+  expect(html).toContain('name="robots" content="index, follow"');
+
+  const imageResponse = await request.get(root + "images/portafolio-ia-evolucion.svg");
+  expect(imageResponse.status()).toBe(200);
+  expect(imageResponse.headers()["content-type"]).toContain("image/svg+xml");
+  const svg = await imageResponse.text();
+  expect(svg).toContain("<svg");
+  expect(svg).toContain("<title");
+
+  const assertMetadata = async () => {
+    await expect(page.getByRole("heading", { level: 1, name: retrospectiveHeading })).toBeVisible();
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      retrospectiveCanonical,
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      retrospectiveCanonical,
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+      "content",
+      description,
+    );
+    await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute("content", title);
+    await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+      "content",
+      description,
+    );
+  };
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const response = await page.goto(retrospectivePath + "?origen=prueba#fuentes");
+  expect(response.status()).toBe(200);
+  expect(response.request().redirectedFrom()?.url()).toContain(
+    retrospectivePath + "?origen=prueba",
+  );
+  expect(response.request().redirectedFrom()?.redirectedFrom()).toBeNull();
+  expect(new URL(page.url()).pathname).toBe(retrospectivePath);
+  expect(new URL(page.url()).search + new URL(page.url()).hash).toBe("?origen=prueba#fuentes");
+  await assertMetadata();
+  expect((await page.reload()).status()).toBe(200);
+  await assertMetadata();
+});
+
+test("retrospective card and article are accessible by keyboard and touch without replacing the first article", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  const entry = require("../src/content/portfolioRetrospectiveArticle.json");
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
+  expect((await page.goto(root + "articulos")).status()).toBe(200);
+  const retrospectiveCard = page.getByRole("link", { name: retrospectiveHeading, exact: true });
+  const originalCard = page.getByRole("link", { name: articleHeading, exact: true });
+  await expect(retrospectiveCard).toHaveAttribute("href", retrospectivePath);
+  await expect(retrospectiveCard).toHaveAccessibleDescription(entry.summary);
+  await expect(originalCard).toHaveAttribute("href", articlePath);
+  await expect(originalCard).toHaveAccessibleDescription(articleSummary);
+
+  if (isMobile) await retrospectiveCard.tap();
+  else {
+    // Normal tab navigation, not a programmatic click on the article.
+    for (
+      let attempt = 0;
+      attempt < 16 && !(await retrospectiveCard.evaluate((el) => el === document.activeElement));
+      attempt++
+    ) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(retrospectiveCard).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  await expect(page).toHaveURL(new RegExp(retrospectivePath + "$"));
+  const heading = page.getByRole("heading", { level: 1, name: retrospectiveHeading });
+  await expect(heading).toBeFocused();
+  await expect(page).toHaveTitle(retrospectiveHeading + " | Ariel Aguilar");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    retrospectiveCanonical,
+  );
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", entry.summary);
+
+  const article = page.getByRole("article", { name: retrospectiveHeading });
+  const figure = article.getByRole("figure");
+  const image = figure.getByRole("img", { name: entry.figure.alt, exact: true });
+  await expect(image).toHaveAttribute("src", root + "images/portafolio-ia-evolucion.svg");
+  await expect(image).toHaveAttribute("width", String(entry.figure.width));
+  await expect(image).toHaveAttribute("height", String(entry.figure.height));
+  await expect(figure.locator("figcaption")).toHaveText(entry.figure.caption);
+  expect(entry.figure.alt.trim().length).toBeGreaterThan(20);
+  await expect.poll(() => image.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0);
+  const figureBox = await image.boundingBox();
+  expect(figureBox.width).toBeGreaterThan(200);
+  expect(figureBox.width).toBeLessThanOrEqual(page.viewportSize().width);
+  expect(figureBox.height / figureBox.width).toBeCloseTo(
+    entry.figure.height / entry.figure.width,
+    2,
+  );
+
+  const sources = article.locator("#fuentes");
+  await expect(sources.getByRole("heading", { name: "Fuentes" })).toBeVisible();
+  expect(entry.sources.length).toBeGreaterThan(0);
+  await expect(sources.getByRole("link")).toHaveCount(entry.sources.length);
+  for (const source of entry.sources) {
+    // Verify the actual published href without depending on third-party network availability.
+    const url = new URL(source.url);
+    expect(url.protocol).toBe("https:");
+    expect(["github.com", "pagespeed.web.dev"]).toContain(url.host);
+    if (url.host === "github.com") {
+      expect(url.pathname).toMatch(
+        /^\/arielaguilarit\/web\.github\.io\/(?:actions\/runs|pull)\/\d+$/,
+      );
+    } else {
+      expect(url.pathname).toMatch(/^\/analysis\/https-arielaguilarit-github-io-web-github-io\//);
+    }
+    await expect(sources.getByRole("link", { name: source.label, exact: true })).toHaveAttribute(
+      "href",
+      source.url,
+    );
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await testInfo.attach("retrospectiva-articulo", {
+    body: await page.screenshot({ fullPage: true, animations: "disabled" }),
+    contentType: "image/png",
+  });
+
+  const back = page.getByRole("link", { name: /Volver a Artículos/ });
+  if (isMobile) await back.tap();
+  else {
+    await back.focus();
+    await back.press("Enter");
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "Artículos" })).toBeFocused();
+  await expect(page).toHaveTitle("Artículos | Ariel Aguilar");
+  await expect(retrospectiveCard).toBeVisible();
+  await expect(originalCard).toBeVisible();
+  if (isMobile) await originalCard.tap();
+  else await originalCard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: articleHeading })).toBeFocused();
+  await expect(page).toHaveTitle(articleHeading + " | Ariel Aguilar");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", articleSummary);
+  await expect(
+    page.getByRole("article", { name: articleHeading }).getByRole("listitem"),
+  ).toHaveCount(6);
+  await expect(
+    page.getByRole("article", { name: articleHeading }).getByRole("figure").getByRole("img"),
+  ).toHaveAttribute("src", root + "images/rutas-directas-antes-despues.svg");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
   expect(errors).toEqual([]);
 });

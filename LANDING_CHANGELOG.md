@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-21 · Retrospectiva del portafolio con IA
+
+- Añade un artículo público basado en la retrospectiva de WEB-13. Narra decisiones, organización del trabajo, validaciones, evolución cuantitativa y límites; separa resultados medidos de hipótesis y evita publicar documentación privada.
+- Reutiliza el índice y las rutas de Artículos, con una entrada estática propia, metadatos y figura original; sin dependencias, cambios de CI ni referencias visuales.
+
 ## WEB-18 · Buscaminas
 
 - Tercer juego del Playground, tablero 6 × 6 y seis minas: generación al revelar por primera vez, primera casilla y sus vecinas seguras, pistas, banderas, expansión de zonas, victoria/derrota y reinicio. Motor puro en TypeScript y vista táctil/teclado; sin reloj, almacenamiento, dependencias, audio ni servicios.

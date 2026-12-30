@@ -1,4 +1,5 @@
 import directRoutesArticle from "./directRoutesArticle.json";
+import portfolioRetrospectiveArticle from "./portfolioRetrospectiveArticle.json";
 
 export type Article = Readonly<{
   slug: string;
@@ -21,7 +22,7 @@ export type Article = Readonly<{
   sources: readonly Readonly<{ label: string; url: string }>[];
 }>;
 
-export const articles: readonly Article[] = [directRoutesArticle];
+export const articles: readonly Article[] = [portfolioRetrospectiveArticle, directRoutesArticle];
 
 export function articlePath(slug: string): `/articulos/${string}` {
   return `/articulos/${slug}`;
