@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-25 · SEO técnico e indexación
+
+- Centraliza título y descripción de todas las rutas públicas en el manifiesto existente, con metadatos HTML, canonical, Open Graph y Twitter coherentes tanto al acceder directamente como al navegar por la SPA. La ruta desconocida conserva el estado 404/noindex y no anuncia URL canónica ni título o descripción social de otra página.
+- Genera sitemap.xml desde las mismas rutas canónicas, sin parámetros ni destinos inexistentes. Mantiene el marcado Person, los textos visibles, los recursos y el comportamiento de navegación.
+- No cambia la autoridad del archivo robots.txt en la raíz del dominio GitHub Pages, ni incorpora verificación de propiedad, Analytics o servicios nuevos. El sitemap facilita el descubrimiento, pero no demuestra indexación efectiva.
+
 ## WEB-26 · Del ticket a producción con IA
 
 - Añade un artículo profesional sobre el flujo de trabajo con agentes: definición de criterios, delegación cuando las tareas son independientes, integración y prevalidación, verificación del PR y CI, aprobación humana, despliegue y cierre con evidencia. Distingue el proceso aplicado de una ejecución autónoma completa.

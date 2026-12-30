@@ -96,7 +96,6 @@ export const ArticlePage = ({ article }: { article: Article }) => {
         eyebrow={article.category}
         title={article.title}
         description={article.intro}
-        metaDescription={article.summary}
         back={{ to: ROUTES.articles, label: "Volver a Artículos" }}
       />
       <DetailContent>

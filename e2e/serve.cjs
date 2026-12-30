@@ -20,6 +20,7 @@ const mime = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".json": "application/json",
+  ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
 };
 if (!fs.existsSync(path.join(root, "index.html")) || !fs.existsSync(path.join(root, "404.html"))) {
