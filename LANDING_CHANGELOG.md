@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-33 · QA integral preactivación (candidato)
+
+- Conserva Full CI habitual y control negativo; matriz browser separada con ID sintético, aislamiento total de red, servicio Pages desde archivos locales y restauración de build desactivado. No cambia publicación ni referencias.
+- Pruebas de consentimiento, SPA, acciones profesionales, revocación, fallos y cookies propias; diagnóstico separado del SDK oficial con estado NE/observación parcial/fallo y evidencias de SHA.
+- El CI sintético no equivale a validar la propiedad real ni autorizar activación; se mantiene la puerta WEB-33 y no se emiten hits.
+
 ## WEB-30 · Interés profesional (candidato, medición desactivada)
 
 - Catálogo cerrado de selecciones reales de proyectos, artículos, casos y experimentos profesionales; enlaces de perfil y contacto con semánticas distintas. Un listener delegado, una acción, contexto canónico, sin payload libre ni replay.

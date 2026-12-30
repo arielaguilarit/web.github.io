@@ -6,6 +6,7 @@
     "test": "playwright test",
     "install:browsers": "playwright install --with-deps chromium",
     "test:visual": "playwright test visual.e2e.cjs --update-snapshots=none",
+    "test:analytics": "playwright test analytics.e2e.cjs --update-snapshots=none --output=test-results-analytics --reporter=list,json",
     "test:functional": "playwright test portfolio.e2e.cjs --update-snapshots=none",
     "check:browser": "node browser-preflight.cjs",
     "test:preflight": "node --test browser-preflight.checks.cjs"

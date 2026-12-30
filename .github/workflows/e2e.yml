@@ -51,6 +51,37 @@ jobs:
           test "$before" = "$(git ls-files -s e2e/visual-baselines | sha256sum)"
           git diff --exit-code -- e2e/visual-baselines
           echo "Negative control passed: deliberate visual change rejected."
+      - name: WEB-33 — isolated synthetic analytics matrix (no telemetry)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_dir="$RUNNER_TEMP/web33-sdk"
+          mkdir -p "$sdk_dir"
+          # Static official SDK only, unconfigured synthetic ID. No collect
+          # requests are made from CI; browser network is fail-closed.
+          sdk_url='https://www.googletagmanager.com/gtag/js?id=G-TEST000001'
+          if curl --proto '=https' --fail --max-redirs 0 --connect-timeout 15 --max-time 30 --max-filesize 2097152 \
+              --output "$sdk_dir/tag.js" --dump-header "$sdk_dir/headers.txt" --write-out 'SDK HTTP %{http_code} %{content_type}\n' "$sdk_url" \
+              && grep -qi '^content-type:.*javascript' "$sdk_dir/headers.txt"; then
+            export WEB33_SDK_PATH="$sdk_dir/tag.js"
+            sha256sum "$WEB33_SDK_PATH"
+            wc -c "$WEB33_SDK_PATH"
+          else
+            echo "Authentic SDK unavailable: diagnostic will record NE, not verified."
+            unset WEB33_SDK_PATH
+          fi
+          cleanup() {
+            unset VITE_ANALYTICS_ENABLED VITE_GA_MEASUREMENT_ID WEB33_SYNTHETIC WEB33_SDK_PATH
+            npm run build
+          }
+          trap cleanup EXIT
+          export VITE_ANALYTICS_ENABLED=true
+          export VITE_GA_MEASUREMENT_ID=G-TEST000001
+          export WEB33_SYNTHETIC=1
+          node --test e2e/analytics-fixture.checks.cjs
+          npm run build
+          (cd e2e && PLAYWRIGHT_JSON_OUTPUT_FILE=test-results-analytics/results.json npx --no-install playwright test analytics.e2e.cjs --update-snapshots=none --output=test-results-analytics --reporter=list,json)
+          git diff --exit-code -- e2e/visual-baselines
       - name: Upload Full CI browser test evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -60,6 +91,7 @@ jobs:
             e2e/playwright-report/
             e2e/test-results/
             e2e/test-results-negative/
+            e2e/test-results-analytics/
             e2e/visual-baselines/
           retention-days: 7
           if-no-files-found: ignore
