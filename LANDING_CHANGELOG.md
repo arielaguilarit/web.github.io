@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-27 · Narrativa del caso de evolución SPA
+
+- Refuerza el relato del caso real desde el criterio y aporte del Technical Lead, conectando diagnóstico, decisión de arquitectura, implementación con el equipo, resultado y límites de evidencia.
+- El skill editorial existente technical-content incorpora una verificación reutilizable para casos reales; no exige reescrituras generales, enumeraciones de tecnologías ni nuevas afirmaciones no respaldadas. Se conserva la anonimización y el alcance autorizado.
+- El titular aprobó las dos referencias del caso SPA (escritorio y móvil) tras revisar las comparativas del Full CI 52665013475. Se copian las PNG exactas del artefacto verificado, sin modificar las seis referencias restantes ni las tolerancias.
+
 ## WEB-23 · Posicionamiento de marca profesional
 
 - La portada prioriza el rol y el valor de Ariel como Technical Lead: titular directo y caso real de evolución de plataforma como primera acción; Engineering Lab, trayectoria y exploración siguen disponibles. Se conservan el diseño, los diagramas, el movimiento y el contenido interior.

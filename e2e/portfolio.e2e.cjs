@@ -1075,14 +1075,68 @@ test("the SPA case links to the microfrontends simulation without losing query o
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const direct = await page.goto("casos/evolucion-spa");
   expect(direct.status()).toBe(200);
-  const link = page.getByRole("link", { name: "Prueba qué se recarga al cambiar de módulo" });
+  await expect(page.getByRole("heading", { level: 1, name: study, exact: true })).toBeVisible();
+  const figure = page.getByRole("figure");
+  await expect(
+    figure.getByRole("img", {
+      name: "Comparación entre múltiples hosts y una SPA con Shell persistente",
+      exact: true,
+    }),
+  ).toBeVisible();
+  const link = figure.getByRole("link", { name: "Prueba qué se recarga al cambiar de módulo" });
   await expect(link).toHaveAttribute("href", root + "engineering-lab?demo=microfrontends");
   await expect(
-    page.getByText("Simulación, no datos de producción.", { exact: false }),
+    figure.getByText("Simulación, no datos de producción.", { exact: false }),
   ).toBeVisible();
-  await expect(page.getByText(/el equipo la implementó/)).toBeVisible();
-  await expect(page.getByText(/Speed Index de Lighthouse bajó de unos 12 s a 4 s/)).toBeVisible();
-  await expect(page.getByText(/el primer contenido aparecía en menos de 3 s/)).toBeVisible();
+
+  // The reader follows the engineering decision, not disconnected achievements.
+  // Scope every fact to its corresponding section instead of accepting numbers
+  // and claims that might appear elsewhere on the page.
+  const cards = page.locator('main section[data-card-reveal="info"]');
+  await expect(cards.locator("h2")).toHaveText([
+    "El problema al cambiar de módulo",
+    "Diagnóstico: qué se repetía y por qué",
+    "La decisión: un shell persistente",
+    "Una mejora que los clientes percibieron",
+    "Del diagnóstico a producción",
+    "El compromiso de una capa compartida",
+    "Alcance de las mediciones",
+  ]);
+  await expect(cards.nth(0)).toContainText("hosts separados");
+  await expect(cards.nth(0)).toContainText("repetía solicitudes a servicios");
+  await expect(cards.nth(1)).toContainText("Usé Lighthouse");
+  await expect(cards.nth(1)).toContainText("tareas de arranque que todos comparten");
+  await expect(cards.nth(2)).toContainText(
+    "Diseñé una aplicación de página única (SPA) con un shell",
+  );
+  await expect(cards.nth(2)).toContainText("cada módulo mantiene su propia lógica");
+  await expect(cards.nth(2)).toContainText(
+    "el equipo la implementó y coordiné su despliegue a producción",
+  );
+  const results = cards.nth(3);
+  await expect(results.locator("[data-case-copy]")).toHaveCount(3);
+  await expect(
+    results.getByText(
+      /Más del 90 % de los clientes usaba la plataforma desde un computador de escritorio/,
+    ),
+  ).toBeVisible();
+  await expect(
+    results.getByText(/Speed Index de Lighthouse bajó de unos 12 s a 4 s/),
+  ).toBeVisible();
+  await expect(results).toContainText("no el tiempo que tarda en completarse toda la carga");
+  await expect(
+    results.getByText(/Después del cambio, el primer contenido aparecía en menos de 3 s/),
+  ).toBeVisible();
+  await expect(results).toContainText("Los clientes notaron la mejora");
+  await expect(cards.nth(4)).toContainText("Mi responsabilidad como Technical Lead");
+  await expect(cards.nth(4)).toContainText("debe llegar a producción");
+  await expect(cards.nth(5)).toContainText("dependencia común");
+  await expect(cards.nth(5)).toContainText("acceso directo por URL");
+  await expect(cards.nth(6)).toContainText("Los tiempos son aproximados");
+  await expect(cards.nth(6)).toContainText(
+    "El informe original de Lighthouse no acompaña este caso",
+  );
+  await expect(cards.nth(6)).toContainText("comparación reproducible");
   if (isMobile) {
     await link.tap();
   } else {
