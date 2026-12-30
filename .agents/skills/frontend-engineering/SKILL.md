@@ -10,7 +10,7 @@ description: Implementar cambios React/Vite en el portafolio estático, preserva
 5. Reportar diff, pruebas reales, riesgos y cambios de documentación.
 6. Consultar ADR-001: app concentra rutas y composición; pages compone vistas; features agrupa capacidades de dominio nuevas; components compartidos mantiene Atomic Design donde aporta. Evitar ciclos y dependencias de shared hacia features. Código nuevo o migrado en TS/TSX estricto, props y contratos explícitos; no usar any, ts-ignore ni ts-nocheck para eludir el compilador. Migrar por ticket y conservar JS legado hasta su conversión.
 7. Usar Prettier como fuente de formato (2 espacios, 100 columnas orientativas, comillas dobles, punto y coma, trailing commas, LF). Ejecutar npm run format sobre el alcance autorizado y npm run format:check; no mezclar reformateo ajeno al ticket ni modificar contenido editorial o CSS embebido por formato.
-8. Durante WEB-03D ejecutar Fast CI funcional desktop/móvil y revisar capturas de cambios UI cuando estén disponibles; registrar comparación visual diferida. En Full CI manual antes de releases importantes, abrir actual/expected/diff y corregir diferencias no intencionales. Solicitar aprobación antes de actualizar referencias; añadir escenarios para nuevas rutas.
+8. Aplicar AGENTS.md y la política Full CI de e2e/README.md (WEB-22), revisar capturas actual/expected/diff de cambios UI y corregir diferencias no intencionales. Solicitar aprobación antes de actualizar referencias; añadir escenarios para nuevas rutas.
 
 9. Para motion design o evolución visual, aplicar `creative-frontend`: reutilizar el sistema de movimiento y validar sus casos MOTION sin reemplazar los checks existentes.
 

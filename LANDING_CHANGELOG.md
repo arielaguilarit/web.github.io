@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-22 · Restauración de Full CI automático
+
+- Finaliza la excepción temporal WEB-03D: cada PR ejecuta la suite funcional y visual completa de Playwright y su control negativo en el mismo check Playwright headless regression, sin repetir una corrida Fast separada. Fast se conserva como realimentación local; el dispatch manual queda para contingencias.
+- Mantiene la revisión de evidencia, referencia visual aprobada y validación del SHA candidato, sin cambiar tests, tolerancias, dependencias ni aprobación humana de integración. Política vigente en e2e/README.md; no altera las entradas históricas.
+
 ## WEB-21 · Retrospectiva del portafolio con IA
 
 - Añade un artículo público basado en la retrospectiva de WEB-13. Narra decisiones, organización del trabajo, validaciones, evolución cuantitativa y límites; separa resultados medidos de hipótesis y evita publicar documentación privada.
