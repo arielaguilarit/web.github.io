@@ -117,8 +117,9 @@ export function PrivacyPreferences() {
           </p>
           {expanded ? (
             <p>
-              Google Analytics aún no está activo. Puedes probar tu elección sin afectar tu
-              navegación. Antes de activar la medición, te pediremos permiso de nuevo.
+              Con tu permiso utilizaremos Google Analytics para saber qué páginas y proyectos
+              reciben visitas y mejorar este portafolio. Puedes aceptar o rechazar sin afectar tu
+              navegación y cambiar tu elección en cualquier momento.
             </p>
           ) : (
             <p>Preferencia guardada: {decision === "accepted" ? "aceptada" : "rechazada"}.</p>
@@ -151,11 +152,11 @@ export function PrivacyPreferences() {
       <details>
         <summary>Cómo protegeremos tu privacidad</summary>
         <p>
-          Si activamos Google Analytics y lo autorizas, conoceremos las páginas y proyectos
-          consultados para mejorar el portafolio. La medición puede incluir rutas, interacciones,
-          información técnica del dispositivo y del navegador, e identificadores de cookies. Google
-          podría tratar esos datos fuera de Chile. No se prevé publicidad personalizada,
-          identificadores de usuario ni envío de datos de contacto.
+          Solo si autorizas Google Analytics, conoceremos las páginas y proyectos consultados para
+          mejorar el portafolio. La medición puede incluir rutas, interacciones, información técnica
+          del dispositivo y del navegador, e identificadores de cookies. Google podría tratar esos
+          datos fuera de Chile. No se prevé publicidad personalizada, identificadores de usuario ni
+          envío de datos de contacto.
         </p>
         <p>
           Tu elección actual se conserva en este navegador hasta que la cambies o elimines los datos
@@ -169,14 +170,15 @@ export function PrivacyPreferences() {
           <a href="https://policies.google.com/privacy/partners?hl=es" rel="noreferrer">
             información de Google sobre los datos de sitios asociados
           </a>
-          . Se propone conservar los datos de usuario y evento durante dos meses, sujeto a
-          confirmación antes de activar la medición. Aviso de vista previa: 30/12/2026, versión 1.
+          . Los datos de usuario y evento se conservan durante dos meses; los informes agregados
+          tienen un tratamiento distinto. Aviso: 30/12/2026, versión 2.
         </p>
       </details>
       {error && (
         <p className="privacy-error" role="alert">
           No pudimos guardar tu elección en el navegador. La analítica permanece desactivada en esta
-          visita. Puedes volver a intentarlo.
+          visita. Puedes volver a intentarlo o eliminar los datos guardados del sitio desde tu
+          navegador.
         </p>
       )}
     </Panel>

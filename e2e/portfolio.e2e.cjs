@@ -3829,75 +3829,115 @@ test("SPA navigation keeps metadata synchronized with the screen and recovers fu
   await assertRoute("", "Ariel Aguilar");
 });
 
-// WEB-31: production builds are disabled by default. The optional preview build
-// exercises the same UI without adding any third-party collector.
+// WEB-29: the default build must never initialize analytics, even with a valid grant.
 const consentStorageKey = "portfolio.analytics-consent";
 const analyticsHost = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|doubleclick\.net)$/;
-function interceptAnalytics(page) {
-  const requests = [];
-  page.on("request", (request) => {
-    if (analyticsHost.test(new URL(request.url()).hostname)) requests.push(request.url());
-  });
-  return requests;
-}
 
-if (process.env.VITE_ANALYTICS_ENABLED === "true") {
-  test("analytics consent preview persists choice across SPA and reload, then revokes", async ({
+test("analytics remains inactive by default and on localhost with a valid consent record", async ({
+  page,
+  context,
+}) => {
+  const requests = [];
+  await context.route("**/*", (route) => {
+    if (analyticsHost.test(new URL(route.request().url()).hostname)) {
+      requests.push(route.request().url());
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, '{"version":2,"decision":"accepted"}');
+  }, consentStorageKey);
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Ariel Aguilar", level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Privacidad y preferencias" })).toHaveCount(0);
+  await page
+    .getByRole("link", { name: /Conocer mi evolución profesional/ })
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { name: career, level: 1 })).toBeVisible();
+  expect(requests).toEqual([]);
+  expect(
+    (await context.cookies()).filter((cookie) => /^portfolio_web_ga/.test(cookie.name)),
+  ).toEqual([]);
+});
+
+// Explicit test-only mode: all browser requests are intercepted, the Pages
+// origin is served from the local build, the GA script is a harmless fake.
+// With a real measurement ID this test fails before opening any page.
+if (process.env.WEB29_FAKE_ANALYTICS === "1") {
+  test("analytics mocked Pages: opt-in, canonical SPA views, revocation", async ({
     page,
     context,
   }) => {
-    const requests = interceptAnalytics(page);
-    await page.goto("./");
+    expect(process.env.VITE_GA_MEASUREMENT_ID).toBe("G-TEST000001");
+    expect(process.env.VITE_ANALYTICS_ENABLED).toBe("true");
+    const origin = "https://arielaguilarit.github.io";
+    const tagRequests = [];
+    const otherRequests = [];
+    await context.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin && url.pathname.startsWith(root)) {
+        const response = await page.request.get(
+          "http://127.0.0.1:4173" + url.pathname + url.search,
+        );
+        return route.fulfill({ response });
+      }
+      if (
+        url.origin === "https://www.googletagmanager.com" &&
+        url.pathname === "/gtag/js" &&
+        url.searchParams.get("id") === "G-TEST000001"
+      ) {
+        tagRequests.push(url.href);
+        return route.fulfill({
+          contentType: "application/javascript",
+          body: "/* fake tag: no network */",
+        });
+      }
+      if (analyticsHost.test(url.hostname)) otherRequests.push(url.href);
+      return route.abort();
+    });
+    const commands = () =>
+      page.evaluate(() => (window.dataLayer || []).map((entry) => Array.from(entry)));
+    await page.goto(origin + root + "?email=fake@example.test&utm_source=secret#private");
     const panel = page.getByRole("region", { name: "Privacidad y preferencias" });
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole("button", { name: "Aceptar analítica" })).toBeVisible();
-    await expect(panel.getByRole("button", { name: "Rechazar analítica" })).toBeVisible();
-    expect(await page.evaluate((key) => localStorage.getItem(key), consentStorageKey)).toBeNull();
-    await panel.getByRole("button", { name: "Rechazar analítica" }).focus();
-    await page.keyboard.press("Enter");
+    expect(tagRequests).toEqual([]);
+    await panel.getByRole("button", { name: "Rechazar analítica" }).click();
     await expect(panel).toContainText("Preferencia guardada: rechazada.");
-    await expect(panel.getByRole("button", { name: "Cambiar preferencias" })).toBeFocused();
+    expect(tagRequests).toEqual([]);
+    await panel.getByRole("button", { name: "Cambiar preferencias" }).click();
+    await panel.getByRole("button", { name: "Aceptar analítica" }).click();
+    await expect
+      .poll(async () => (await commands()).filter((cmd) => cmd[0] === "event").length)
+      .toBe(1);
+    expect(tagRequests).toHaveLength(1);
     await page
       .getByRole("link", { name: /Conocer mi evolución profesional/ })
       .first()
       .click();
-    await expect(panel).toContainText("Preferencia guardada: rechazada.");
-    await page.reload();
-    await expect(panel).toContainText("Preferencia guardada: rechazada.");
-    await panel.getByRole("button", { name: "Cambiar preferencias" }).click();
-    await panel.getByRole("button", { name: "Aceptar analítica" }).click();
-    await expect(panel).toContainText("Preferencia guardada: aceptada.");
+    await expect
+      .poll(async () => (await commands()).filter((cmd) => cmd[0] === "event").length)
+      .toBe(2);
+    await page.goBack();
+    await expect
+      .poll(async () => (await commands()).filter((cmd) => cmd[0] === "event").length)
+      .toBe(3);
+    const list = await commands();
+    expect(JSON.stringify(list)).not.toMatch(/fake@example|utm_source|#private|secret/);
+    expect(list.filter((cmd) => cmd[0] === "event").map((cmd) => cmd[2].page_location)).toEqual([
+      origin + root,
+      origin + root + "evolucion-profesional/",
+      origin + root,
+    ]);
     await panel.getByRole("button", { name: "Cambiar preferencias" }).click();
     await panel.getByRole("button", { name: "Rechazar analítica" }).click();
     await expect(panel).toContainText("Preferencia guardada: rechazada.");
+    await expect.poll(() => page.evaluate(() => window.dataLayer === undefined)).toBe(true);
+    expect(tagRequests).toHaveLength(1);
+    expect(otherRequests).toEqual([]);
     expect(
-      await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), consentStorageKey),
-    ).toEqual({ version: 1, decision: "rejected" });
-    expect(requests).toEqual([]);
-    expect((await context.cookies()).filter((cookie) => /^_ga/.test(cookie.name))).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
-      true,
-    );
-  });
-} else {
-  test("analytics consent remains inactive by default, even with a forged preview grant", async ({
-    page,
-    context,
-  }) => {
-    const requests = interceptAnalytics(page);
-    await page.addInitScript(
-      (key) => localStorage.setItem(key, '{"version":1,"decision":"accepted"}'),
-      consentStorageKey,
-    );
-    await page.goto("./");
-    await expect(page.getByRole("heading", { name: "Ariel Aguilar", level: 1 })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Privacidad y preferencias" })).toHaveCount(0);
-    await page
-      .getByRole("link", { name: /Conocer mi evolución profesional/ })
-      .first()
-      .click();
-    await expect(page.getByRole("heading", { name: career, level: 1 })).toBeVisible();
-    expect(requests).toEqual([]);
-    expect((await context.cookies()).filter((cookie) => /^_ga/.test(cookie.name))).toEqual([]);
+      (await context.cookies()).filter((cookie) => /^portfolio_web_ga/.test(cookie.name)),
+    ).toEqual([]);
   });
 }
