@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ANALYTICS_BASE, ANALYTICS_ORIGIN, resolveAnalyticsConfig } from "./config";
 import { analyticsPage, sanitizeReferrer, type PageContext } from "./pages";
 import { AnalyticsController } from "./controller";
+import type { InterestEvent } from "./interest";
 import { publicRoutes, publicPageUrl, getPublicPageMetadata } from "../../app/pageLocations";
 
 const valid = {
@@ -41,6 +42,7 @@ describe("puerta de analítica y rutas públicas", () => {
       expect(analyticsPage(route, "?secret=sensitive&email=fake@example.test")).toEqual({
         page_location: publicPageUrl(route, ANALYTICS_BASE),
         page_title: getPublicPageMetadata(route).title,
+        route_id: route === "/" ? "home" : route.slice(1).replaceAll("/", "_").replaceAll("-", "_"),
       });
     }
     expect(analyticsPage("/proyectos/")).toEqual(analyticsPage("/proyectos"));
@@ -49,6 +51,14 @@ describe("puerta de analítica y rutas públicas", () => {
       "redirect",
     );
     expect(analyticsPage("/engineering-lab", "?juego=no-existe")).not.toBe("redirect");
+  });
+  it("mantiene un route_id único por cada ruta del manifiesto", () => {
+    const ids = publicRoutes.map((route) => {
+      const page = analyticsPage(route);
+      return page && page !== "redirect" ? page.route_id : null;
+    });
+    expect(ids).not.toContain(null);
+    expect(new Set(ids).size).toBe(publicRoutes.length);
   });
   it("elimina query, hash, rutas libres, credenciales y subdominios arbitrarios del referrer", () => {
     expect(sanitizeReferrer("https://www.linkedin.com/in/fake-person?private=yes#token")).toBe(
@@ -76,6 +86,7 @@ function harness() {
   let ready = () => {};
   let error = () => {};
   const views: PageContext[] = [];
+  const events: { event: InterestEvent; page: PageContext }[] = [];
   const transport = {
     load: vi.fn((onReady: () => void, onError: () => void) => {
       ready = onReady;
@@ -83,6 +94,10 @@ function harness() {
     }),
     pageView: vi.fn((page: PageContext) => {
       views.push(page);
+      return true;
+    }),
+    event: vi.fn((event: InterestEvent, page: PageContext) => {
+      events.push({ event, page });
       return true;
     }),
     stop: vi.fn(),
@@ -100,6 +115,7 @@ function harness() {
     controller,
     transport,
     views,
+    events,
     reload,
     grant() {
       allowed = true;
@@ -132,6 +148,7 @@ describe("orquestación SPA", () => {
       {
         page_location: ANALYTICS_ORIGIN + ANALYTICS_BASE + "arquitectura/",
         page_title: getPublicPageMetadata("/arquitectura").title,
+        route_id: "arquitectura",
         page_referrer: "https://www.google.cl/",
       },
     ]);
@@ -233,5 +250,76 @@ describe("orquestación SPA", () => {
     expect(h.transport.load).toHaveBeenCalledTimes(1);
     expect(h.transport.stop).toHaveBeenCalledWith(true);
     expect(h.views).toEqual([]);
+  });
+});
+
+describe("acciones profesionales condicionadas", () => {
+  it("omite clics preconsentimiento y durante carga, sin replay", () => {
+    const h = harness();
+    h.controller.route("/", "");
+    h.controller.trackAction("avatar-email");
+    h.grant();
+    h.controller.trackAction("avatar-github");
+    h.ready();
+    expect(h.events).toEqual([]);
+    h.controller.trackAction("avatar-github");
+    h.controller.trackAction("avatar-github");
+    expect(h.events).toHaveLength(2);
+    expect(h.events[0]).toEqual({
+      event: {
+        name: "professional_link_click",
+        params: { destination: "github", placement: "avatar" },
+      },
+      page: h.views[0],
+    });
+  });
+  it("rechaza acciones fuera de la ruta y mantiene contexto canónico de origen", () => {
+    const h = harness();
+    h.controller.route("/", "?fake=private");
+    h.grant();
+    h.ready();
+    h.controller.trackAction("article-probar-rutas-directas");
+    h.controller.trackAction("__proto__");
+    h.controller.trackAction({ name: "contact_click" });
+    h.controller.trackAction("contact-email");
+    h.controller.route("/proyectos", "?test=private");
+    h.controller.trackAction("avatar-email");
+    h.controller.trackAction("project-portfolio");
+    expect(h.events).toEqual([
+      {
+        event: { name: "contact_click", params: { channel: "email", placement: "contact" } },
+        page: h.views[0],
+      },
+      {
+        event: { name: "content_select", params: { category: "project", content_id: "portfolio" } },
+        page: h.views[1],
+      },
+    ]);
+  });
+  it("descarta acciones durante redirect, 404 y después de revocar", () => {
+    const h = harness();
+    h.controller.route("/", "");
+    h.grant();
+    h.ready();
+    h.controller.route("/engineering-lab", "?juego=gato");
+    h.controller.trackAction("avatar-email");
+    h.controller.route("/playground", "?juego=gato");
+    h.controller.trackAction("demo-agentes");
+    h.controller.route("/unknown/private", "");
+    h.controller.trackAction("contact-email");
+    h.deny(false);
+    h.controller.trackAction("avatar-github");
+    expect(h.events).toEqual([]);
+  });
+  it("no emite después de revocar en sesión lista", () => {
+    const h = harness();
+    h.controller.route("/", "");
+    h.grant();
+    h.ready();
+    h.controller.trackAction("contact-github");
+    h.deny();
+    h.controller.trackAction("contact-email");
+    expect(h.events).toHaveLength(1);
+    expect(h.reload).toHaveBeenCalledTimes(1);
   });
 });

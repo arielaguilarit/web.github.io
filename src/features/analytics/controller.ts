@@ -1,8 +1,10 @@
 import { analyticsPage, sanitizeReferrer, type AnalyticsPage, type PageContext } from "./pages";
+import { resolveInterestEvent, type InterestEvent } from "./interest";
 
 export interface AnalyticsTransport {
   load(onReady: () => void, onError: () => void): void;
   pageView(page: PageContext): boolean;
+  event(event: InterestEvent, page: PageContext): boolean;
   stop(clearCookies: boolean): void;
   clearCookies(): void;
 }
@@ -22,6 +24,7 @@ export class AnalyticsController {
   private state: State = "idle";
   private page: AnalyticsPage | null = null;
   private last: string | null = null;
+  private lastContext: PageContext | null = null;
   private redirectPending = false;
   private generation = 0;
   private reloadRequested = false;
@@ -47,6 +50,7 @@ export class AnalyticsController {
         this.generation++;
         this.state = "blocked";
         this.last = null;
+        this.lastContext = null;
         this.deps.transport.stop(!granted);
         // Removing a script alone is not an unload. Start a clean document
         // after a durable revoke, but never reload a stale stored grant.
@@ -93,6 +97,28 @@ export class AnalyticsController {
     }
   }
 
+  trackAction(action: unknown): void {
+    if (!this.deps.allowed()) {
+      this.reconcile();
+      return;
+    }
+    if (
+      this.state !== "ready" ||
+      this.redirectPending ||
+      !this.page ||
+      !this.lastContext ||
+      this.lastContext.page_location !== this.page.page_location
+    )
+      return;
+    const event = resolveInterestEvent(action, this.lastContext.route_id);
+    if (!event) return;
+    try {
+      if (!this.deps.transport.event(event, this.lastContext)) this.fail();
+    } catch {
+      this.fail();
+    }
+  }
+
   private emit(): void {
     if (!this.deps.allowed() || !this.page) {
       this.reconcile();
@@ -106,6 +132,7 @@ export class AnalyticsController {
     try {
       if (this.deps.transport.pageView(context)) {
         this.last = context.page_location;
+        this.lastContext = context;
       } else {
         this.fail();
       }
@@ -116,6 +143,7 @@ export class AnalyticsController {
 
   private fail(): void {
     this.state = "failed";
+    this.lastContext = null;
     this.generation++;
     this.deps.transport.stop(true);
   }

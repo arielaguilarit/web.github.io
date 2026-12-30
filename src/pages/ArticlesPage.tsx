@@ -73,7 +73,13 @@ export const ArticlesPage = () => (
           const summaryId = `article-card-summary-${article.slug}`;
           return (
             <section key={path} data-card-reveal="action">
-              <ArticleCard to={path} card aria-labelledby={titleId} aria-describedby={summaryId}>
+              <ArticleCard
+                to={path}
+                card
+                aria-labelledby={titleId}
+                aria-describedby={summaryId}
+                data-analytics-action={`article-${article.slug}`}
+              >
                 <p>{article.category}</p>
                 <h2 id={titleId}>{article.title}</h2>
                 <p id={summaryId}>{article.summary}</p>

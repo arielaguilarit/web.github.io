@@ -41,6 +41,7 @@ export function Catalog() {
             key={id}
             to={"?demo=" + id}
             aria-current={id === active.id ? "page" : undefined}
+            data-analytics-action={id === active.id ? undefined : `demo-${id}`}
           >
             <div className="decision-hit-art">
               <small>

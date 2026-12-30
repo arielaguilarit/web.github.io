@@ -68,7 +68,10 @@ const CaseStudyPage = () => {
             Con hosts separados, cada módulo repite el arranque. Con el shell persistente, la
             interfaz común permanece y solo cambia el módulo activo.
             <p>
-              <RouteMotionLink to={`${ROUTES.lab}?demo=microfrontends`}>
+              <RouteMotionLink
+                to={`${ROUTES.lab}?demo=microfrontends`}
+                data-analytics-action="demo-microfrontends"
+              >
                 Prueba qué se recarga al cambiar de módulo
               </RouteMotionLink>
               {" · Simulación, no datos de producción."}

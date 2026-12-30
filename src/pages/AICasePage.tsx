@@ -174,7 +174,10 @@ export default function AICasePage() {
               </RouteMotionLink>
             </p>
             <p>
-              <RouteMotionLink to={`${ROUTES.lab}?demo=agentes`}>
+              <RouteMotionLink
+                to={`${ROUTES.lab}?demo=agentes`}
+                data-analytics-action="demo-agentes"
+              >
                 Probar la simulación del flujo de agentes
               </RouteMotionLink>
             </p>

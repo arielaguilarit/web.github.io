@@ -1,5 +1,7 @@
 import { ANALYTICS_BASE, COOKIE_LIFETIME, COOKIE_PREFIX, type AnalyticsConfig } from "./config";
 import type { AnalyticsTransport } from "./controller";
+import { validatedInterestEvent, type InterestEvent } from "./interest";
+import type { PageContext } from "./pages";
 
 type TagParams = Readonly<Record<string, string | boolean | number>>;
 type TagCommand =
@@ -7,7 +9,7 @@ type TagCommand =
   | ["consent", "default" | "update", TagParams]
   | ["js", Date]
   | ["config", string, TagParams]
-  | ["event", "page_view", TagParams];
+  | ["event", "page_view" | InterestEvent["name"], TagParams];
 type Tag = (...command: TagCommand) => void;
 
 type TagWindow = Window & {
@@ -61,6 +63,7 @@ export function createGtagTransport(
   let initialized = false;
   let loaded = false;
   let closed = false;
+  let activeContext: PageContext | null = null;
 
   function clearCookies() {
     // Only the known host-only, project-path cookies created by this tag.
@@ -80,6 +83,7 @@ export function createGtagTransport(
     // Google checks this flag before sending data or setting cookies.
     globals[disableKey] = true;
     closed = true;
+    activeContext = null;
     if (script) {
       script.onload = null;
       script.onerror = null;
@@ -139,6 +143,36 @@ export function createGtagTransport(
         initialized = true;
       }
       tag("event", "page_view", { ...context, send_to: config.measurementId });
+      if (closed || !allowed()) return false;
+      activeContext = {
+        page_location: page.page_location,
+        page_title: page.page_title,
+        page_referrer: page.page_referrer,
+        route_id: page.route_id,
+      };
+      return true;
+    },
+    event(value, page) {
+      if (
+        closed ||
+        !loaded ||
+        !initialized ||
+        !allowed() ||
+        !tag ||
+        !activeContext ||
+        page.page_location !== activeContext.page_location ||
+        page.route_id !== activeContext.route_id
+      )
+        return false;
+      const event = validatedInterestEvent(value, activeContext.route_id);
+      if (!event) return false;
+      // Context is the most recently emitted canonical page. The event payload
+      // comes from the finite catalog, never href, query or raw DOM content.
+      tag("event", event.name, {
+        ...activeContext,
+        ...event.params,
+        send_to: config.measurementId,
+      });
       return !closed && allowed();
     },
     stop,

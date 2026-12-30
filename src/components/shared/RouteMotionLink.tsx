@@ -9,6 +9,7 @@ type RouteMotionLinkProps = {
   card?: boolean;
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
+  "data-analytics-action"?: string;
   children: ReactNode;
 };
 
@@ -20,6 +21,7 @@ export function RouteMotionLink({
   card,
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
+  "data-analytics-action": analyticsAction,
 }: RouteMotionLinkProps) {
   const animateRoute = useRouteMotion();
   return (
@@ -28,6 +30,7 @@ export function RouteMotionLink({
       className={className}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
+      data-analytics-action={analyticsAction}
       data-decision-pointer={card ? "card" : magnetic ? "magnet" : undefined}
       onClick={(event) => animateRoute(event, to)}
     >

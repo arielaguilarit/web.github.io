@@ -37,7 +37,7 @@ const ContainerApp = () => (
       </section>
       <section id="skills" data-section-rise>
         <Skills />
-        <RouteMotionLink to={ROUTES.aiCase} className="section-cta">
+        <RouteMotionLink to={ROUTES.aiCase} className="section-cta" data-analytics-action="case-ai">
           Ver el caso real del portafolio
         </RouteMotionLink>
       </section>
@@ -48,7 +48,11 @@ const ContainerApp = () => (
           Cuéntame qué necesita tu equipo y qué les impide avanzar. Podemos revisar juntos las
           alternativas.
         </p>
-        <a className="section-cta" href="mailto:ariel.aguilarit@gmail.com">
+        <a
+          className="section-cta"
+          data-analytics-action="conversation-email"
+          href="mailto:ariel.aguilarit@gmail.com"
+        >
           Iniciar una conversación
         </a>
       </section>
@@ -56,14 +60,28 @@ const ContainerApp = () => (
         <h2>Contacto</h2>
         <p>
           También puedes encontrarme en{" "}
-          <a href="https://www.linkedin.com/in/arielaguilarti/" target="_blank" rel="noreferrer">
+          <a
+            data-analytics-action="contact-linkedin"
+            href="https://www.linkedin.com/in/arielaguilarti/"
+            target="_blank"
+            rel="noreferrer"
+          >
             LinkedIn
           </a>{" "}
           y{" "}
-          <a href="https://github.com/arielaguilarit/" target="_blank" rel="noreferrer">
+          <a
+            data-analytics-action="contact-github"
+            href="https://github.com/arielaguilarit/"
+            target="_blank"
+            rel="noreferrer"
+          >
             GitHub
           </a>
-          , o escribir a <a href="mailto:ariel.aguilarit@gmail.com">ariel.aguilarit@gmail.com</a>.
+          , o escribir a{" "}
+          <a data-analytics-action="contact-email" href="mailto:ariel.aguilarit@gmail.com">
+            ariel.aguilarit@gmail.com
+          </a>
+          .
         </p>
         <p>
           <a href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>
