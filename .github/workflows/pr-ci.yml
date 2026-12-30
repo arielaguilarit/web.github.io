@@ -30,7 +30,14 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
-      - run: npm test
+      - run: npm run test:coverage
+      - name: Upload Vitest coverage report
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: portfolio-vitest-coverage
+          path: coverage/
+          retention-days: 7
+          if-no-files-found: error
       - run: npm run build
 
   audit:

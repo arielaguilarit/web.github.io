@@ -144,6 +144,18 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       setupFiles: "./src/test/setup.js",
       globals: true,
+      coverage: {
+        provider: "v8",
+        include: ["src/**/*.{js,jsx,ts,tsx}"],
+        exclude: [
+          "src/**/*.{test,spec}.{js,jsx,ts,tsx}",
+          "src/**/__tests__/**",
+          "src/test/**",
+          "src/**/*.d.ts",
+        ],
+        reporter: ["text", "text-summary", "json-summary", "html"],
+        reportsDirectory: "coverage",
+      },
     },
   };
 });

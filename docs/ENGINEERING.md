@@ -59,6 +59,12 @@ AGENTS.md define la ruta local preferente y la contingencia CI canónica ante im
 
 Se restaura la regresión visual automática en cada PR con autorización del propietario, dando por terminada la excepción temporal de WEB-03D. El check Playwright headless regression conserva su identidad y reúne las pruebas funcionales, visuales y el control negativo; Fast conserva utilidad local, no un job duplicado en cada PR. La ejecución manual queda como contingencia explícita. La política de comandos, evidencia y aceptación se mantiene en [e2e/README.md](../e2e/README.md#full-ci-automático--web-22). No se modifican las protecciones administrativas ni la aprobación humana de integración.
 
+## Cobertura Vitest · WEB-24
+
+`npm run test:coverage` ejecuta la misma suite Vitest y mide statements, branches, functions y lines según la configuración de cobertura versionada. No equivale a cobertura funcional de Playwright, validación visual, cobertura de todos los navegadores ni ausencia de defectos. No sumar porcentajes de suites distintas ni convertir número de pruebas en porcentaje.
+
+El check existente Lint, test and build reemplaza `npm test` por esa medición (una ejecución de la suite por corrida del job); conserva sus demás controles y publica `coverage/` como artefacto `portfolio-vitest-coverage` por siete días, con reporte HTML y resumen JSON. El reporte es evidencia de CI, no se publica en Pages ni se versiona. Para prevalidación local se conserva la ruta de AGENTS.md. Registrar resultados reales con SHA, alcance y método; no comparar porcentajes si cambia el alcance medido. No se introduce umbral porcentual inicial: los fallos de las pruebas y los checks obligatorios siguen bloqueando la integración. No rebajar controles ni añadir servicios para obtener un porcentaje.
+
 ## WEB-08F · Actualización en GitHub Pages
 
 Cada build publica el mismo identificador aleatorio en el HTML y en `version.json`. El script de comprobación se integra en el HTML antes de cargar React para poder recuperar una referencia obsoleta al bundle. El navegador solicita el identificador sin caché y con una URL nueva al entrar, al volver a una pestaña visible, al restaurar el historial desde memoria y cada cinco minutos en primer plano.
