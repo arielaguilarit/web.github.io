@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-23 · Posicionamiento de marca profesional
+
+- La portada prioriza el rol y el valor de Ariel como Technical Lead: titular directo y caso real de evolución de plataforma como primera acción; Engineering Lab, trayectoria y exploración siguen disponibles. Se conservan el diseño, los diagramas, el movimiento y el contenido interior.
+- Conversemos se incorpora al menú global y reutiliza el salto a la sección existente, incluida la navegación desde otras rutas con foco y comportamiento de desplazamiento accesible. Sin servicios, dependencias ni cambios de contacto.
+- El titular aprobó las cuatro referencias afectadas (portada y menú, escritorio y móvil) tras revisar comparativas reales del Full CI. Se incorporan exactamente las PNG actuales del candidato; trayectoria y caso SPA quedan intactos y no se alteran tolerancias. El selector del nuevo test del titular se acota a la copia del hero, evitando el kicker del observatorio sin cambiar la aserción. SEO e indexación y Analytics quedan fuera de esta historia.
+
 ## WEB-24 · Medición de cobertura Vitest
 
 - El check existente Lint, test and build mide cobertura de la misma suite Vitest, sin una segunda ejecución local al medir. El reporte HTML y resumen JSON se conservan como artefacto CI durante siete días; no se publican en Pages ni se versionan.

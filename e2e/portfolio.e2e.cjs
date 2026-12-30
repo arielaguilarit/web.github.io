@@ -3,6 +3,7 @@ const { test, expect } = require("@playwright/test");
 const root = "/web.github.io/";
 const career = "Mi evolución profesional";
 const study = "De múltiples hosts a una experiencia integrada";
+const homeHeroHeading = "Lidero la evolución de plataformas digitales";
 
 test("stale HTML recovers the requested lab once and removes the release marker", async ({
   page,
@@ -113,10 +114,7 @@ test("navigate to career and case, then return home", async ({ page }) => {
   await expect(page).toHaveTitle(/Mi evolución profesional/);
   await page.getByRole("link", { name: /Volver al inicio/ }).click();
   await expect(page).toHaveURL(new RegExp(root + "$"));
-  await page
-    .getByRole("link", { name: /Ver caso de evolución de plataforma/ })
-    .first()
-    .click();
+  await page.locator("#about").getByRole("link", { name: "Ver caso real", exact: true }).click();
   await expect(page).toHaveURL(/\/web\.github\.io\/casos\/evolucion-spa$/);
   await expect(page.getByRole("heading", { level: 1, name: study })).toBeVisible();
   await page.getByRole("link", { name: /Volver al inicio/ }).click();
@@ -1373,7 +1371,7 @@ test("section shortcuts land below the masthead with focus, browser history, and
   await expect(page).toHaveURL(/web\.github\.io\/$/);
 });
 
-test("both primary home actions fit fully at 320px with a broader system font", async ({
+test("the primary case and diagram shortcut fit fully at 320px with a broader system font", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -1383,7 +1381,7 @@ test("both primary home actions fit fully at 320px with a broader system font", 
     content: "#about, #about * { font-family: 'DejaVu Sans', system-ui, sans-serif !important; }",
   });
   const intro = page.locator("#about");
-  for (const name of ["Engineering Lab", "Explorar diagrama"]) {
+  for (const name of ["Ver caso real", "Explorar diagrama"]) {
     const action = intro.getByRole("link", { name });
     await expect(action).toBeInViewport({ ratio: 1 });
     const bounds = await action.boundingBox();
@@ -1693,7 +1691,7 @@ test("editorial titles write once on all direct routes and keep wrapped geometry
     });
   });
   const routes = [
-    ["./", "Cómo modernizar una plataforma en uso", 2],
+    ["./", homeHeroHeading, 2],
     ["evolucion-profesional", career, 1],
     ["casos/evolucion-spa", study, 1],
     ["arquitectura", "Arquitectura", 1],
@@ -1886,7 +1884,7 @@ test("Planos de decisión keeps interactive hitboxes stable during pointer or to
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(root);
-  const action = page.locator("#about").getByRole("link", { name: "Engineering Lab" });
+  const action = page.locator("#about").getByRole("link", { name: "Ver caso real", exact: true });
   const visual = action.locator(".decision-hit-art");
   await expect(action).toHaveAttribute("data-decision-pointer", "magnet");
   if (!isMobile) {
@@ -1914,9 +1912,18 @@ test("Planos de decisión keeps interactive hitboxes stable during pointer or to
     await action.focus();
     await page.keyboard.press("Enter");
   }
-  await expect(page).toHaveURL(/engineering-lab$/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page).toHaveURL(/casos\/evolucion-spa$/);
+  await expect(page.getByRole("heading", { level: 1, name: study })).toBeFocused();
 
+  // The magnetic action now opens the real case. Reach the Lab separately so
+  // its actionable experiment cards retain their independent feedback proof.
+  await page.getByRole("button", { name: "Abrir navegación: Menú" }).click();
+  await page
+    .getByRole("navigation", { name: "Navegación principal" })
+    .getByRole("link", { name: "Engineering Lab", exact: true })
+    .click();
+  await expect(page).toHaveURL(/engineering-lab$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Engineering Lab" })).toBeFocused();
   const card = page.getByRole("link", { name: /Flujo de agentes/ });
   await expect(card).toHaveAttribute("data-decision-pointer", "card");
   if (!isMobile) {
@@ -2310,7 +2317,7 @@ test("each main title types and its introduction rises independently", async ({
     await expect(heading).toHaveAttribute("data-editorial-heading", "ready");
     return heading;
   }
-  const homeTitle = "Cómo modernizar una plataforma en uso";
+  const homeTitle = homeHeroHeading;
   await verify(homeTitle, 2);
   for (const [path, title] of [
     ["arquitectura", "Arquitectura"],
@@ -2628,7 +2635,7 @@ test("return to Home exposes the first glyphs while the whole lead rises", async
   await page.getByRole("button", { name: "Abrir navegación: Menú" }).click();
   await page.locator("#main-navigation").getByRole("link", { name: "Inicio", exact: true }).click();
   const title = page.getByRole("heading", {
-    name: "Cómo modernizar una plataforma en uso",
+    name: homeHeroHeading,
     level: 2,
   });
   await expect(title).toHaveAttribute("data-editorial-heading", "writing");
@@ -2680,7 +2687,7 @@ test("every title glyph is visible from its own scheduled beat", async ({ page }
   await page.goto("./");
   const heading = page.getByRole("heading", {
     level: 2,
-    name: "Cómo modernizar una plataforma en uso",
+    name: homeHeroHeading,
   });
   const steps = await heading.evaluate((element) => {
     const glyphs = [...element.querySelectorAll(".editorial-glyph")];
@@ -3264,4 +3271,124 @@ test("retrospective card and article are accessible by keyboard and touch withou
     true,
   );
   expect(errors).toEqual([]);
+});
+
+test("home makes the professional identity and real case primary while keeping the Lab accessible", async ({
+  page,
+  isMobile,
+}) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const viewports = isMobile
+    ? [
+        { width: 320, height: 568 },
+        { width: 390, height: 844 },
+        { width: 412, height: 915 },
+      ]
+    : [page.viewportSize()];
+  const intro = page.locator("#about");
+  const actions = intro.locator(".hero-actions-cinema");
+  const primary = actions.getByRole("link", { name: "Ver caso real", exact: true });
+  const lab = actions.getByRole("link", { name: "Engineering Lab", exact: true });
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    expect((await page.goto(root)).status()).toBe(200);
+    await expect(
+      intro.getByRole("heading", { level: 1, name: "Ariel Aguilar", exact: true }),
+    ).toBeVisible();
+    await expect(
+      intro.getByRole("heading", { level: 2, name: homeHeroHeading, exact: true }),
+    ).toBeVisible();
+    await expect(intro.locator(".hero-copy .hero-kicker")).toHaveText("Technical Lead · IA");
+    await expect(intro.locator(".hero-lead")).toContainText(/arquitectura, ingeniería y negocio/i);
+    await expect(actions.locator(".hero-primary")).toHaveCount(1);
+    await expect(primary).toHaveClass(/\bhero-primary\b/);
+    await expect(primary).toHaveAttribute("href", root + "casos/evolucion-spa");
+    await expect(actions.getByRole("link").first()).toHaveAccessibleName("Ver caso real");
+    await expect(lab).toHaveAttribute("href", root + "engineering-lab");
+    await expect(lab).not.toHaveClass(/\bhero-primary\b/);
+    await expect(lab).toBeVisible();
+    await expect(
+      actions.getByRole("link", { name: "Conocer mi evolución profesional" }),
+    ).toBeVisible();
+    if (isMobile) {
+      await expect(primary).toBeInViewport({ ratio: 1 });
+      await expect(lab).toBeInViewport({ ratio: 1 });
+    }
+    expect((await primary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await lab.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      viewport.width,
+    );
+  }
+
+  if (isMobile) await primary.tap();
+  else {
+    await primary.focus();
+    await primary.press("Enter");
+  }
+  await expect(page).toHaveURL(/casos\/evolucion-spa$/);
+  await expect(page.getByRole("heading", { level: 1, name: study })).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("the single global Conversemos link reaches the home contact section from an interior route", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  if (isMobile) await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("proyectos");
+  const menuButton = page.getByRole("button", { name: "Abrir navegación: Menú" });
+  const menu = page.getByRole("navigation", { name: "Navegación principal" });
+  const conversation = menu.getByRole("link", { name: "Conversemos", exact: true });
+  const target = page.locator("#conversation");
+  const open = async () => {
+    if (isMobile) await menuButton.tap();
+    else {
+      await menuButton.focus();
+      await menuButton.press("Enter");
+    }
+    await expect(menu).toBeVisible();
+    await expect(conversation).toHaveCount(1);
+    await expect(conversation).toHaveAttribute("href", root + "#conversation");
+  };
+  const follow = async () => {
+    if (isMobile) await conversation.tap();
+    else {
+      await conversation.focus();
+      await conversation.press("Enter");
+    }
+  };
+
+  await open();
+  await follow();
+  await expect(page).toHaveURL(/web\.github\.io\/#conversation$/);
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+  await expect(
+    target.getByRole("heading", { name: "¿Qué cambio estás evaluando?" }),
+  ).toBeInViewport();
+  await expect(target.getByRole("link", { name: "Iniciar una conversación" })).toHaveAttribute(
+    "href",
+    /^mailto:/,
+  );
+  await expect(menu).toHaveCount(0);
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+
+  // The same anchor is not duplicated in the Home-only section links.
+  await open();
+  await expect(menu.getByRole("link", { name: "Capacidades técnicas" })).toBeVisible();
+  await follow();
+  await expect(target).toBeFocused();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  // Re-selecting the current hash must not create another history entry.
+  await page.goBack();
+  await expect(page).toHaveURL(/proyectos$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Proyectos" })).toBeVisible();
 });
