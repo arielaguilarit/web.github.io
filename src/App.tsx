@@ -17,12 +17,12 @@ import ProjectsPage from "./pages/ProjectsPage";
 import PlaygroundPage from "./pages/PlaygroundPage";
 import { NotFoundPage, SectionPage } from "./pages/SectionPage";
 
-// The preview has no collector. Do not load it or its styles in default builds.
-const PrivacyPreferences =
-  import.meta.env.VITE_ANALYTICS_ENABLED === "true"
+// Drop the entire analytics module and its styles from disabled builds.
+const AnalyticsBridge =
+  import.meta.env.PROD && import.meta.env.VITE_ANALYTICS_ENABLED === "true"
     ? lazy(() =>
-        import("./features/privacy/PrivacyPreferences").then(({ PrivacyPreferences }) => ({
-          default: PrivacyPreferences,
+        import("./features/analytics/AnalyticsBridge").then(({ AnalyticsBridge }) => ({
+          default: AnalyticsBridge,
         })),
       )
     : null;
@@ -54,9 +54,9 @@ const App = () => {
       <CinemaStyles />
       <DecisionStyles />
       <MenuButtonFloat />
-      {PrivacyPreferences && (
+      {AnalyticsBridge && (
         <Suspense fallback={null}>
-          <PrivacyPreferences />
+          <AnalyticsBridge />
         </Suspense>
       )}
       <Routes>

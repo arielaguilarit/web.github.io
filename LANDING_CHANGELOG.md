@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-29 · Arquitectura desacoplada GA4 (candidato, desactivado)
+
+- Adaptador TypeScript y puente React bajo flag explícito, entorno/origen/base/ID válidos y consentimiento v2. El build habitual no incorpora la función de medición. No se publica ninguna etiqueta activa.
+- Vistas manuales canónicas de rutas autorizadas, deduplicación SPA, control de carga asíncrona y revocación, minimización de referrer y cookies limitadas al proyecto. Sin nuevas dependencias, cambios de CI, eventos WEB-30 ni referencias visuales.
+- Contrato y pruebas simuladas; el control de configuración de propiedad, comportamiento real de Google, privacidad y rendimiento queda sujeto a WEB-33 y aprobación antes de habilitar la medición.
+
 ## WEB-31 · Privacidad y consentimiento de analítica (candidato)
 
 - Preferencia opcional con persistencia local versionada, rechazo y revocación; decisión ausente, inválida u obsoleta no habilita medición. La versión preliminar no permite cargar un colector, aunque se acepte.

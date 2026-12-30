@@ -22,7 +22,7 @@ describe("preferencias de privacidad", () => {
     expect(screen.getByRole("region", { name: "Privacidad y preferencias" })).not.toBeNull();
     expect(screen.getByRole("button", { name: "Aceptar analítica" })).not.toBeNull();
     expect(screen.getByRole("button", { name: "Rechazar analítica" })).not.toBeNull();
-    expect(screen.getByText(/Google Analytics aún no está activo/)).not.toBeNull();
+    expect(screen.getByText(/Con tu permiso utilizaremos Google Analytics/)).not.toBeNull();
     expect(localStorage.getItem(CONSENT_KEY)).toBeNull();
     expect(hasAnalyticsConsent()).toBe(false);
     expect(document.querySelector("script[src*='google']")).toBeNull();

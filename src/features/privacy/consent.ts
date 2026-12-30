@@ -1,8 +1,5 @@
-/** Version 1 describes a preview with no active measurement.
- * Bump it and obtain a new decision before enabling a real collector.
- */
-export const CONSENT_VERSION = 1;
-const APPROVED_MEASUREMENT_POLICY: number | null = null;
+/** Version 2 is the approved policy; preview grants (v1) are invalid. */
+export const CONSENT_VERSION = 2;
 export const CONSENT_KEY = "portfolio.analytics-consent";
 export type ConsentDecision = "accepted" | "rejected";
 export type ConsentChoice = ConsentDecision | "undecided";
@@ -42,7 +39,17 @@ export function getConsentChoice(): ConsentChoice {
 
 /** Acceptance is a necessary, not sufficient, condition for any future collector. */
 export function hasAnalyticsConsent(): boolean {
-  return APPROVED_MEASUREMENT_POLICY === CONSENT_VERSION && getConsentChoice() === "accepted";
+  return getConsentChoice() === "accepted";
+}
+
+// A failed write may leave an earlier grant intact. A reload is safe only
+// when the underlying browser store confirms there is no valid grant.
+export function hasDurableAnalyticsDenial(): boolean {
+  try {
+    return parseConsent(window.localStorage.getItem(CONSENT_KEY)) !== "accepted";
+  } catch {
+    return false;
+  }
 }
 
 export function saveConsent(decision: ConsentDecision): boolean {

@@ -4,6 +4,7 @@ import {
   CONSENT_VERSION,
   getConsentChoice,
   hasAnalyticsConsent,
+  hasDurableAnalyticsDenial,
   parseConsent,
   saveConsent,
   subscribeConsent,
@@ -29,26 +30,28 @@ describe("consentimiento versionado", () => {
     "true",
     "{",
     '{"version":0,"decision":"accepted"}',
-    '{"version":1,"decision":true}',
-    '{"version":1,"decision":"accepted","id":"example"}',
+    '{"version":1,"decision":"accepted"}',
+    '{"version":2,"decision":true}',
+    '{"version":2,"decision":"accepted","id":"example"}',
   ])("no interpreta como autorización el valor %s", (value) => {
     expect(parseConsent(value)).toBe("undecided");
     expect(hasAnalyticsConsent()).toBe(false);
   });
 
-  it("persiste únicamente la versión y la elección, sin activar medición", () => {
+  it("persiste únicamente la versión vigente y la elección", () => {
     expect(saveConsent("accepted")).toBe(true);
     expect(localStorage.getItem(CONSENT_KEY)).toBe(
       JSON.stringify({ version: CONSENT_VERSION, decision: "accepted" }),
     );
     expect(getConsentChoice()).toBe("accepted");
-    expect(hasAnalyticsConsent()).toBe(false); // La política preliminar nunca habilita el colector.
+    expect(hasAnalyticsConsent()).toBe(true);
+    expect(hasDurableAnalyticsDenial()).toBe(false);
     expect(saveConsent("rejected")).toBe(true);
     expect(getConsentChoice()).toBe("rejected");
     expect(hasAnalyticsConsent()).toBe(false);
     expect(saveConsent("accepted")).toBe(true);
     expect(getConsentChoice()).toBe("accepted");
-    expect(hasAnalyticsConsent()).toBe(false);
+    expect(hasAnalyticsConsent()).toBe(true);
   });
 
   it("notifica decisiones y cambios de almacenamiento de otras pestañas", () => {
@@ -92,6 +95,7 @@ describe("consentimiento versionado", () => {
     expect(getConsentChoice()).toBe("undecided");
     expect(hasAnalyticsConsent()).toBe(false);
     expect(localStorage.getItem(CONSENT_KEY)).toBeNull();
+    expect(hasDurableAnalyticsDenial()).toBe(true);
     expect(localStorage.getItem("unrelated")).toBe("preserve");
     localStorage.removeItem("unrelated");
   });
@@ -107,5 +111,6 @@ describe("consentimiento versionado", () => {
     expect(saveConsent("rejected")).toBe(false);
     expect(getConsentChoice()).toBe("undecided");
     expect(hasAnalyticsConsent()).toBe(false);
+    expect(hasDurableAnalyticsDenial()).toBe(false);
   });
 });
