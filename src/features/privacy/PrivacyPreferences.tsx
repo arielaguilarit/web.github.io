@@ -2,7 +2,8 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import styled from "styled-components";
 import { getConsentChoice, saveConsent, subscribeConsent, type ConsentDecision } from "./consent";
 
-const Panel = styled.section`
+// A pure initializer lets disabled Vite builds discard these styles entirely.
+const Panel = /* @__PURE__ */ (() => styled.section`
   background: #162a37;
   color: #edf6fc;
   border-bottom: 1px solid #365363;
@@ -88,7 +89,7 @@ const Panel = styled.section`
       flex: 1;
     }
   }
-`;
+`)();
 
 export function PrivacyPreferences() {
   const decision = useSyncExternalStore(subscribeConsent, getConsentChoice, () => "undecided");

@@ -130,6 +130,139 @@ if (process.env.WEB33_SYNTHETIC === "1") {
     ).toEqual([]);
   });
 
+  test("privacy layout is stable before and after delayed analytics collector", async ({
+    page,
+    context,
+  }, testInfo) => {
+    const fixture = await isolatedFixture(context, { holdBridge: true });
+    await page.addInitScript(() => {
+      window.qaLayoutShifts = [];
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) window.qaLayoutShifts.push(entry.value);
+        }
+      });
+      observer.observe({ type: "layout-shift", buffered: true });
+    });
+    const measure = () =>
+      page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const box = (selector) => {
+          const element = document.querySelector(selector);
+          if (!element) throw new Error("Missing expected layout element");
+          const rect = element.getBoundingClientRect();
+          return { top: rect.top, bottom: rect.bottom, height: rect.height };
+        };
+        return {
+          panel: box('[aria-label="Privacidad y preferencias"]'),
+          main: box(".decision-space"),
+          cta: box("a.hero-primary"),
+          cls: window.qaLayoutShifts.reduce((sum, value) => sum + value, 0),
+        };
+      });
+    try {
+      await page.goto(origin + root, { waitUntil: "commit" });
+      await expect.poll(() => fixture.bridgeRequests.length).toBe(1);
+      // Critical regression: panel must be complete while bridge JS is still
+      // held, not inserted after content has already painted.
+      await expect(panel(page)).toBeVisible();
+      await expect(panel(page).getByRole("button", { name: "Aceptar analítica" })).toBeVisible();
+      await expect(panel(page).getByRole("button", { name: "Rechazar analítica" })).toBeVisible();
+      await expect(page.locator("a.hero-primary")).toBeVisible();
+      const before = await measure();
+      expect(before.panel.bottom).toBeLessThanOrEqual(before.main.top + 1);
+      expect(before.panel.bottom).toBeLessThanOrEqual(before.cta.top + 1);
+      expect(fixture.tags).toEqual([]);
+      const loaded = page.waitForResponse((response) =>
+        fixture.bridgeRequests.includes(response.url()),
+      );
+      fixture.releaseBridge();
+      expect((await loaded).ok()).toBe(true);
+      // Observe the async module's evaluation/effect and subsequent frames.
+      await page.waitForTimeout(250);
+      const after = await measure();
+      await testInfo.attach("privacy-layout-stability", {
+        contentType: "application/json",
+        body: JSON.stringify({ before, after }, null, 2),
+      });
+      for (const key of ["panel", "main", "cta"]) {
+        expect(Math.abs(after[key].top - before[key].top)).toBeLessThanOrEqual(1);
+        expect(Math.abs(after[key].height - before[key].height)).toBeLessThanOrEqual(1);
+      }
+      expect(after.cls - before.cls).toBeLessThanOrEqual(0.01);
+      expect(after.cls).toBeLessThanOrEqual(0.1);
+      expect(fixture.tags).toEqual([]);
+      expect(fixture.attempts()).toEqual([]);
+      expect(fixture.sockets).toEqual([]);
+      await reject(page);
+      await expect(panel(page)).toContainText("Preferencia guardada: rechazada.");
+      await page.locator("a.hero-primary").click();
+      await expect(page.getByRole("heading", { name: study, level: 1 })).toBeVisible();
+      expect(fixture.tags).toEqual([]);
+    } finally {
+      fixture.releaseBridge();
+    }
+  });
+
+  test("consent selected before delayed collector is reconciled once loaded", async ({
+    page,
+    context,
+  }) => {
+    const fixture = await isolatedFixture(context, { holdBridge: true });
+    try {
+      await page.goto(origin + root, { waitUntil: "commit" });
+      await expect.poll(() => fixture.bridgeRequests.length).toBe(1);
+      await accept(page);
+      await expect(panel(page)).toContainText("Preferencia guardada: aceptada.");
+      expect(fixture.tags).toEqual([]);
+      fixture.releaseBridge();
+      await expect.poll(async () => (await events(page, "page_view")).length).toBe(1);
+      expect(fixture.tags).toHaveLength(1);
+      expect((await events(page, "page_view"))[0][2].route_id).toBe("home");
+      await changePreferences(page);
+      await reject(page);
+      await expect(panel(page)).toContainText("Preferencia guardada: rechazada.");
+      await expect.poll(() => page.evaluate(() => window.dataLayer === undefined)).toBe(true);
+      expect(fixture.tags).toHaveLength(1);
+      expect(fixture.attempts()).toEqual([]);
+    } finally {
+      fixture.releaseBridge();
+    }
+  });
+
+  test("latest rejection wins before delayed collector loads even after an early acceptance", async ({
+    page,
+    context,
+  }) => {
+    const fixture = await isolatedFixture(context, { holdBridge: true });
+    try {
+      await page.goto(origin + root, { waitUntil: "commit" });
+      await expect.poll(() => fixture.bridgeRequests.length).toBe(1);
+      await accept(page);
+      await changePreferences(page);
+      await reject(page);
+      await expect(panel(page)).toContainText("Preferencia guardada: rechazada.");
+      expect(fixture.tags).toEqual([]);
+      const loaded = page.waitForResponse((response) =>
+        fixture.bridgeRequests.includes(response.url()),
+      );
+      fixture.releaseBridge();
+      expect((await loaded).ok()).toBe(true);
+      await page.waitForTimeout(250);
+      expect(fixture.tags).toEqual([]);
+      expect(await page.evaluate(() => window.dataLayer === undefined)).toBe(true);
+      expect(fixture.attempts()).toEqual([]);
+      // A subsequent genuine opt-in should still work, exactly once.
+      await changePreferences(page);
+      await accept(page);
+      await expect.poll(async () => (await events(page, "page_view")).length).toBe(1);
+      expect(fixture.tags).toHaveLength(1);
+    } finally {
+      fixture.releaseBridge();
+    }
+  });
+
   test("analytics mock: obsolete consent, persisted rejection, direct SPA/query/hash and legacy redirect", async ({
     page,
     context,
