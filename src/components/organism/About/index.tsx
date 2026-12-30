@@ -9,7 +9,7 @@ import { RouteMotionLink } from "../../shared/RouteMotionLink";
 import { useSectionJump } from "../../../app/useSectionJump";
 import { Hero, HeroActions, ProfileStrip } from "./styles";
 
-const heroTitle = "Lidero la evolución de plataformas digitales";
+const heroTitle = "Modernizo plataformas en uso";
 const About = () => {
   const [homeEntry] = useState(() => getActiveTitleEntry(ROUTES.home));
   const jump = useSectionJump();
@@ -34,9 +34,9 @@ const About = () => {
               data-editorial-lead
               data-editorial-return={homeEntry ? "" : undefined}
             >
-              Diseño y llevo a producción cambios en plataformas que no pueden detenerse. Conecto
-              arquitectura, ingeniería y negocio para que la evolución del sistema se traduzca en
-              una mejor experiencia.
+              Con mi equipo, convierto necesidades del negocio en decisiones técnicas que llegan a
+              producción. En un caso real, integramos módulos dispersos en una sola experiencia de
+              navegación.
             </p>
             <HeroActions className="hero-actions-cinema">
               <RouteMotionLink
@@ -62,9 +62,8 @@ const About = () => {
           </div>
           <Observatory />
           <p className="hero-context">
-            Mi recorrido va desde construir aplicaciones e integrar sistemas hasta liderar su
-            evolución técnica. Este sitio conecta casos reales, decisiones de arquitectura y
-            experimentos que me permiten seguir aprendiendo.
+            Aquí puedes seguir esa decisión, conocer cómo acompaño a los equipos y explorar mis
+            experimentos de ingeniería con IA.
           </p>
         </div>
         <ProfileStrip>

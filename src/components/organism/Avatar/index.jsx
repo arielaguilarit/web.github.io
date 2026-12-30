@@ -14,7 +14,7 @@ const Avatar = () => {
         height="104"
         loading="lazy"
       />
-      <p>Más de diez años en desarrollo full stack, integración de sistemas y liderazgo técnico.</p>
+      <p>Más de diez años de experiencia en ingeniería de software.</p>
       <p className="availability">Plataformas · Arquitectura · Equipos</p>
       <Icons>
         <a

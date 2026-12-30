@@ -2,19 +2,19 @@ import { Principles } from "./styles";
 
 const focusAreas = [
   {
-    title: "Leer el sistema y sus restricciones",
+    title: "Entender qué está fallando",
     description:
-      "Reconstruyo el recorrido del usuario, sus necesidades y los contratos entre los componentes antes de elegir una tecnología.",
+      "Sigo el recorrido del usuario para encontrar qué tarea se repite, qué dependencia limita el cambio o qué problema enfrenta el equipo.",
   },
   {
-    title: "Evolucionar de forma incremental",
+    title: "Elegir un cambio viable",
     description:
-      "Acuerdo con el equipo un cambio que podamos probar, desplegar y revertir sin perder continuidad.",
+      "Comparamos alternativas y acordamos una mejora que podamos probar, desplegar y revertir.",
   },
   {
-    title: "Respaldar decisiones con evidencia",
+    title: "Comprobar el resultado",
     description:
-      "Contrasto métricas y comportamiento, reviso las alternativas y comparto lo aprendido para orientar la siguiente entrega.",
+      "Contrastamos las pruebas y señales de rendimiento para saber qué mejoró y qué falta resolver.",
   },
 ];
 
@@ -23,8 +23,8 @@ const Leadership = () => (
     <p className="section-eyebrow">Del diagnóstico a la entrega</p>
     <h2>Mi enfoque</h2>
     <p>
-      Un cambio comienza por comprender el problema y termina cuando podemos demostrar su resultado.
-      Estas son las tres etapas que guían mi trabajo.
+      La tecnología no es el punto de partida. Primero entiendo el problema; después decidimos con
+      el equipo qué cambiar y cómo comprobar el resultado.
     </p>
     <Principles>
       {focusAreas.map((area) => (

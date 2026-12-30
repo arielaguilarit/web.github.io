@@ -7,9 +7,9 @@ const CareerPreview = () => (
     <p className="section-eyebrow">Del desarrollo al liderazgo</p>
     <h2>Mi evolución profesional</h2>
     <p>
-      Pasé de diseñar una aplicación de principio a fin a conectar plataformas, crear capacidades
-      compartidas y liderar decisiones de arquitectura. Cada etapa explica qué aprendí y cómo cambió
-      mi responsabilidad.
+      Antes de liderar decisiones técnicas, aprendí a llevar una aplicación desde una necesidad
+      hasta su uso, integrar sistemas y mantenerlos en operación. Estas etapas explican cómo fue
+      creciendo mi responsabilidad.
     </p>
     <PreviewGrid>
       {careerStages.map((stage) => (

@@ -43,10 +43,10 @@ const ContainerApp = () => (
       </section>
       <section id="conversation" data-section-rise>
         <p className="section-eyebrow">El siguiente desafío</p>
-        <h2>¿Qué cambio estás evaluando?</h2>
+        <h2>Conversemos sobre tu próximo desafío</h2>
         <p>
-          Cuéntame qué necesita tu equipo y qué les impide avanzar. Podemos revisar juntos las
-          alternativas.
+          Si buscas un Technical Lead para evolucionar una plataforma o fortalecer un equipo, me
+          interesa conocer el desafío y cómo puedo contribuir.
         </p>
         <a
           className="section-cta"

@@ -11,6 +11,29 @@ const renderRoute = (route) =>
   );
 
 describe("rutas editoriales", () => {
+  it("conecta la propuesta profesional de inicio con un caso real y una conversación", () => {
+    renderRoute("/");
+
+    expect(
+      screen.getByRole("heading", { name: "Modernizo plataformas en uso" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/En un caso real, integramos módulos dispersos/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver caso real", exact: true })).toHaveAttribute(
+      "href",
+      "/casos/evolucion-spa",
+    );
+    expect(
+      screen.getByText(/El contenido empezó a aparecer antes y los clientes notaron la mejora/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Conversemos sobre tu próximo desafío" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Iniciar una conversación" })).toHaveAttribute(
+      "href",
+      "mailto:ariel.aguilarit@gmail.com",
+    );
+  });
+
   it("muestra la evolución profesional", () => {
     renderRoute("/evolucion-profesional");
 

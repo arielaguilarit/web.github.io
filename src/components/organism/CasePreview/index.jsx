@@ -15,9 +15,9 @@ const CasePreview = () => (
       <p className="section-eyebrow">Caso destacado</p>
       <h2>De múltiples hosts a una experiencia integrada</h2>
       <p>
-        Cada cambio de módulo volvía a cargar una parte de la plataforma. Diseñé con el equipo una
-        alternativa que conservaba el contexto común, y la implementación redujo el Speed Index de
-        aproximadamente 12 a 4 segundos.
+        Cada cambio de módulo repetía parte del arranque. Diseñé una aplicación con una capa común
+        que permanecía activa durante la navegación y coordiné su implementación y despliegue con el
+        equipo. El contenido empezó a aparecer antes y los clientes notaron la mejora.
       </p>
       <Link
         className="section-cta editorial-card-link"

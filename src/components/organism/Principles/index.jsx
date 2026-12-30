@@ -6,8 +6,8 @@ const EngineeringPrinciples = () => (
     <p className="section-eyebrow">Criterios para decidir</p>
     <h2>Principios de ingeniería</h2>
     <p>
-      Cuatro preguntas que uso para revisar una decisión técnica, ya sea una integración, una
-      refactorización o una propuesta generada por IA.
+      Antes de cerrar una decisión, hago cuatro preguntas. Nos ayudan a discutir opciones, reconocer
+      sus consecuencias y dejar claro por qué elegimos una de ellas.
     </p>
     <PrincipleGrid>
       {principles.map(([title, description]) => (

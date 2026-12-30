@@ -3,7 +3,7 @@ const { test, expect } = require("@playwright/test");
 const root = "/web.github.io/";
 const career = "Mi evolución profesional";
 const study = "De múltiples hosts a una experiencia integrada";
-const homeHeroHeading = "Lidero la evolución de plataformas digitales";
+const homeHeroHeading = "Modernizo plataformas en uso";
 
 test("stale HTML recovers the requested lab once and removes the release marker", async ({
   page,
@@ -2812,6 +2812,10 @@ test("every title glyph is visible from its own scheduled beat", async ({ page }
     level: 2,
     name: homeHeroHeading,
   });
+  // The approved title is the test oracle, not the number of rendered glyphs.
+  const expectedGlyphs = Array.from(homeHeroHeading.normalize("NFC")).filter(
+    (glyph) => !/^\s$/u.test(glyph),
+  );
   const steps = await heading.evaluate((element) => {
     const glyphs = [...element.querySelectorAll(".editorial-glyph")];
     return glyphs.map((glyph) => {
@@ -2824,13 +2828,13 @@ test("every title glyph is visible from its own scheduled beat", async ({ page }
       animation.currentTime = delay + 0.25;
       const after = getComputedStyle(glyph).opacity;
       animation.currentTime = delay - 0.25;
-      return { delay, before: getComputedStyle(glyph).opacity, after };
+      return { glyph: glyph.textContent, delay, before: getComputedStyle(glyph).opacity, after };
     });
   });
-  expect(steps.length).toBeGreaterThan(30);
+  expect(steps).toHaveLength(expectedGlyphs.length);
   for (const [index, step] of steps.entries()) {
     expect(step).not.toBeNull();
-    expect(step).toMatchObject({ before: "0", after: "1" });
+    expect(step).toMatchObject({ glyph: expectedGlyphs[index], before: "0", after: "1" });
     if (index >= 2)
       expect(step.delay - steps[index - 1].delay).toBeCloseTo(steps[1].delay - steps[0].delay, 5);
   }
@@ -2989,7 +2993,7 @@ test("Home info card paints a rounded edge and touch remains decorative", async 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("./");
   const card = page.locator('[data-card-reveal="info"]').filter({
-    has: page.getByRole("heading", { name: "Respaldar decisiones con evidencia" }),
+    has: page.getByRole("heading", { name: "Comprobar el resultado" }),
   });
   const shape = () =>
     card.evaluate((el) => {
@@ -3425,7 +3429,10 @@ test("home makes the professional identity and real case primary while keeping t
       intro.getByRole("heading", { level: 2, name: homeHeroHeading, exact: true }),
     ).toBeVisible();
     await expect(intro.locator(".hero-copy .hero-kicker")).toHaveText("Technical Lead · IA");
-    await expect(intro.locator(".hero-lead")).toContainText(/arquitectura, ingeniería y negocio/i);
+    await expect(intro.locator(".hero-lead")).toHaveText(
+      "Con mi equipo, convierto necesidades del negocio en decisiones técnicas que llegan a producción. " +
+        "En un caso real, integramos módulos dispersos en una sola experiencia de navegación.",
+    );
     await expect(actions.locator(".hero-primary")).toHaveCount(1);
     await expect(primary).toHaveClass(/\bhero-primary\b/);
     await expect(primary).toHaveAttribute("href", root + "casos/evolucion-spa");
@@ -3492,7 +3499,7 @@ test("the single global Conversemos link reaches the home contact section from a
   await expect(target).toBeFocused();
   await expect(target).toBeInViewport();
   await expect(
-    target.getByRole("heading", { name: "¿Qué cambio estás evaluando?" }),
+    target.getByRole("heading", { name: "Conversemos sobre tu próximo desafío" }),
   ).toBeInViewport();
   await expect(target.getByRole("link", { name: "Iniciar una conversación" })).toHaveAttribute(
     "href",

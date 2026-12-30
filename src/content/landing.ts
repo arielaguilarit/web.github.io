@@ -93,35 +93,35 @@ export const careerStages: readonly CareerStage[] = [
 export const contributions: readonly EditorialPair[] = [
   [
     "Evolución de plataformas",
-    "Diseño estrategias incrementales para modernizar sistemas en uso, considerando contratos, compatibilidad y recuperación.",
+    "Diseño transiciones para modernizar sistemas en uso, conservar lo que funciona y cambiar por partes.",
   ],
   [
     "Arquitectura y capacidades compartidas",
-    "Conecto frontend, backend e integraciones; promuevo componentes reutilizables, observabilidad y estándares de ingeniería.",
+    "Identifico qué necesitan compartir los módulos y qué conviene mantener independiente; de ahí surgen contratos y componentes reutilizables.",
   ],
   [
     "Liderazgo y colaboración",
-    "Alineo arquitectura, desarrollo, QA y negocio alrededor del problema, las alternativas y la evidencia de aceptación.",
+    "Alineo a arquitectura, desarrollo, QA y negocio para que sea claro qué decisión tomamos, qué debe probarse y qué queda pendiente.",
   ],
   [
     "Ingeniería asistida por IA",
-    "Automatizo tareas repetitivas, exploro repositorios y propongo pruebas; el equipo conserva la revisión y la decisión.",
+    "Uso IA para explorar código y proponer cambios y pruebas, con revisión humana y controles antes de la entrega.",
   ],
 ];
 
 export const principles: readonly EditorialPair[] = [
-  [
-    "Comprender antes de cambiar",
-    "¿Qué necesidad, restricción o dependencia explica el diseño actual?",
-  ],
+  ["Comprender antes de cambiar", "¿Quién se beneficia del cambio y qué pasa si no lo hacemos?"],
   [
     "Evolucionar antes que reescribir",
-    "¿Podemos validar una mejora por etapas, preservar contratos y revertirla?",
+    "¿Qué parte conviene conservar y cuál realmente necesita cambiar?",
   ],
-  ["Medir antes de asumir", "¿Qué señal, prueba o dato demuestra que el cambio aporta valor?"],
+  [
+    "Medir antes de asumir",
+    "¿Qué dato nos permitiría reconocer una mejora o decidir que no funcionó?",
+  ],
   [
     "Diseñar para quienes mantienen",
-    "¿Dejamos decisiones, pruebas y responsabilidades claras para el próximo cambio, incluso si se propuso con IA?",
+    "¿Podrá otro equipo entender y mantener esta decisión sin depender de quien la tomó?",
   ],
 ];
 
