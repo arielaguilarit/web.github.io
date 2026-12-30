@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="720" viewBox="0 0 640 720" role="img" aria-labelledby="title desc">
+  <title id="title">Del ticket a producción</title>
+  <desc id="desc">Seis pasos: definir historia de usuario y criterios; asignar tareas independientes a agentes cuando corresponde; integrar y prevalidar; comprobar PR y CI; obtener aprobación humana; verificar Pages y cerrar. Ante fallos, corregir y repetir la validación.</desc>
+  <rect width="640" height="720" rx="26" fill="#101f2d"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="30" y="45" fill="#f0fdfa" font-size="37" font-weight="700">Del ticket a producción</text>
+    <text x="30" y="77" fill="#b9d0d7" font-size="24">Un recorrido con revisión humana</text>
+    <path d="M56 130V610" fill="none" stroke="#69cfbd" stroke-width="3"/>
+    <g transform="translate(0 92)">
+      <rect x="90" width="526" height="84" rx="14" fill="#172a38" stroke="#648890"/>
+      <circle cx="56" cy="42" r="23" fill="#203c48" stroke="#99f6e4" stroke-width="2"/>
+      <text x="56" y="51" text-anchor="middle" fill="#99f6e4" font-size="27" font-weight="700">1</text>
+      <text x="110" y="34" fill="#f0fdfa" font-size="31" font-weight="700">HU y criterios</text>
+      <text x="110" y="65" fill="#b9d0d7" font-size="26">Alcance y aceptación</text>
+    </g>
+    <g transform="translate(0 188)">
+      <rect x="90" width="526" height="84" rx="14" fill="#172a38" stroke="#648890"/>
+      <circle cx="56" cy="42" r="23" fill="#203c48" stroke="#99f6e4" stroke-width="2"/>
+      <text x="56" y="51" text-anchor="middle" fill="#99f6e4" font-size="27" font-weight="700">2</text>
+      <text x="110" y="34" fill="#f0fdfa" font-size="31" font-weight="700">Agentes en paralelo</text>
+      <text x="110" y="65" fill="#b9d0d7" font-size="26">Tareas independientes si aplica</text>
+    </g>
+    <g transform="translate(0 284)">
+      <rect x="90" width="526" height="84" rx="14" fill="#172a38" stroke="#648890"/>
+      <circle cx="56" cy="42" r="23" fill="#203c48" stroke="#99f6e4" stroke-width="2"/>
+      <text x="56" y="51" text-anchor="middle" fill="#99f6e4" font-size="27" font-weight="700">3</text>
+      <text x="110" y="34" fill="#f0fdfa" font-size="31" font-weight="700">Integrar y prevalidar</text>
+      <text x="110" y="65" fill="#b9d0d7" font-size="26">Un candidato verificable</text>
+    </g>
+    <g transform="translate(0 380)">
+      <rect x="90" width="526" height="84" rx="14" fill="#172a38" stroke="#648890"/>
+      <circle cx="56" cy="42" r="23" fill="#203c48" stroke="#99f6e4" stroke-width="2"/>
+      <text x="56" y="51" text-anchor="middle" fill="#99f6e4" font-size="27" font-weight="700">4</text>
+      <text x="110" y="34" fill="#f0fdfa" font-size="31" font-weight="700">PR y CI</text>
+      <text x="110" y="65" fill="#b9d0d7" font-size="26">Checks del SHA vigente</text>
+    </g>
+    <g transform="translate(0 476)">
+      <rect x="90" width="526" height="84" rx="14" fill="#193c43" stroke="#99f6e4" stroke-width="2"/>
+      <circle cx="56" cy="42" r="23" fill="#99f6e4"/>
+      <text x="56" y="51" text-anchor="middle" fill="#101f2d" font-size="27" font-weight="700">5</text>
+      <text x="110" y="34" fill="#99f6e4" font-size="31" font-weight="700">Aprobación humana</text>
+      <text x="110" y="65" fill="#f0fdfa" font-size="26">Evidencia, decisión y rebase</text>
+    </g>
+    <g transform="translate(0 572)">
+      <rect x="90" width="526" height="84" rx="14" fill="#172a38" stroke="#648890"/>
+      <circle cx="56" cy="42" r="23" fill="#203c48" stroke="#99f6e4" stroke-width="2"/>
+      <text x="56" y="51" text-anchor="middle" fill="#99f6e4" font-size="27" font-weight="700">6</text>
+      <text x="110" y="34" fill="#f0fdfa" font-size="31" font-weight="700">Pages y cierre</text>
+      <text x="110" y="65" fill="#b9d0d7" font-size="26">Verificar despliegue y registro</text>
+    </g>
+    <text x="30" y="693" fill="#ffd3a2" font-size="24">Si hay fallos: corregir y volver a validar.</text>
+  </g>
+</svg>

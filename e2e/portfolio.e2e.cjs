@@ -254,6 +254,7 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     "articulos",
     "articulos/probar-rutas-directas",
     "articulos/evolucionar-portafolio-con-ia",
+    "articulos/del-ticket-a-produccion-con-ia",
   ]) {
     const directory = route ? root + route + "/" : root;
     const htmlResponse = await request.get(directory, { maxRedirects: 0 });
@@ -3445,4 +3446,222 @@ test("the single global Conversemos link reaches the home contact section from a
   await page.goBack();
   await expect(page).toHaveURL(/proyectos$/);
   await expect(page.getByRole("heading", { level: 1, name: "Proyectos" })).toBeVisible();
+});
+
+const reviewWorkflowHeading = "Del ticket a producción: cómo trabajo con agentes de IA";
+const reviewWorkflowPath = root + "articulos/del-ticket-a-produccion-con-ia";
+const reviewWorkflowCanonical = "https://arielaguilarit.github.io" + reviewWorkflowPath + "/";
+
+test("agent review workflow article has a direct HTTP 200 and complete metadata on load and reload", async ({
+  page,
+  request,
+}) => {
+  const entry = require("../src/content/reviewWorkflowArticle.json");
+  expect(entry.title).toBe(reviewWorkflowHeading);
+  expect(entry.slug).toBe("del-ticket-a-produccion-con-ia");
+  const title = reviewWorkflowHeading + " | Ariel Aguilar";
+  const description = entry.summary;
+  expect(description.trim().length).toBeGreaterThan(20);
+  const htmlResponse = await request.get(reviewWorkflowPath + "/", { maxRedirects: 0 });
+  expect(htmlResponse.status()).toBe(200);
+  expect(htmlResponse.headers()["content-type"]).toContain("text/html");
+  const html = await htmlResponse.text();
+  for (const tag of [
+    `<title>${title}</title>`,
+    `<link rel="canonical" href="${reviewWorkflowCanonical}"`,
+    `<meta property="og:url" content="${reviewWorkflowCanonical}"`,
+    `<meta property="og:title" content="${title}"`,
+    `<meta name="twitter:title" content="${title}"`,
+    `<meta name="description" content="${description}"`,
+    `<meta property="og:description" content="${description}"`,
+    `<meta name="twitter:description" content="${description}"`,
+    'name="robots" content="index, follow"',
+  ]) {
+    expect(html).toContain(tag);
+  }
+  const imageResponse = await request.get(root + "images/flujo-revision-agentes.svg");
+  expect(imageResponse.status()).toBe(200);
+  expect(imageResponse.headers()["content-type"]).toContain("image/svg+xml");
+  const svg = await imageResponse.text();
+  expect(svg).toContain("<svg");
+  expect(svg).toContain("<title");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const response = await page.goto(reviewWorkflowPath + "?origen=prueba#fuentes");
+  expect(response.status()).toBe(200);
+  expect(response.request().redirectedFrom()?.url()).toContain(
+    reviewWorkflowPath + "?origen=prueba",
+  );
+  expect(response.request().redirectedFrom()?.redirectedFrom()).toBeNull();
+  const assertMetadata = async () => {
+    expect(new URL(page.url()).pathname).toBe(reviewWorkflowPath);
+    expect(new URL(page.url()).search + new URL(page.url()).hash).toBe("?origen=prueba#fuentes");
+    await expect(
+      page.getByRole("heading", { level: 1, name: reviewWorkflowHeading }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      reviewWorkflowCanonical,
+    );
+    for (const [selector, content] of [
+      ['meta[property="og:url"]', reviewWorkflowCanonical],
+      ['meta[property="og:title"]', title],
+      ['meta[name="twitter:title"]', title],
+      ['meta[name="description"]', description],
+      ['meta[property="og:description"]', description],
+      ['meta[name="twitter:description"]', description],
+    ]) {
+      await expect(page.locator(selector)).toHaveAttribute("content", content);
+    }
+  };
+  await assertMetadata();
+  expect((await page.reload()).status()).toBe(200);
+  await assertMetadata();
+});
+
+test("agent review workflow is accessible from the article index with keyboard or touch and preserves earlier articles", async ({
+  page,
+  isMobile,
+}) => {
+  const entry = require("../src/content/reviewWorkflowArticle.json");
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect((await page.goto(root + "articulos")).status()).toBe(200);
+  const card = page.getByRole("link", { name: reviewWorkflowHeading, exact: true });
+  const retrospectiveCard = page.getByRole("link", { name: retrospectiveHeading, exact: true });
+  const originalCard = page.getByRole("link", { name: articleHeading, exact: true });
+  const assertIndex = async () => {
+    await expect(card).toHaveAttribute("href", reviewWorkflowPath);
+    await expect(card).toHaveAccessibleDescription(entry.summary);
+    await expect(retrospectiveCard).toHaveAttribute("href", retrospectivePath);
+    await expect(originalCard).toHaveAttribute("href", articlePath);
+    for (const articleCard of [card, retrospectiveCard, originalCard]) {
+      await expect(articleCard).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+  };
+  await assertIndex();
+  if (isMobile) await card.tap();
+  else {
+    for (
+      let attempt = 0;
+      attempt < 16 && !(await card.evaluate((el) => el === document.activeElement));
+      attempt++
+    ) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(card).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  await expect(page).toHaveURL(new RegExp(reviewWorkflowPath + "$"));
+  await expect(page.getByRole("heading", { level: 1, name: reviewWorkflowHeading })).toBeFocused();
+  await expect(page).toHaveTitle(reviewWorkflowHeading + " | Ariel Aguilar");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    reviewWorkflowCanonical,
+  );
+  const article = page.getByRole("article", { name: reviewWorkflowHeading });
+  const figure = article.getByRole("figure");
+  const image = figure.getByRole("img", { name: entry.figure.alt, exact: true });
+  expect(entry.figure.alt.trim().length).toBeGreaterThan(20);
+  await expect(image).toHaveAttribute("src", root + "images/flujo-revision-agentes.svg");
+  await expect(image).toHaveAttribute("width", "640");
+  await expect(image).toHaveAttribute("height", "720");
+  await expect(figure.locator("figcaption")).toHaveText(entry.figure.caption);
+  await expect
+    .poll(() => image.evaluate((el) => el.complete && el.naturalWidth === 640))
+    .toBe(true);
+  const imageBox = await image.boundingBox();
+  expect(imageBox.width).toBeGreaterThan(200);
+  expect(imageBox.width).toBeLessThanOrEqual(page.viewportSize().width);
+  expect(imageBox.height / imageBox.width).toBeCloseTo(720 / 640, 2);
+  await expect(article.getByRole("heading", { level: 2 })).toHaveText([
+    ...entry.sections.map((section) => section.heading),
+    "Fuentes",
+  ]);
+  const sectionNamed = (heading) =>
+    article
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { level: 2, name: heading, exact: true }) });
+  const roles = sectionNamed("Distribuir responsabilidades con un resultado esperado");
+  await expect(roles.getByRole("listitem")).toHaveCount(5);
+  for (const role of ["Orquestador", "UX y edición", "Desarrollo", "QA", "Auditor independiente"]) {
+    await expect(
+      roles.getByRole("listitem").filter({ hasText: new RegExp("^" + role + ":") }),
+    ).toBeVisible();
+  }
+  const integration = sectionNamed("Integrar los cambios antes de comprobarlos");
+  await expect(integration).toContainText("pruebas unitarias");
+  await expect(integration).toContainText("La cobertura de líneas y ramas de decisión");
+  await expect(integration).toContainText("no mide la calidad absoluta");
+  const controls = sectionNamed("Una propuesta que pueda revisarse con evidencia");
+  await expect(controls).toContainText("Mantengo el PR en borrador");
+  await expect(controls).toContainText("revisión exacta del código (su SHA)");
+  await expect(controls).toContainText(
+    "Cada PR dirigido a la rama principal activa automáticamente la validación completa del navegador",
+  );
+  await expect(controls).toContainText("alteración visual deliberada");
+  await expect(controls).toContainText(
+    "Las ejecuciones manuales quedan para investigar o repetir una validación",
+  );
+  await expect(controls).toContainText(
+    "Una diferencia visual no debe convertirse automáticamente en una nueva referencia",
+  );
+  const realExample = sectionNamed("Un ejemplo: mejorar la primera impresión del sitio");
+  for (const claim of [
+    "PR #87",
+    "dos fallos funcionales y cuatro diferencias visuales esperadas",
+    "selector de prueba que encontraba más de un elemento",
+    "se actualizaron únicamente esas cuatro referencias",
+    "172 pruebas: 164 funcionales y ocho visuales",
+    "Las ocho capturas coincidieron exactamente con sus referencias",
+    "el control negativo detectó la alteración deliberada",
+  ]) {
+    await expect(realExample).toContainText(claim);
+  }
+  const delivery = sectionNamed("De una aprobación a un cambio publicado");
+  for (const claim of [
+    "decido si corresponde integrar el PR",
+    "GitHub Pages",
+    "Después compruebo la versión publicada y el cumplimiento del objetivo",
+    "registro la aceptación y la evidencia en el tablero antes de cerrar la historia",
+    "rebase, con un commit final por funcionalidad",
+    "no demuestran un ahorro de tiempo",
+    "ni una validación completa en dispositivos físicos",
+    "La responsabilidad de decidir y comprobar la entrega sigue siendo mía",
+  ]) {
+    await expect(delivery).toContainText(claim);
+  }
+  const sources = article.locator("#fuentes");
+  expect(entry.sources.length).toBeGreaterThan(0);
+  await expect(sources.getByRole("link")).toHaveCount(entry.sources.length);
+  for (const source of entry.sources) {
+    const url = new URL(source.url);
+    expect(url.protocol).toBe("https:");
+    expect(url.host).toBe("github.com");
+    expect(url.pathname).toMatch(
+      /^\/arielaguilarit\/web\.github\.io\/(?:actions\/runs\/\d+|pull\/\d+|actions\/workflows\/[a-z-]+\.yml)$/,
+    );
+    await expect(sources.getByRole("link", { name: source.label, exact: true })).toHaveAttribute(
+      "href",
+      source.url,
+    );
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  const back = page.getByRole("link", { name: /Volver a Artículos/ });
+  if (isMobile) await back.tap();
+  else {
+    await back.focus();
+    await back.press("Enter");
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "Artículos" })).toBeFocused();
+  await expect(page).toHaveTitle("Artículos | Ariel Aguilar");
+  await assertIndex();
+  expect(errors).toEqual([]);
 });

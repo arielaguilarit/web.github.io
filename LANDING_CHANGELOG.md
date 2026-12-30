@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-26 · Del ticket a producción con IA
+
+- Añade un artículo profesional sobre el flujo de trabajo con agentes: definición de criterios, delegación cuando las tareas son independientes, integración y prevalidación, verificación del PR y CI, aprobación humana, despliegue y cierre con evidencia. Distingue el proceso aplicado de una ejecución autónoma completa.
+- El artículo reutiliza el índice y la generación estática existentes; incorpora una ilustración SVG original, sin recursos de terceros, nuevas dependencias, cambios de UI ni actualización de referencias visuales.
+
 ## WEB-27 · Narrativa del caso de evolución SPA
 
 - Refuerza el relato del caso real desde el criterio y aporte del Technical Lead, conectando diagnóstico, decisión de arquitectura, implementación con el equipo, resultado y límites de evidencia.
