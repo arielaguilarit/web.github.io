@@ -2916,3 +2916,154 @@ test("Home info card paints a rounded edge and touch remains decorative", async 
     expect((await shape()).edgeAnimation).toBe("none");
   }
 });
+
+test("Buscaminas has a safe opening, supports flags and keyboard/touch, and handles wins and losses", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  // Deterministic random sampling at the browser boundary, not a game-state hook.
+  // On the 6 × 6 board, revealing cell 0 excludes its neighbours and places
+  // mines at indices 4, 5, 8, 9, 10 and 11 with the fixed sample below.
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    Math.random = () => 0.1;
+  });
+  expect((await page.goto("playground?juego=buscaminas")).status()).toBe(200);
+
+  const games = page.getByRole("navigation", { name: "Juegos clásicos" });
+  const game = page.getByRole("region", { name: "Buscaminas" });
+  const board = game.getByRole("group", { name: "Tablero de Buscaminas" });
+  const cells = board.getByRole("button");
+  const status = game.getByRole("status");
+  const hidden = board.getByRole("button", { name: /: oculta$/ });
+  const revealed = board.getByRole("button", { name: /: (?:vacía|[1-8])$/ });
+  const cell = (index, content) =>
+    board.getByRole("button", {
+      name: `Fila ${Math.floor(index / 6) + 1}, columna ${(index % 6) + 1}: ${content}`,
+      exact: true,
+    });
+  const flagCount = (count) => game.getByText(new RegExp(`^Banderas disponibles: ?${count}$`));
+  const mode = (name) => game.getByRole("radio", { name, exact: true });
+  const select = async (locator) => (isMobile ? locator.tap() : locator.click());
+  const reset = game.getByRole("button", { name: "Reiniciar partida" });
+  const assertReady = async () => {
+    await expect(status).toHaveText("Listo para jugar.");
+    await expect(cells).toHaveCount(36);
+    await expect(hidden).toHaveCount(36);
+    await expect(flagCount(6)).toBeVisible();
+    await expect(mode("Descubrir")).toBeChecked();
+  };
+  const openFirst = async () => {
+    const first = cell(0, "oculta");
+    if (isMobile) await first.tap();
+    else {
+      await first.focus();
+      await first.press("Enter");
+    }
+    await expect(status).toHaveText("En juego.");
+    await expect(cell(0, "vacía")).toBeVisible();
+    await expect(revealed).toHaveCount(28);
+    await expect(hidden).toHaveCount(8);
+  };
+
+  await expect(games.getByRole("link", { name: /Buscaminas/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await assertReady();
+  await openFirst();
+  if (!isMobile) {
+    const third = cell(2, "oculta");
+    await third.focus();
+    await third.press("ArrowRight");
+    await expect(cell(3, "oculta")).toBeFocused();
+    await cell(3, "oculta").press("ArrowLeft");
+    await expect(third).toBeFocused();
+    await third.press("f");
+    await expect(cell(2, "bandera")).toBeFocused();
+    await expect(flagCount(5)).toBeVisible();
+    await expect(mode("Descubrir")).toBeChecked();
+    await cell(2, "bandera").press("f");
+    await expect(third).toBeFocused();
+    await expect(flagCount(6)).toBeVisible();
+  }
+
+  await select(mode("Marcar"));
+  await expect(mode("Marcar")).toBeChecked();
+  await select(cell(2, "oculta"));
+  await expect(cell(2, "bandera")).toBeVisible();
+  await expect(flagCount(5)).toBeVisible();
+  await expect(revealed).toHaveCount(28);
+  await expect(status).toHaveText("En juego.");
+  await testInfo.attach("buscaminas-jugable", {
+    body: await game.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+
+  await select(mode("Descubrir"));
+  await select(cell(2, "bandera"));
+  await expect(cell(2, "bandera")).toBeVisible();
+  await expect(revealed).toHaveCount(28);
+  await expect(flagCount(5)).toBeVisible();
+  await select(mode("Marcar"));
+  await select(cell(2, "bandera"));
+  await expect(cell(2, "oculta")).toBeVisible();
+  await expect(flagCount(6)).toBeVisible();
+  await select(mode("Descubrir"));
+  if (isMobile) await cell(2, "oculta").tap();
+  else {
+    const third = cell(2, "oculta");
+    await third.focus();
+    await third.press("Enter");
+  }
+  await expect(cell(2, "2")).toBeVisible();
+  await expect(status).toHaveText("En juego.");
+  if (isMobile) await cell(3, "oculta").tap();
+  else {
+    const fourth = cell(3, "oculta");
+    await fourth.focus();
+    await fourth.press("Enter");
+  }
+  await expect(cell(3, "4")).toBeVisible();
+  await expect(revealed).toHaveCount(30);
+  await expect(status).toHaveText("¡Ganaste!");
+  await expect(board.getByRole("button", { disabled: true })).toHaveCount(36);
+  await expect(board.getByRole("button", { name: /: mina$/ })).toHaveCount(6);
+
+  await select(reset);
+  await assertReady();
+  await openFirst();
+  await select(mode("Marcar"));
+  await select(cell(2, "oculta"));
+  await select(mode("Descubrir"));
+  await select(cell(4, "oculta"));
+  await expect(cell(4, "mina detonada")).toBeVisible();
+  await expect(cell(2, "bandera incorrecta")).toBeVisible();
+  await expect(status).toHaveText("Partida terminada.");
+  await expect(board.getByRole("button", { disabled: true })).toHaveCount(36);
+  await expect(board.getByRole("button", { name: /: mina(?: detonada)?$/ })).toHaveCount(6);
+  if (!isMobile) {
+    await cell(3, "oculta").press("Enter");
+    await cell(3, "oculta").press("f");
+    await expect(cell(3, "oculta")).toBeVisible();
+    await expect(flagCount(5)).toBeVisible();
+    await expect(status).toHaveText("Partida terminada.");
+  }
+
+  await select(games.getByRole("link", { name: /Gato/ }));
+  await expect(page.getByRole("group", { name: "Tablero de Gato" })).toBeVisible();
+  await select(games.getByRole("link", { name: /Snake/ }));
+  await expect(page.getByRole("group", { name: "Tablero de Snake" })).toBeVisible();
+  await select(games.getByRole("link", { name: /Buscaminas/ }));
+  await expect(page).toHaveURL(/playground\?juego=buscaminas$/);
+  await assertReady();
+  await openFirst();
+  await page.reload();
+  await assertReady();
+  expect(errors).toEqual([]);
+});

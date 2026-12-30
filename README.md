@@ -57,7 +57,7 @@ Con `npm run dev`, abre `/web.github.io/engineering-lab`. Elige un escenario, pu
 
 ## Playground
 
-Ruta independiente `/web.github.io/playground`. Gato (`?juego=gato`) permite jugar tres en línea contra el computador o localmente a dos. Snake (`?juego=snake`) comienza al pulsar Comenzar: 12 × 12, comida, puntuación, colisiones con muros/cuerpo, flechas o WASD y controles táctiles. Pausa manual o al ocultar la pestaña; reinicio o navegación descartan la partida y detienen el reloj. Ambas partidas viven en memoria. Los enlaces anteriores con un juego reconocido en Engineering Lab redirigen a Playground, conservando el juego y los parámetros ajenos a la demo.
+Ruta independiente `/web.github.io/playground`. Gato (`?juego=gato`) permite jugar tres en línea contra el computador o localmente a dos. Snake (`?juego=snake`) comienza al pulsar Comenzar: 12 × 12, comida, puntuación, colisiones con muros/cuerpo, flechas o WASD y controles táctiles. Pausa manual o al ocultar la pestaña; reinicio o navegación descartan la partida y detienen el reloj. Buscaminas (`?juego=buscaminas`) utiliza un tablero de 6 × 6 con seis minas y primera revelación segura, pistas, banderas y expansión de zonas vacías. Descubrir o Marcar se seleccionan directamente, con teclado o toque. Se gana revelando las 30 casillas seguras; el reinicio genera una nueva partida. Todas las partidas viven en memoria. Los enlaces anteriores con un juego reconocido en Engineering Lab redirigen a Playground, conservando el juego y los parámetros ajenos a la demo.
 
 ## Catálogo de Engineering Lab
 

@@ -1,5 +1,10 @@
 # Evolución integral de la landing
 
+## WEB-18 · Buscaminas
+
+- Tercer juego del Playground, tablero 6 × 6 y seis minas: generación al revelar por primera vez, primera casilla y sus vecinas seguras, pistas, banderas, expansión de zonas, victoria/derrota y reinicio. Motor puro en TypeScript y vista táctil/teclado; sin reloj, almacenamiento, dependencias, audio ni servicios.
+- Acceso directo `/playground?juego=buscaminas`, catálogo y compatibilidad con enlaces anteriores. Pruebas de lógica y navegador, sin modificar las referencias visuales, flujos de CI ni los motores Gato/Snake.
+
 ## WEB-19 · Playground independiente
 
 - Separa juegos clásicos de las simulaciones de Engineering Lab. Nueva ruta estática con navegación propia, catálogo lúdico y los motores previos sin cambios. Los enlaces antiguos de juegos redirigen mediante reemplazo al nuevo destino; las demos conservan sus rutas y parámetros.

@@ -25,12 +25,16 @@ const Shelf = styled.section`
   .arcade-mark span[data-mark="body"] {background:#5eead4;}
   .arcade-mark span[data-mark="head"] {background:#99f6e4;}
   .arcade-mark span[data-mark="food"] {background:#fcd34d;}
+  .arcade-mark span[data-mark="1"] {background:#164e49;color:#ccfbf1;}
+  .arcade-mark span[data-mark="2"] {background:#164e49;color:#fcd34d;}
+  .arcade-mark span[data-mark="⚑"] {color:#fcd34d;}
   @media (max-width:360px) {nav a {padding:14px;gap:10px;}}
 `;
 
 const motifs = {
   gato: ["X", "", "O", "", "X", "", "O", "", "X"],
   snake: ["", "", "food", "head", "body", "body", "", "", "body"],
+  buscaminas: ["1", "2", "⚑", "1", "2", "", "", "1", "1"],
 } as const;
 
 export function ClassicGames({ active }: { active: ClassicGameId | undefined }) {
@@ -44,7 +48,7 @@ export function ClassicGames({ active }: { active: ClassicGameId | undefined }) 
             <span className="arcade-mark" aria-hidden="true">
               {motifs[motif].map((mark, i) => (
                 <span key={i} data-mark={mark}>
-                  {mark === "X" || mark === "O" ? mark : ""}
+                  {["X", "O", "1", "2", "⚑"].includes(mark) ? mark : ""}
                 </span>
               ))}
             </span>
