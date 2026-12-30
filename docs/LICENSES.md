@@ -39,7 +39,7 @@ El propietario autorizó el 13/12/2026 una política de alcance mixto: [MIT para
 
 ## Recursos y derechos pendientes
 
-- Dos JPEG en public/images/ descritos como ilustraciones originales en LANDING_CHANGELOG.md. IMAGE_PROMPTS.md no está versionado; confirmar procedencia y autorización de publicación con el propietario.
+- Dos ilustraciones en WebP en public/images/ (una también en JPEG para metadatos sociales), descritas como ilustraciones originales en LANDING_CHANGELOG.md. IMAGE_PROMPTS.md no está versionado; confirmar procedencia y autorización de publicación con el propietario.
 - public/favicon.svg: recurso del sitio; confirmar autoría con el propietario.
 - src/assets/github-mark.svg: marca GitHub, sin origen documentado; no se detectó referencia en la búsqueda de código (resultado incompleto). Revisar procedencia o retirar si se confirma que no tiene consumidores. Las marcas de GitHub y LinkedIn se usan para identificar perfiles, no implican patrocinio.
 - Avatar remoto de GitHub: confirmar autorización de uso del titular. No copiarlo ni aplicar una licencia de terceros a la foto.

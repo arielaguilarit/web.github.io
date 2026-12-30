@@ -5,7 +5,7 @@ const CasePreview = () => (
   <CaseCard data-card-reveal="action">
     <img
       data-component-rise="media"
-      src={`${import.meta.env.BASE_URL}images/case-study-multi-host-to-spa.jpg`}
+      src={`${import.meta.env.BASE_URL}images/case-study-multi-host-to-spa.webp`}
       alt="Comparación entre múltiples hosts y una SPA con Shell persistente"
       width="1536"
       height="1024"

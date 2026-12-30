@@ -71,7 +71,7 @@ const About = () => {
           <Avatar />
           <figure className="decision-media-frame">
             <img
-              src={`${import.meta.env.BASE_URL}images/career-evolution-hero.jpg`}
+              src={`${import.meta.env.BASE_URL}images/career-evolution-hero.webp`}
               alt="Evolución desde el desarrollo de software hasta el liderazgo técnico de plataformas y equipos"
               width="1672"
               height="941"
