@@ -1,5 +1,4 @@
 import PropTypes from "prop-types";
-import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import EditorialChapter from "./EditorialChapter";
 import EditorialHeading from "./EditorialHeading";
@@ -12,33 +11,13 @@ type PageHeaderProps = Readonly<{
   eyebrow: string;
   title: string;
   description: string;
-  metaDescription?: string;
   back?: Readonly<{ to: string; label: string }>;
 }>;
 
-const PageHeader = ({
-  eyebrow,
-  title,
-  description,
-  metaDescription = description,
-  back,
-}: PageHeaderProps) => {
+const PageHeader = ({ eyebrow, title, description, back }: PageHeaderProps) => {
   const { pathname } = useLocation();
   const editorialPath = hasEditorialTitle(pathname) ? pathname : undefined;
   const scene = pathname === ROUTES.lab ? "lab" : pathname === ROUTES.career ? "career" : "detail";
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = `${title} | Ariel Aguilar`;
-    const descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const previousDescription = descriptionTag?.content;
-    if (descriptionTag) descriptionTag.content = metaDescription;
-
-    return () => {
-      document.title = previousTitle;
-      if (descriptionTag && previousDescription) descriptionTag.content = previousDescription;
-    };
-  }, [metaDescription, title]);
-
   return (
     <DetailHeader data-route-intro data-cinema-scene={scene}>
       <div className="decision-space" aria-hidden="true">

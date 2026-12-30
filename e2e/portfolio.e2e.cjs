@@ -238,30 +238,65 @@ for (const [route, heading] of [
   });
 }
 
+const seoTitles = {
+  "": "Ariel Aguilar | Technical Lead y evolución de plataformas",
+  "evolucion-profesional": "Mi evolución profesional | Ariel Aguilar",
+  arquitectura: "Arquitectura | Ariel Aguilar",
+  "casos/evolucion-spa": "De múltiples hosts a una experiencia integrada | Ariel Aguilar",
+  proyectos: "Proyectos | Ariel Aguilar",
+  "engineering-lab": "Engineering Lab | Ariel Aguilar",
+  playground: "Playground | Ariel Aguilar",
+  "ai-engineering": "AI Engineering | Ariel Aguilar",
+  "casos/ingenieria-asistida-por-ia":
+    "De asistente de código a equipo de ingeniería | Ariel Aguilar",
+  articulos: "Artículos | Ariel Aguilar",
+  "articulos/probar-rutas-directas":
+    "Por qué mi portafolio devolvía 404 aunque la página cargaba | Ariel Aguilar",
+  "articulos/evolucionar-portafolio-con-ia":
+    "Lo que aprendí al construir mi portafolio con IA | Ariel Aguilar",
+  "articulos/del-ticket-a-produccion-con-ia":
+    "Del ticket a producción: cómo trabajo con agentes de IA | Ariel Aguilar",
+};
+const seoCanonical = (route) =>
+  "https://arielaguilarit.github.io" + root + (route ? route + "/" : "");
+
+// Inspect raw HTTP HTML independently of the application's hydrated metadata.
+const seoMetaValues = (html, attribute) =>
+  [...html.matchAll(new RegExp("<meta\\s+" + attribute + '\\s+content="([^"]*)"[^>]*>', "g"))].map(
+    (match) => match[1],
+  );
+const assertStaticSeo = (html, title, canonical) => {
+  expect([...html.matchAll(/<title>([^<]+)<\/title>/g)].map((match) => match[1])).toEqual([title]);
+  const descriptions = seoMetaValues(html, 'name="description"');
+  expect(descriptions).toHaveLength(1);
+  expect(descriptions[0].trim().length).toBeGreaterThan(20);
+  expect(
+    [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]*)"[^>]*>/g)].map((match) => match[1]),
+  ).toEqual(canonical ? [canonical] : []);
+  for (const [attribute, values] of [
+    ['name="robots"', [canonical ? "index, follow" : "noindex"]],
+    ['property="og:title"', canonical ? [title] : []],
+    ['property="og:description"', canonical ? descriptions : []],
+    ['property="og:url"', canonical ? [canonical] : []],
+    ['name="twitter:title"', canonical ? [title] : []],
+    ['name="twitter:description"', canonical ? descriptions : []],
+  ])
+    expect(seoMetaValues(html, attribute)).toEqual(values);
+  return descriptions[0];
+};
+
 test("static Pages entries resolve to a single directory redirect and serve route metadata", async ({
   request,
 }) => {
-  for (const route of [
-    "",
-    "evolucion-profesional",
-    "arquitectura",
-    "casos/evolucion-spa",
-    "proyectos",
-    "engineering-lab",
-    "playground",
-    "ai-engineering",
-    "casos/ingenieria-asistida-por-ia",
-    "articulos",
-    "articulos/probar-rutas-directas",
-    "articulos/evolucionar-portafolio-con-ia",
-    "articulos/del-ticket-a-produccion-con-ia",
-  ]) {
+  const descriptions = [];
+  for (const [route, title] of Object.entries(seoTitles)) {
     const directory = route ? root + route + "/" : root;
     const htmlResponse = await request.get(directory, { maxRedirects: 0 });
     expect(htmlResponse.status()).toBe(200);
     expect(htmlResponse.headers()["content-type"]).toContain("text/html");
     const html = await htmlResponse.text();
-    const canonical = "https://arielaguilarit.github.io" + directory;
+    const canonical = seoCanonical(route);
+    descriptions.push(assertStaticSeo(html, title, canonical));
     expect(html).toContain(`<link rel="canonical" href="${canonical}"`);
     expect(html).toContain(`<meta property="og:url" content="${canonical}"`);
     expect(html).toMatch(/data-release="[a-f0-9]{32}"/);
@@ -272,12 +307,16 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     expect(redirect.headers()["location"]).toBe(directory + "?e2e=1");
   }
 
+  expect(new Set(descriptions).size).toBe(Object.keys(seoTitles).length);
   const errorFile = await request.get(root + "404.html", { maxRedirects: 0 });
   expect(errorFile.status()).toBe(200);
   const errorHtml = await errorFile.text();
   expect(errorHtml).toContain('name="robots" content="noindex"');
   expect(errorHtml).not.toContain('rel="canonical"');
   expect(errorHtml).toContain("<title>Página no encontrada | Ariel Aguilar</title>");
+  expect(assertStaticSeo(errorHtml, "Página no encontrada | Ariel Aguilar")).toBe(
+    "La dirección no corresponde a una página del portafolio.",
+  );
 
   for (const suffix of [
     "desconocida",
@@ -294,6 +333,9 @@ test("static Pages entries resolve to a single directory redirect and serve rout
     expect(html).toContain('name="robots" content="noindex"');
     expect(html).not.toContain('rel="canonical"');
     expect(html).toContain("<title>Página no encontrada | Ariel Aguilar</title>");
+    expect(assertStaticSeo(html, "Página no encontrada | Ariel Aguilar")).toBe(
+      "La dirección no corresponde a una página del portafolio.",
+    );
   }
 });
 
@@ -3664,4 +3706,125 @@ test("agent review workflow is accessible from the article index with keyboard o
   await expect(page).toHaveTitle("Artículos | Ariel Aguilar");
   await assertIndex();
   expect(errors).toEqual([]);
+});
+
+test("sitemap contains exactly every published canonical route, excluding aliases, errors and fictional dates", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get(root + "sitemap.xml", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/(?:application|text)\/xml/);
+  const xml = await response.text();
+  const parsed = await page.evaluate((xml) => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    const ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
+    return {
+      parseErrors: doc.getElementsByTagName("parsererror").length,
+      root: doc.documentElement.localName,
+      namespace: doc.documentElement.namespaceURI,
+      children: [...doc.documentElement.children].map((child) => ({
+        namespace: child.namespaceURI,
+        tag: child.localName,
+        fields: [...child.children].map((field) => [
+          field.localName,
+          field.namespaceURI,
+          field.textContent,
+        ]),
+      })),
+      dates: doc.getElementsByTagNameNS(ns, "lastmod").length,
+    };
+  }, xml);
+  expect(parsed.parseErrors).toBe(0);
+  expect(parsed.root).toBe("urlset");
+  expect(parsed.namespace).toBe("http://www.sitemaps.org/schemas/sitemap/0.9");
+  expect(parsed.dates).toBe(0);
+  expect(parsed.children).toHaveLength(Object.keys(seoTitles).length);
+  const urls = parsed.children.map(({ tag, namespace, fields }) => {
+    expect(tag).toBe("url");
+    expect(namespace).toBe(parsed.namespace);
+    expect(fields).toHaveLength(1);
+    expect(fields[0].slice(0, 2)).toEqual(["loc", parsed.namespace]);
+    return fields[0][2];
+  });
+  expect(urls.sort()).toEqual(Object.keys(seoTitles).map(seoCanonical).sort());
+});
+
+test("SPA navigation keeps metadata synchronized with the screen and recovers fully after a direct 404", async ({
+  page,
+  request,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const metadata = new Map();
+  const assertRoute = async (route, heading) => {
+    await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
+    if (!metadata.has(route)) {
+      const response = await request.get(root + (route ? route + "/" : ""));
+      expect(response.status()).toBe(200);
+      metadata.set(
+        route,
+        assertStaticSeo(await response.text(), seoTitles[route], seoCanonical(route)),
+      );
+    }
+    await expect(page).toHaveTitle(seoTitles[route]);
+    const selectors = [
+      ['meta[name="description"]', metadata.get(route)],
+      ['meta[name="robots"]', "index, follow"],
+      ['meta[property="og:title"]', seoTitles[route]],
+      ['meta[property="og:description"]', metadata.get(route)],
+      ['meta[property="og:url"]', seoCanonical(route)],
+      ['meta[name="twitter:title"]', seoTitles[route]],
+      ['meta[name="twitter:description"]', metadata.get(route)],
+    ];
+    for (const [selector, content] of selectors) {
+      await expect(page.locator(selector)).toHaveCount(1);
+      await expect(page.locator(selector)).toHaveAttribute("content", content);
+    }
+    await expect(page.locator("title")).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      seoCanonical(route),
+    );
+  };
+  await page.goto(root);
+  await assertRoute("", "Ariel Aguilar");
+  await page.locator("#about").getByRole("link", { name: "Ver caso real", exact: true }).click();
+  await assertRoute("casos/evolucion-spa", study);
+  await page.getByRole("button", { name: "Abrir navegación" }).click();
+  await page
+    .getByRole("navigation", { name: "Navegación principal" })
+    .getByRole("link", { name: "Artículos", exact: true })
+    .click();
+  await assertRoute("articulos", "Artículos");
+  await page.getByRole("link", { name: reviewWorkflowHeading, exact: true }).click();
+  await assertRoute("articulos/del-ticket-a-produccion-con-ia", reviewWorkflowHeading);
+  await page.goBack();
+  await assertRoute("articulos", "Artículos");
+  await page.goBack();
+  await assertRoute("casos/evolucion-spa", study);
+  await page.goForward();
+  await assertRoute("articulos", "Artículos");
+
+  expect((await page.goto(root + "articulos/no-publicado/?origen=prueba")).status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Página no encontrada", exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle("Página no encontrada | Ariel Aguilar");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "La dirección no corresponde a una página del portafolio.",
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  for (const selector of [
+    'link[rel="canonical"]',
+    'meta[property="og:url"]',
+    'meta[property="og:title"]',
+    'meta[property="og:description"]',
+    'meta[name="twitter:title"]',
+    'meta[name="twitter:description"]',
+  ])
+    await expect(page.locator(selector)).toHaveCount(0);
+  await page.getByRole("link", { name: /Volver al inicio/ }).click();
+  await assertRoute("", "Ariel Aguilar");
 });

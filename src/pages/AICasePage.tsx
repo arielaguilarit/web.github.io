@@ -59,7 +59,6 @@ export default function AICasePage() {
         eyebrow="Caso de ingeniería asistida por IA"
         title={aiCase.title}
         description={aiCase.intro}
-        metaDescription={aiCase.summary}
       />
       <DetailContent>
         <CaseReading>

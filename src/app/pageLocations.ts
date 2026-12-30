@@ -20,13 +20,47 @@ const homePage = {
     "Ariel Aguilar, Technical Lead. Proyectos de integración, arquitectura frontend y experimentos de ingeniería de software con IA.",
 } as const;
 
-export function getEditorialPageMetadata(route: AppRoute) {
-  if (route === ROUTES.aiCase) return { title: aiCase.title, description: aiCase.summary };
-  if (route === ROUTES.articles) return sections.articles;
-  if (route === ROUTES.playground) return sections.playground;
+type PageMetadata = Readonly<{ title: string; description: string }>;
+
+const interiorPages = {
+  [ROUTES.career]: {
+    title: "Mi evolución profesional",
+    description:
+      "La trayectoria de Ariel Aguilar desde el desarrollo de software y la integración de sistemas hasta la arquitectura y el liderazgo técnico.",
+  },
+  [ROUTES.architecture]: sections.architecture,
+  [ROUTES.spaCase]: {
+    title: "De múltiples hosts a una experiencia integrada",
+    description:
+      "Caso real de evolución frontend hacia una SPA modular: diagnóstico, arquitectura compartida, implementación con el equipo y resultados de rendimiento.",
+  },
+  [ROUTES.projects]: {
+    title: "Proyectos",
+    description:
+      "Problemas, decisiones de arquitectura, aportes y aprendizajes de proyectos implementados por Ariel Aguilar en integración y evolución de plataformas.",
+  },
+  [ROUTES.lab]: sections.lab,
+  [ROUTES.playground]: sections.playground,
+  [ROUTES.ai]: sections.ai,
+  [ROUTES.aiCase]: { title: aiCase.title, description: aiCase.summary },
+  [ROUTES.articles]: sections.articles,
+} satisfies Record<Exclude<(typeof ROUTES)[keyof typeof ROUTES], typeof ROUTES.home>, PageMetadata>;
+
+const withBrand = ({ title, description }: PageMetadata): PageMetadata => ({
+  title: `${title} | Ariel Aguilar`,
+  description,
+});
+
+export function getPublicPageMetadata(route: AppRoute): PageMetadata {
+  if (route === ROUTES.home) return homePage;
   const entry = articleRoutes.find(({ path }) => path === route);
-  return entry ? { title: entry.article.title, description: entry.article.summary } : undefined;
+  if (entry) return withBrand({ title: entry.article.title, description: entry.article.summary });
+  if (Object.hasOwn(interiorPages, route))
+    return withBrand(interiorPages[route as keyof typeof interiorPages]);
+  throw new Error(`Missing metadata for public route: ${route}`);
 }
+
+export const notFoundPageMetadata = withBrand(notFoundPage);
 
 export function findPublicRoute(pathname: string) {
   return publicRoutes.find((route) => route === pathname);
@@ -71,30 +105,37 @@ export function takeLegacyReleasePath(base: string) {
 
 export function setPageLocationMetadata(pathname: string, base: string) {
   const route = findPublicRoute(pathname);
+  const metadata = route ? getPublicPageMetadata(route) : notFoundPageMetadata;
   const currentCanonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  const currentOgUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-  const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
 
-  if (robots) robots.content = route ? "index, follow" : "noindex";
-  if (route === ROUTES.home) {
-    document.title = homePage.title;
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (description) description.content = homePage.description;
-  }
+  document.title = metadata.title;
+  setMeta("name", "description", metadata.description);
+  setMeta("name", "robots", route ? "index, follow" : "noindex");
+  setMeta("property", "og:title", route ? metadata.title : undefined);
+  setMeta("property", "og:description", route ? metadata.description : undefined);
+  setMeta("name", "twitter:title", route ? metadata.title : undefined);
+  setMeta("name", "twitter:description", route ? metadata.description : undefined);
+  setMeta("property", "og:url", route ? publicPageUrl(route, base) : undefined);
+
   if (!route) {
     currentCanonical?.remove();
-    currentOgUrl?.remove();
     return;
   }
 
-  const url = publicPageUrl(route, base);
   const canonical = currentCanonical ?? document.createElement("link");
   canonical.rel = "canonical";
-  canonical.href = url;
+  canonical.href = publicPageUrl(route, base);
   if (!currentCanonical) document.head.append(canonical);
+}
 
-  const ogUrl = currentOgUrl ?? document.createElement("meta");
-  ogUrl.setAttribute("property", "og:url");
-  ogUrl.content = url;
-  if (!currentOgUrl) document.head.append(ogUrl);
+function setMeta(attribute: "name" | "property", key: string, value?: string) {
+  const current = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+  if (value === undefined) {
+    current?.remove();
+    return;
+  }
+  const tag = current ?? document.createElement("meta");
+  tag.setAttribute(attribute, key);
+  tag.content = value;
+  if (!current) document.head.append(tag);
 }
