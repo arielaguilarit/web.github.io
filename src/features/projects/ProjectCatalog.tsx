@@ -60,6 +60,7 @@ export const ProjectCatalog = () => {
                   className="editorial-card-link"
                   data-decision-pointer="card"
                   to={project.route}
+                  data-analytics-action={`project-${project.id}`}
                 >
                   <span className="decision-hit-art">{project.linkLabel}</span>
                 </Link>

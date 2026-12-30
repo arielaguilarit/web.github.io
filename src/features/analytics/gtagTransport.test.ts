@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANALYTICS_BASE, ANALYTICS_ORIGIN, COOKIE_LIFETIME } from "./config";
 import { createGtagTransport } from "./gtagTransport";
+import type { InterestEvent } from "./interest";
 
 const id = "G-TEST000001";
 const disableKey = `ga-disable-${id}`;
 const page = {
   page_location: ANALYTICS_ORIGIN + ANALYTICS_BASE,
   page_title: "Home",
+  route_id: "home",
   page_referrer: "https://www.linkedin.com/",
 };
 const globals = window as unknown as Record<string, unknown>;
@@ -124,5 +126,60 @@ describe("transport gtag sin red real", () => {
     allowed = true;
     expect(transport.pageView(page)).toBe(false);
     expect(globals[disableKey]).toBe(true);
+  });
+});
+
+describe("eventos de interés con transporte mock", () => {
+  it("reconstruye enum y contexto, rechaza payload inválido, bloquea al revocar", () => {
+    delete globals.dataLayer;
+    delete globals.gtag;
+    delete globals[disableKey];
+    let allowed = true;
+    const transport = createGtagTransport({ measurementId: id }, () => allowed);
+    transport.load(vi.fn(), vi.fn());
+    const script = document.querySelector<HTMLScriptElement>('script[src*="googletagmanager"]');
+    const event = {
+      name: "professional_link_click",
+      params: { destination: "github", placement: "avatar" },
+    } as const;
+    expect(transport.event(event, page)).toBe(false);
+    script?.dispatchEvent(new Event("load"));
+    expect(transport.event(event, page)).toBe(false);
+    transport.pageView(page);
+    expect(
+      transport.event(
+        { ...event, params: { ...event.params, href: "private" } } as InterestEvent,
+        page,
+      ),
+    ).toBe(false);
+    expect(
+      transport.event(
+        {
+          ...event,
+          params: { ...event.params, destination: "private@example.test" },
+        } as unknown as InterestEvent,
+        page,
+      ),
+    ).toBe(false);
+    expect(transport.event(event, { ...page, route_id: "proyectos" })).toBe(false);
+    expect(
+      transport.event(event, { ...page, page_referrer: "private", page_title: "private" }),
+    ).toBe(true);
+    expect(commands().at(-1)).toEqual([
+      "event",
+      "professional_link_click",
+      {
+        ...page,
+        destination: "github",
+        placement: "avatar",
+        send_to: id,
+      },
+    ]);
+    allowed = false;
+    expect(transport.event(event, page)).toBe(false);
+    transport.stop(true);
+    delete globals.dataLayer;
+    delete globals.gtag;
+    delete globals[disableKey];
   });
 });

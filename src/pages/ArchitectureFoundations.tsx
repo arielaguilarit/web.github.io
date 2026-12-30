@@ -158,10 +158,15 @@ export const ArchitectureFoundations = () => (
         disponible. El caso explica el diagnóstico, la decisión, su costo y el resultado observado.
       </p>
       <p>
-        <RouteMotionLink to={ROUTES.spaCase}>Ver caso de evolución de plataforma</RouteMotionLink>
+        <RouteMotionLink to={ROUTES.spaCase} data-analytics-action="case-spa">
+          Ver caso de evolución de plataforma
+        </RouteMotionLink>
       </p>
       <p>
-        <RouteMotionLink to={`${ROUTES.lab}?demo=microfrontends`}>
+        <RouteMotionLink
+          to={`${ROUTES.lab}?demo=microfrontends`}
+          data-analytics-action="demo-microfrontends"
+        >
           Explorar la simulación de navegación
         </RouteMotionLink>
       </p>

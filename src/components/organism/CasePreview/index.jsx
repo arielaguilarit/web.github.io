@@ -23,6 +23,7 @@ const CasePreview = () => (
         className="section-cta editorial-card-link"
         data-decision-pointer="card"
         to="/casos/evolucion-spa"
+        data-analytics-action="case-spa"
       >
         <span className="decision-hit-art">
           Ver caso de evolución de plataforma <span aria-hidden="true">→</span>

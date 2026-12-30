@@ -6,6 +6,7 @@ import { ANALYTICS_BASE, ANALYTICS_ORIGIN } from "./config";
 export type AnalyticsPage = Readonly<{
   page_location: string;
   page_title: string;
+  route_id: string;
 }>;
 export type PageContext = AnalyticsPage & Readonly<{ page_referrer: string }>;
 export type AnalyticsRoute = AnalyticsPage | "redirect" | null;
@@ -19,6 +20,8 @@ export function analyticsPage(pathname: string, search = ""): AnalyticsRoute {
   return {
     page_location: publicPageUrl(route, ANALYTICS_BASE),
     page_title: getPublicPageMetadata(route).title,
+    route_id:
+      route === ROUTES.home ? "home" : route.slice(1).replaceAll("/", "_").replaceAll("-", "_"),
   };
 }
 

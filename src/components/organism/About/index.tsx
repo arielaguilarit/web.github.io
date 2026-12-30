@@ -39,7 +39,12 @@ const About = () => {
               una mejor experiencia.
             </p>
             <HeroActions className="hero-actions-cinema">
-              <RouteMotionLink magnetic className="hero-primary" to={ROUTES.spaCase}>
+              <RouteMotionLink
+                magnetic
+                className="hero-primary"
+                to={ROUTES.spaCase}
+                data-analytics-action="case-spa"
+              >
                 Ver caso real <span aria-hidden="true">→</span>
               </RouteMotionLink>
               <a

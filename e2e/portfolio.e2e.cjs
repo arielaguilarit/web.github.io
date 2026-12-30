@@ -3829,7 +3829,7 @@ test("SPA navigation keeps metadata synchronized with the screen and recovers fu
   await assertRoute("", "Ariel Aguilar");
 });
 
-// WEB-29: the default build must never initialize analytics, even with a valid grant.
+// WEB-29/30: the default build must never initialize analytics, even with a valid grant.
 const consentStorageKey = "portfolio.analytics-consent";
 const analyticsHost = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|doubleclick\.net)$/;
 
@@ -3856,6 +3856,9 @@ test("analytics remains inactive by default and on localhost with a valid consen
     .first()
     .click();
   await expect(page.getByRole("heading", { name: career, level: 1 })).toBeVisible();
+  await page.goBack();
+  await page.locator('a.hero-primary[data-analytics-action="case-spa"]').click();
+  await expect(page.getByRole("heading", { name: study, level: 1 })).toBeVisible();
   expect(requests).toEqual([]);
   expect(
     (await context.cookies()).filter((cookie) => /^portfolio_web_ga/.test(cookie.name)),
@@ -3866,10 +3869,10 @@ test("analytics remains inactive by default and on localhost with a valid consen
 // origin is served from the local build, the GA script is a harmless fake.
 // With a real measurement ID this test fails before opening any page.
 if (process.env.WEB29_FAKE_ANALYTICS === "1") {
-  test("analytics mocked Pages: opt-in, canonical SPA views, revocation", async ({
+  test("analytics mocked Pages: opt-in, canonical SPA views, professional actions, revocation", async ({
     page,
     context,
-  }) => {
+  }, testInfo) => {
     expect(process.env.VITE_GA_MEASUREMENT_ID).toBe("G-TEST000001");
     expect(process.env.VITE_ANALYTICS_ENABLED).toBe("true");
     const origin = "https://arielaguilarit.github.io";
@@ -3899,9 +3902,21 @@ if (process.env.WEB29_FAKE_ANALYTICS === "1") {
     });
     const commands = () =>
       page.evaluate(() => (window.dataLayer || []).map((entry) => Array.from(entry)));
+    // The browser clicks are trusted (pointer/touch/Enter); suppress external
+    // navigation only in this fixture, after the app's capture listener.
+    await page.addInitScript(() => {
+      document.addEventListener("click", (event) => {
+        const link =
+          event.target instanceof Element && event.target.closest("a[data-analytics-action]");
+        if (link && (link.protocol === "mailto:" || link.origin !== location.origin))
+          event.preventDefault();
+      });
+    });
     await page.goto(origin + root + "?email=fake@example.test&utm_source=secret#private");
     const panel = page.getByRole("region", { name: "Privacidad y preferencias" });
     await expect(panel).toBeVisible();
+    expect(tagRequests).toEqual([]);
+    await page.locator('[data-analytics-action="avatar-github"]').click();
     expect(tagRequests).toEqual([]);
     await panel.getByRole("button", { name: "Rechazar analítica" }).click();
     await expect(panel).toContainText("Preferencia guardada: rechazada.");
@@ -3909,31 +3924,79 @@ if (process.env.WEB29_FAKE_ANALYTICS === "1") {
     await panel.getByRole("button", { name: "Cambiar preferencias" }).click();
     await panel.getByRole("button", { name: "Aceptar analítica" }).click();
     await expect
-      .poll(async () => (await commands()).filter((cmd) => cmd[0] === "event").length)
+      .poll(
+        async () =>
+          (await commands()).filter((cmd) => cmd[0] === "event" && cmd[1] === "page_view").length,
+      )
       .toBe(1);
     expect(tagRequests).toHaveLength(1);
+    const icon = page.locator('[data-analytics-action="avatar-github"] svg');
+    if (testInfo.project.name === "chromium-mobile") await icon.tap();
+    else await icon.click();
+    await expect
+      .poll(
+        async () => (await commands()).filter((cmd) => cmd[1] === "professional_link_click").length,
+      )
+      .toBe(1);
+    await page.locator('[data-analytics-action="avatar-email"]').focus();
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(async () => (await commands()).filter((cmd) => cmd[1] === "contact_click").length)
+      .toBe(1);
     await page
       .getByRole("link", { name: /Conocer mi evolución profesional/ })
       .first()
       .click();
     await expect
-      .poll(async () => (await commands()).filter((cmd) => cmd[0] === "event").length)
+      .poll(
+        async () =>
+          (await commands()).filter((cmd) => cmd[0] === "event" && cmd[1] === "page_view").length,
+      )
       .toBe(2);
     await page.goBack();
     await expect
-      .poll(async () => (await commands()).filter((cmd) => cmd[0] === "event").length)
+      .poll(
+        async () =>
+          (await commands()).filter((cmd) => cmd[0] === "event" && cmd[1] === "page_view").length,
+      )
       .toBe(3);
     const list = await commands();
     expect(JSON.stringify(list)).not.toMatch(/fake@example|utm_source|#private|secret/);
-    expect(list.filter((cmd) => cmd[0] === "event").map((cmd) => cmd[2].page_location)).toEqual([
-      origin + root,
-      origin + root + "evolucion-profesional/",
-      origin + root,
+    expect(
+      list
+        .filter((cmd) => cmd[0] === "event" && cmd[1] === "page_view")
+        .map((cmd) => cmd[2].page_location),
+    ).toEqual([origin + root, origin + root + "evolucion-profesional/", origin + root]);
+    const clicks = list.filter((cmd) =>
+      ["professional_link_click", "contact_click"].includes(cmd[1]),
+    );
+    expect(clicks).toHaveLength(2);
+    expect(clicks[0]).toEqual([
+      "event",
+      "professional_link_click",
+      expect.objectContaining({ destination: "github", placement: "avatar", route_id: "home" }),
     ]);
+    expect(clicks[1]).toEqual([
+      "event",
+      "contact_click",
+      expect.objectContaining({ channel: "email", placement: "avatar", route_id: "home" }),
+    ]);
+    await page.locator('a.hero-primary[data-analytics-action="case-spa"]').click();
+    await expect
+      .poll(async () => (await commands()).filter((cmd) => cmd[1] === "content_select").length)
+      .toBe(1);
+    const selection = (await commands()).find((cmd) => cmd[1] === "content_select");
+    expect(selection).toEqual([
+      "event",
+      "content_select",
+      expect.objectContaining({ category: "case", content_id: "spa", route_id: "home" }),
+    ]);
+    await expect(page.getByRole("heading", { name: study, level: 1 })).toBeVisible();
     await panel.getByRole("button", { name: "Cambiar preferencias" }).click();
     await panel.getByRole("button", { name: "Rechazar analítica" }).click();
     await expect(panel).toContainText("Preferencia guardada: rechazada.");
     await expect.poll(() => page.evaluate(() => window.dataLayer === undefined)).toBe(true);
+    await page.locator('[data-analytics-action="demo-microfrontends"]').click();
     expect(tagRequests).toHaveLength(1);
     expect(otherRequests).toEqual([]);
     expect(

@@ -203,7 +203,11 @@ export default function Observatory() {
         <p className="station-status" role="status">
           <strong>{current.label}:</strong> {current.text}
         </p>
-        <RouteMotionLink to={`${ROUTES.lab}?demo=agentes`} className="diagram-link">
+        <RouteMotionLink
+          to={`${ROUTES.lab}?demo=agentes`}
+          className="diagram-link"
+          data-analytics-action="demo-agentes"
+        >
           Ver el flujo de agentes <span aria-hidden="true">→</span>
         </RouteMotionLink>
       </div>

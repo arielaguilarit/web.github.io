@@ -1,5 +1,11 @@
 # Evolución integral de la landing
 
+## WEB-30 · Interés profesional (candidato, medición desactivada)
+
+- Catálogo cerrado de selecciones reales de proyectos, artículos, casos y experimentos profesionales; enlaces de perfil y contacto con semánticas distintas. Un listener delegado, una acción, contexto canónico, sin payload libre ni replay.
+- Los indicadores de profundidad y participación aprovechan vistas/sesiones y engagement GA4. No se instrumentan juego, scroll, CV, fuentes privadas, datos de contacto o supuestos leads. Playground conserva únicamente su vista de página general.
+- Default sin colector ni cambios de diseño; WEB-33 debe verificar propiedad, comportamiento real del SDK y privacidad antes de habilitar.
+
 ## WEB-29 · Arquitectura desacoplada GA4 (candidato, desactivado)
 
 - Adaptador TypeScript y puente React bajo flag explícito, entorno/origen/base/ID válidos y consentimiento v2. El build habitual no incorpora la función de medición. No se publica ninguna etiqueta activa.

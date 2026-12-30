@@ -56,10 +56,12 @@ export const AIEngineeringFoundations = () => (
       </p>
       <p>En este portafolio puedes recorrer tanto el caso real como una simulación del flujo.</p>
       <p>
-        <RouteMotionLink to={ROUTES.aiCase}>Ver el caso real del portafolio</RouteMotionLink>
+        <RouteMotionLink to={ROUTES.aiCase} data-analytics-action="case-ai">
+          Ver el caso real del portafolio
+        </RouteMotionLink>
       </p>
       <p>
-        <RouteMotionLink to={`${ROUTES.lab}?demo=agentes`}>
+        <RouteMotionLink to={`${ROUTES.lab}?demo=agentes`} data-analytics-action="demo-agentes">
           Explorar la simulación del flujo de agentes
         </RouteMotionLink>
       </p>

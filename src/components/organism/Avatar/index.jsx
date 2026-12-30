@@ -19,6 +19,7 @@ const Avatar = () => {
       <Icons>
         <a
           href="https://github.com/arielaguilarit/"
+          data-analytics-action="avatar-github"
           target="_blank"
           rel="noreferrer"
           aria-label="Visitar perfil de GitHub de Ariel Aguilar"
@@ -27,13 +28,18 @@ const Avatar = () => {
         </a>
         <a
           href="https://www.linkedin.com/in/arielaguilarti/"
+          data-analytics-action="avatar-linkedin"
           target="_blank"
           rel="noreferrer"
           aria-label="Visitar perfil de LinkedIn de Ariel Aguilar"
         >
           <FaLinkedin size={25} />
         </a>
-        <a href="mailto:ariel.aguilarit@gmail.com" aria-label="Enviar correo a Ariel Aguilar">
+        <a
+          href="mailto:ariel.aguilarit@gmail.com"
+          data-analytics-action="avatar-email"
+          aria-label="Enviar correo a Ariel Aguilar"
+        >
           <MdEmail size={27} />
         </a>
       </Icons>
